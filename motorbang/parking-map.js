@@ -13,12 +13,17 @@ require([
     : new Map({ basemap: "gray-vector" });
 
   const parkingLayer = new FeatureLayer({
-    url: layerUrl,
-    title: "重機停車場",
+    objectIdField: "ObjectID", geometryType: "point", spatialReference: {wkid:4326},
+    fields: [{name:"ObjectID",type:"oid"}, ...["PARKING","PARKTYPE","COST","NOTE"].map(name=>({name,type:"string"}))],
+    source: ["中山示範店","松山示範店","信義示範店"].map((name,i)=>({
+      geometry:{type:"point",longitude:121.52+i*.02,latitude:25.05-i*.005},
+      attributes:{ObjectID:i+1,PARKING:name,PARKTYPE:"虛構商家",COST:"預約制",NOTE:"僅供功能展示，非實際店址"}
+    })),
+    title: "示範商家",
     outFields: ["PARKING", "PARKTYPE", "COST", "NOTE"],
     popupTemplate: {
       title: "{PARKING}",
-      content: "<b>類型：</b> {PARKTYPE}<br><b>費用：</b> {COST}<br><b>備註：</b> {NOTE}"
+      content: "<b>商家：</b> {PARKTYPE}<br><b>服務：</b> {COST}<br><b>備註：</b> {NOTE}"
     },
     renderer: {
       type: "simple",
@@ -65,8 +70,8 @@ require([
       layer: parkingLayer,
       searchFields: ["PARKING"],
       displayField: "PARKING",
-      name: "重機停車場",
-      placeholder: "輸入停車場名稱",
+      name: "示範商家",
+      placeholder: "輸入商家名稱",
       exactMatch: false,
       outFields: ["PARKING", "PARKTYPE", "COST", "NOTE"],
       popupTemplate: parkingLayer.popupTemplate
@@ -74,3 +79,4 @@ require([
   });
   view.ui.add(search, "top-right");
 });
+
