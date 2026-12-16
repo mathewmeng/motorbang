@@ -2,10 +2,13 @@
 <style>/*STYLE*/
 *{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;color:#142d33;background:#f5f6f2}header,.line,nav,button,.action{display:flex;align-items:center;gap:9px}header{background:#112d32;color:white;padding:0 24px;height:68px}header strong{font-size:23px;letter-spacing:2px}header small{font:italic 800 13px Arial;color:#bcf665;letter-spacing:1px}svg{width:42px}.push{margin-left:auto}button,input,.action{font:inherit;color:inherit;border:0;border-radius:13px;padding:10px 14px;background:white;cursor:pointer;text-decoration:none;justify-content:center}button,.action{font-weight:650}button:hover,.action:hover{filter:brightness(.93)}header button,.go{background:#bef670;color:#102d30}main{display:grid;grid-template-columns:420px 1fr;height:calc(100dvh - 68px)}aside{display:flex;flex-direction:column;min-height:0;min-width:0}section{padding:20px 18px 8px}input{min-width:0;width:100%;border:1px solid #ccd7d3;cursor:text;font-size:16px}nav{overflow:auto;padding:12px 0;scrollbar-width:none}nav button{white-space:nowrap;font-size:14px;border-radius:24px;border:1px solid #dde2df;padding:7px 13px}.on,.dark{background:#12393c;color:white}#list{overflow:auto;padding:0 14px 24px}.card{width:100%;display:block;text-align:left;margin:0 0 9px;padding:15px;border:1px solid #dee5e0;border-radius:16px}.card strong{font-size:17px;display:block;margin:7px 0 3px}.card small,small,.muted{font-weight:400;color:#576c70;font-size:13px}.tag{font-size:13px;border-radius:6px;padding:3px 8px;background:#ffedd9;color:#864213}.city{background:#d7f4e7;color:#05624d}.km{font-size:13px;color:#456367;font-variant-numeric:tabular-nums}#map{height:100%;background:#e3ebe8}.stage{position:relative;min-height:0}.over{position:absolute;z-index:500;left:50%;transform:translateX(-50%);top:14px;box-shadow:0 3px 16px #142d3330;white-space:nowrap}.pin{background:#ffba76;color:#422509;border:2px solid white;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);box-shadow:0 2px 6px #0004}.pin b{display:block;transform:rotate(45deg);font:bold 14px/27px Arial;text-align:center}.green{background:#076756;color:white}dialog{width:min(440px,100%);padding:23px;border:none;border-radius:22px;color:inherit;max-height:88dvh;overflow:auto}dialog::backdrop{background:#0d292f88}h2{font-size:22px;margin:14px 0 6px;line-height:1.3}p{margin:10px 0}a{color:#006955}#info{padding:8px;background:transparent;color:white;font-size:14px}.bar{display:flex;gap:8px;margin-top:16px}.bar>*{flex:1}.soft{background:#eaf0ee}#status{font-size:13px;margin-bottom:9px;color:#476266}.close{padding:4px 11px;font-size:18px}.leaflet-control-attribution{font-size:10px!important}#tiles{position:absolute;bottom:18px;left:5px;z-index:450;background:white;padding:3px}#loc{white-space:nowrap}#more{margin:auto}#legend{position:absolute;z-index:450;bottom:22px;left:12px;background:white;border-radius:10px;padding:6px 10px;font-size:12px}
 @media(max-width:760px){header{height:55px;padding:0 12px;gap:6px}header strong{font-size:19px}header small{display:none}header button{font-size:14px;padding:8px 11px}svg{width:34px}main{display:flex;flex-direction:column;height:calc(100dvh - 55px)}aside{display:contents}section{order:0;padding:10px 12px 0}.stage{order:1;height:32dvh;flex-shrink:0}#list{order:2;flex:1;padding:10px}nav{padding:7px 0}nav button{padding:6px 12px}#status{margin-bottom:6px}dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.over{top:8px;font-size:13px;padding:8px 11px}#legend{bottom:16px;padding:3px 6px}.card{padding:12px}.card strong{margin:4px 0}.leaflet-control-zoom{display:none}}
+
+#localRule[hidden]{display:none}#localRule{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:8px;background:#daf1e7;color:#134940;font-size:13px;line-height:1.45}#localRule.warn{background:#ffeedc;color:#7d4213}#localRule strong{display:block;font-size:14px}#localRule strong:after{content:'詳情 ›';float:right;font-size:12px}#localRule span{font-weight:400}
+@media(max-height:700px) and (max-width:760px){.stage{height:25dvh}#legend{display:none}}
 </style>
 <header><svg viewBox="0 0 50 40" fill="none" stroke="#bef670" stroke-width="3.5"><circle cx="10" cy="28" r="8"/><circle cx="40" cy="28" r="8"/><path d="M10 28l9-14h13L22 28H10m30 0L29 6h-6M6 12h10l6 16"/></svg><strong>摩托幫</strong><small>MOTORBANG</small><button id="info" class="push">停車規則</button><button id="loc">◎ 找附近</button></header>
 <main><aside><section><form class="line"><input id="q" type="search" placeholder="搜尋場名、地址或地標，如台北101" aria-label="搜尋停車場"><button class="dark" style="white-space:nowrap">搜尋</button></form>
-<nav id="filters"></nav><div id="status" role="status"></div></section><div id="list"></div></aside>
+<nav id="filters"></nav><button id="localRule" aria-live="polite" hidden></button><div id="status" role="status"></div></section><div id="list"></div></aside>
 <div class="stage"><div id="map"></div><button class="over" id="here">⌖ 查這一帶</button><div id="legend"><span style="color:#076756">●</span> 臺北列冊　<span style="color:#d67b23">●</span> 新北待確認</div><small id="tiles" hidden>底圖無法載入，仍可從清單導航</small></div></main>
 <dialog id="detail"></dialog>
 <script>/*LIB*/
@@ -30,7 +33,7 @@ function render(fit=false){
  if(fit&&rows.length)map.fitBounds((term||filter===3?rows:rows.slice(0,5)).map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16})
  const list=$('list');list.replaceChildren();list.scrollTop=0
  $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序 · 格數非空位'
- if(!rows.length)list.append(el('p',filter===3?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term='';filter=0;render(true)}))
+ if(rows.length&&dist(rows[0])>15000)$('status').textContent='目前只收錄雙北場站，最近一筆距離超過 15 公里。';if(!rows.length)list.append(el('p',filter===3?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term='';filter=0;render(true)}))
  let i=0
  function next(){
  for(const p of rows.slice(i,i+30)){
@@ -62,21 +65,44 @@ for(const [name,rule,url] of [
 ['新北市 · 7/1 起','全市路邊收費機車格，每 4 小時 30 元。板橋、新店另含免費格。車長需要可跨兩格，車身須在格線內。','https://www.ntpc.gov.tw/ch/home.jsp?dataserno=3f7d235931a699dd7689584113cd05a0&id=e8ca970cde5c00e1'],
 ['桃園市 · 4/1 起','全市路邊收費及免費機車格試辦。原則一格，較長可斜停最多兩格，不得超線。按一般機車費率。','https://traffic.tycg.gov.tw/businessd/post/upt.aspx?cid=0&con=1&day=&fp=&key=&month=&p0=106017&uid=0&year='],
 ['臺中市 · 11/1 起','公有路邊機車格與機慢車停放區，按機車費率。依標示方向停一格，放不下改停機慢車停放區，不含騎樓、人行道。','https://tcparking.taichung.gov.tw/ParkWeb/FileHandler.ashx?hash=8eb1955f-115d-40d4-8313-2641cd4738ae#page=1'],
-['其餘 18 縣市 · 未確認全面開放','未見當地開放公告或共用標示時，優先找可用的小型車格或重機專用格。個別試辦路段另依公告。','https://motclaw.motc.gov.tw/webMotcLaw2018/Law/ArticleContent?LawID=E0060033&NoRange=180-192']
+['基隆市 · 路邊汽車格','大型重機路邊使用汽車格。市府另說明機械停車場不開放。','https://park.klcg.gov.tw/FAQs'],
+['其餘 17 縣市 · 未確認全面開放','未見當地開放公告或共用標示時，優先找可用的小型車格或重機專用格。個別試辦路段另依公告。','https://motclaw.motc.gov.tw/webMotcLaw2018/Law/ArticleContent?LawID=E0060033&NoRange=180-192']
 ])box.append(link(name+' ↗',url),el('p',rule))
 box.append(el('h2','圖上的路外停車場'),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · 2025-05-12 參考名單 ↗','https://www.traffic.ntpc.gov.tw/websitedowndoc?file=traffic%2F202505141350170.pdf&filedisplay=%E6%96%B0%E5%8C%97%E5%B8%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E5%A4%A7%E5%9E%8B%E9%87%8D%E5%9E%8B%E6%A9%9F%E8%BB%8A%E6%A0%BC%E4%BD%8D%E5%8F%8A%E9%81%A9%E7%95%B6%E7%A9%BA%E9%96%93%E7%B5%B1%E8%A8%88%E8%A1%A8%281140512%29.pdf#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。定位只供本機排序，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
 const full=el('details','');full.append(el('summary','展開新北 71 場名單（含未配對場站）'))
 for(const [area,name,s] of D.directory)full.append(el('p',area+' · '+name+' · '+s+(/^\d+$/.test(s)?' 處':''),'muted'))
-box.append(full);box.scrollTop=0
+box.append(full,el('p','定位與地圖中心採本機區界比對，無法判定眼前車格是否收費。圖磚服務會收到瀏覽區域的請求。','muted'),link('內政部行政界線 · Taiwan Atlas 2021.9.20','https://github.com/dkaoster/taiwan-atlas'));box.scrollTop=0
 }
-function center(pos,name){origin=L.latLng(pos);label=name;term=q.value='';filter=0;map.setView(origin,15);render()}
+/*LOCATOR*/
+const packed='/*BOUNDARY*/'
+let locator,version=0
+async function showRule(point,accuracy=0,source='地圖中心'){
+ const ticket=++version
+ const card=$('localRule')
+ card.hidden=false;card.textContent='正在比對行政區…'
+ try{
+  if(!locator){
+   const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0))
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+   locator=makeLocator(await new Response(stream).json())
+  }
+  if(ticket!==version)return
+  const {city,district,note,warning}=locator(point.lat,point.lng,accuracy)
+  card.classList.toggle('warn',!!warning||!['臺北市','新北市','臺中市','桃園市'].includes(city))
+  card.replaceChildren(el('strong',warning?source+' · 待確認':city+district+' · 路邊機車格（'+source+'）'),el('span',warning||note))
+ }catch{card.textContent='無法載入區界，點此查看各地停車規則。'}
+}
+$('localRule').onclick=()=>$('info').click()
+
+
+function center(pos,name,accuracy=0){origin=L.latLng(pos);label=name;term=q.value='';filter=0;map.setView(origin,15);render();showRule(origin,accuracy,name==='你的位置'?'定位':'查詢點')}
 document.querySelector('form').onsubmit=e=>{e.preventDefault();q.blur();term=norm(q.value);if(Object.hasOwn(places,term))center(places[term],q.value);else render(true)}
 q.onsearch=()=>{if(!q.value){term='';render()}}
 $('here').onclick=()=>center(map.getCenter(),'地圖中心')
-$('loc').onclick=()=>{const fail=()=>$('status').textContent='無法定位，請允許位置權限，或移動地圖後查這一帶。'
+$('loc').onclick=()=>{version++;$('localRule').hidden=true;const fail=()=>$('status').textContent='無法定位，請允許位置權限，或移動地圖後查這一帶。'
 if(!navigator.geolocation)return fail()
 $('status').textContent='定位中…'
-navigator.geolocation.getCurrentPosition(({coords:c})=>{center([c.latitude,c.longitude],'你的位置');userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:9000})}
+navigator.geolocation.getCurrentPosition(({coords:c})=>{center([c.latitude,c.longitude],'你的位置',c.accuracy);userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:12000,enableHighAccuracy:true,maximumAge:0})}
 render()
 if(location.hostname==='mathewmeng.github.io'){
  fetch('https://raw.githubusercontent.com/mathewmeng/motorbang/main/motorbang/parking.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{

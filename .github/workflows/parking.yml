@@ -1,5 +1,8 @@
 name: Refresh parking map
 on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'package*.json', '.github/workflows/parking.yml']
   schedule:
     - cron: '23 21 * * *'
   workflow_dispatch:
@@ -17,6 +20,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: node src/build.cjs
+      - run: node src/test.cjs
       - id: save
         run: |
           git add motorbang/parking.json motorbang/motorparkingv3.html

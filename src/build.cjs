@@ -44,7 +44,8 @@ const data=process.argv.includes('--offline')?prev:refresh()
 if(data?.schema!==2||data.rows.some(p=>!p.name||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.legacy||!(p.nt||p.n>0))||new Set(data.rows.map(x=>x.id)).size!==data.rows.length)throw Error('Invalid data')
 
 const lib='node_modules/leaflet/'
-const html=read('src/page.html').replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
+const compressed=require('node:zlib').gzipSync(JSON.stringify(require('./borders.cjs'))).toString('base64')
+const html=read('src/page.html').replace('/*LOCATOR*/',()=> '/*'+read('node_modules/taiwan-atlas/LICENSE')+'*/\n'+read('src/locate.cjs')).replace('/*BOUNDARY*/',()=>compressed).replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
 new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync(file,JSON.stringify(data,null,1)+'\n')
 fs.writeFileSync('motorbang/motorparkingv3.html',html)

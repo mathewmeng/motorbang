@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),locate=require('./locate.cjs')(require('./borders.cjs'))
+for(const [lat,lng,city,district] of [[25.0338,121.5645,'臺北市','信義區'],[25.014,121.464,'新北市','板橋區'],[24.973,121.543,'新北市','新店區'],[25.061,121.489,'新北市','三重區'],[24.993,121.301,'桃園市'],[24.163,120.647,'臺中市'],[22.628,120.302,'高雄市'],[25.128,121.74,'基隆市']]){
+ const r=locate(lat,lng,15)
+ console.log(r)
+ assert.equal(r.city,city)
+ if(district)assert.equal(r.district,district)
+ if(city==='新北市')assert.equal(r.note.includes('均開放'),district!=='三重區')
+}
+assert.ok(locate(0,0).warning)
+assert.ok(locate(25.014,121.464,900).warning)
+const data=require('../motorbang/parking.json')
+assert.equal(data.schema,2)
+assert.ok(data.rows.every(x=>x.nt||x.n>0))
+assert.ok(!data.rows.some(x=>x.legacy))
+
