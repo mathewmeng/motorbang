@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>摩托幫｜重機停車地圖</title>
+<style>/*STYLE*/
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;color:#142d33;background:#f5f6f2}header,.line,nav,button,.action{display:flex;align-items:center;gap:9px}header{background:#112d32;color:white;padding:0 24px;height:68px}header strong{font-size:23px;letter-spacing:2px}header small{font:italic 800 13px Arial;color:#bcf665;letter-spacing:1px}svg{width:42px}.push{margin-left:auto}button,input,.action{font:inherit;color:inherit;border:0;border-radius:13px;padding:10px 14px;background:white;cursor:pointer;text-decoration:none;justify-content:center}button,.action{font-weight:650}button:hover,.action:hover{filter:brightness(.93)}header button,.go{background:#bef670;color:#102d30}main{display:grid;grid-template-columns:420px 1fr;height:calc(100dvh - 68px)}aside{display:flex;flex-direction:column;min-height:0;min-width:0}section{padding:20px 18px 8px}input{min-width:0;width:100%;border:1px solid #ccd7d3;cursor:text;font-size:16px}nav{overflow:auto;padding:12px 0;scrollbar-width:none}nav button{white-space:nowrap;font-size:14px;border-radius:24px;border:1px solid #dde2df;padding:7px 13px}.on,.dark{background:#12393c;color:white}#list{overflow:auto;padding:0 14px 24px}.card{width:100%;display:block;text-align:left;margin:0 0 9px;padding:15px;border:1px solid #dee5e0;border-radius:16px}.card strong{font-size:17px;display:block;margin:7px 0 3px}.card small,small,.muted{font-weight:400;color:#576c70;font-size:13px}.tag{font-size:13px;border-radius:6px;padding:3px 8px;background:#ffedd9;color:#864213}.city{background:#d7f4e7;color:#05624d}.km{font-size:13px;color:#456367;font-variant-numeric:tabular-nums}#map{height:100%;background:#e3ebe8}.stage{position:relative;min-height:0}.over{position:absolute;z-index:500;left:50%;transform:translateX(-50%);top:14px;box-shadow:0 3px 16px #142d3330;white-space:nowrap}.pin{background:#ffba76;color:#422509;border:2px solid white;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);box-shadow:0 2px 6px #0004}.pin b{display:block;transform:rotate(45deg);font:bold 14px/27px Arial;text-align:center}.green{background:#076756;color:white}dialog{width:min(440px,100%);padding:23px;border:none;border-radius:22px;color:inherit;max-height:88dvh;overflow:auto}dialog::backdrop{background:#0d292f88}h2{font-size:22px;margin:14px 0 6px;line-height:1.3}p{margin:10px 0}a{color:#006955}#info{padding:8px;background:transparent;color:white;font-size:14px}.bar{display:flex;gap:8px;margin-top:16px}.bar>*{flex:1}.soft{background:#eaf0ee}#status{font-size:13px;margin-bottom:9px;color:#476266}.close{padding:4px 11px;font-size:18px}.leaflet-control-attribution{font-size:10px!important}#tiles{position:absolute;bottom:18px;left:5px;z-index:450;background:white;padding:3px}#loc{white-space:nowrap}#more{margin:auto}#legend{position:absolute;z-index:450;bottom:22px;left:12px;background:white;border-radius:10px;padding:6px 10px;font-size:12px}
+@media(max-width:760px){header{height:55px;padding:0 12px;gap:6px}header strong{font-size:19px}header small{display:none}header button{font-size:14px;padding:8px 11px}svg{width:34px}main{display:flex;flex-direction:column;height:calc(100dvh - 55px)}aside{display:contents}section{order:0;padding:10px 12px 0}.stage{order:1;height:32dvh;flex-shrink:0}#list{order:2;flex:1;padding:10px}nav{padding:7px 0}nav button{padding:6px 12px}#status{margin-bottom:6px}dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.over{top:8px;font-size:13px;padding:8px 11px}#legend{bottom:16px;padding:3px 6px}.card{padding:12px}.card strong{margin:4px 0}.leaflet-control-zoom{display:none}}
+</style>
+<header><svg viewBox="0 0 50 40" fill="none" stroke="#bef670" stroke-width="3.5"><circle cx="10" cy="28" r="8"/><circle cx="40" cy="28" r="8"/><path d="M10 28l9-14h13L22 28H10m30 0L29 6h-6M6 12h10l6 16"/></svg><strong>摩托幫</strong><small>MOTORBANG</small><button id="info" class="push">資料說明</button><button id="loc">◎ 找附近</button></header>
+<main><aside><section><form class="line"><input id="q" type="search" placeholder="搜尋場名、地址或地標，如台北101" aria-label="搜尋停車場"><button class="dark" style="white-space:nowrap">搜尋</button></form>
+<nav id="filters"></nav><div id="status" role="status"></div></section><div id="list"></div></aside>
+<div class="stage"><div id="map"></div><button class="over" id="here">⌖ 查這一帶</button><div id="legend"><span style="color:#076756">●</span> 市府列冊　<span style="color:#d67b23">●</span> 摩托幫舊紀錄</div><small id="tiles" hidden>底圖無法載入，仍可從清單導航</small></div></main>
+<dialog id="detail"></dialog>
+<script>/*LIB*/
+</script><script>
+let D=/*DATA*/;const  $=id=>document.getElementById(id), el=(tag,text,cls='')=>{let x=document.createElement(tag);x.textContent=text;x.className=cls;return x}, btn=(s,f,c)=>{let b=el('button',s,c);b.onclick=f;return b}
+const map=L.map('map',{zoomControl:false}).setView([25.036,121.562],15)
+L.control.zoom({position:'bottomright'}).addTo(map)
+let loaded=0
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileerror',()=>{if(!loaded)$('tiles').hidden=false}).on('tileload',()=>{loaded++;$('tiles').hidden=true}).addTo(map)
+const markers=L.layerGroup().addTo(map), box=$('detail'), q=$('q')
+let origin=map.getCenter(),label='信義商圈',filter=0,term='',userDot, fav=[]
+try{fav=JSON.parse(localStorage.motorFav||'[]')}catch{}
+const norm=s=>s.toLowerCase().replaceAll('臺','台').replace(/\s/g,'')
+const places={'台北101':[25.034,121.5645],'101':[25.034,121.5645],'台北車站':[25.0478,121.517],'北車':[25.0478,121.517],'西門町':[25.042,121.507],'西門':[25.042,121.507],'台北小巨蛋':[25.051,121.55],'小巨蛋':[25.051,121.55],'大巨蛋':[25.043,121.56],'板橋車站':[25.014,121.464],'台大':[25.017,121.54],'華山':[25.044,121.529],'南港展覽館':[25.056,121.618]}
+const badge=p=>el('span',p.n?'市府列冊 · 重機 '+p.n+' 格 · '+D.date:'舊紀錄 · '+p.type,'tag'+(p.n?' city':''))
+const dist=p=>origin.distanceTo(p)
+function render(fit=false){
+ $('filters').replaceChildren(...['全部','市府重機格','摩托幫舊紀錄','★ 收藏'].map((s,i)=>btn(s,()=>{filter=i;render(true)},i===filter?'on':'')))
+ const rows=D.rows.filter(p=>(!filter||[true,!!p.n,!p.n||!!p.legacy,fav.includes(p.id)][filter])&&norm([p.name,p.addr,p.note,p.legacy?.note].join(' ')).includes(term)).sort((a,b)=>dist(a)-dist(b))
+ markers.clearLayers()
+ for(const p of rows)L.marker(p,{title:p.name,icon:L.divIcon({className:'',iconSize:[31,31],iconAnchor:[15,32],html:'<div class="pin '+(p.n?'green':'')+'"><b>P</b></div>'})}).on('click',()=>openLot(p)).addTo(markers)
+ if(fit&&rows.length)map.fitBounds((term||filter===3?rows:rows.slice(0,5)).map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16})
+ const list=$('list');list.replaceChildren();list.scrollTop=0
+ $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序 · 格數非空位'
+ if(!rows.length)list.append(el('p',filter===3?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term='';filter=0;render(true)}))
+ let i=0
+ function next(){
+ for(const p of rows.slice(i,i+30)){
+ const card=btn('',()=>openLot(p),'card'),line=el('div','','line'),m=dist(p)
+ line.append(badge(p),el('span',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+'  ›','push km'))
+ card.append(line,el('strong',(fav.includes(p.id)?'★ ':'')+p.name),el('small',p.addr||p.note||'進場前請確認現場規定'));list.append(card)
+ }
+ i+=30;if(i<rows.length){let b=btn('顯示更多',()=>{b.remove();next()});b.id='more';list.append(b)}
+ }next()
+}
+function show(tag,title){
+ const top=el('div','','line');top.append(tag,btn('×',()=>box.close(),'push soft close'));box.replaceChildren(top,el('h2',title));box.showModal()
+}
+function link(text,url,c=''){let a=el('a',text,c);a.href=url;a.target='_blank';a.rel='noopener';return a}
+function openLot(p){
+ map.setView(p,17);show(badge(p),p.name)
+ if(p.n){box.append(el('p',p.addr),el('p','營業時間　'+(p.hours==='00:00:00-23:59:59'?'24 小時':p.hours||'未提供')),el('small','臺北市停管處 '+D.date+'｜總格數，非即時剩位。重機收費請洽場方。'))
+ if(p.tel)box.append(el('p','場方電話　'+p.tel))}
+ const r=p.legacy||p
+ if(r.type)box.append(el('p','摩托幫舊紀錄 · '+r.type+'　'+(r.fee||'費率不詳')),el('p',r.note),el('small','紀錄日期不明，停法、費率及入口請以現場公告為準。'))
+ const bar=el('div','','bar'),save=btn(fav.includes(p.id)?'★ 已收藏':'☆ 收藏',()=>{fav=fav.includes(p.id)?fav.filter(x=>x!==p.id):fav.concat(p.id);save.textContent=fav.includes(p.id)?'★ 已收藏':'☆ 收藏';try{localStorage.motorFav=JSON.stringify(fav)}catch{save.textContent='僅本次有效'}render()},'soft')
+ bar.append(save,link('開啟導航 ↗','https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng,'action go'))
+ box.append(bar,el('p','導航至場址附近，入口可能在另一側。','muted'),link('回報資訊有誤 ↗','mailto:soulmeng.3d@gmail.com?subject='+encodeURIComponent('摩托幫更正 '+p.name+' '+p.id)+'&body='+encodeURIComponent('到訪日期：\n實際停法與費用：\n入口或其他說明：')))
+}
+$('info').onclick=()=>{show(el('span','MOTORBANG','tag city'),'這些車位怎麼來的？')
+box.append(el('p','綠色標記來自臺北市停管處，僅收錄大型重機格數大於零的場站。來源日期 '+D.date+'，共 '+D.cityCount+' 筆。'),link('臺北市停車場資訊 · 政府資料開放授權條款第 1 版','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p','橘色標記是摩托幫原始圖層的歷史紀錄。原有 '+D.oldCount+' 筆，同名且相近的合併到市府場站。異名場站可能重複。'),link('摩托幫 ArcGIS 圖層','https://services6.arcgis.com/gDvgvk6tNkAnOdO4/arcgis/rest/services/09111_WFL1/FeatureServer/0'),el('p','位置用於本機排序，底圖由 OpenStreetMap 提供。收藏只存在這個瀏覽器。地標捷徑支援台北101、北車、西門町、小巨蛋、大巨蛋、板橋車站、台大、華山及南港展覽館。'))}
+function center(pos,name){origin=L.latLng(pos);label=name;term=q.value='';filter=0;map.setView(origin,15);render()}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();q.blur();term=norm(q.value);if(Object.hasOwn(places,term))center(places[term],q.value);else render(true)}
+q.onsearch=()=>{if(!q.value){term='';render()}}
+$('here').onclick=()=>center(map.getCenter(),'地圖中心')
+$('loc').onclick=()=>{const fail=()=>$('status').textContent='無法定位，請允許位置權限，或移動地圖後查這一帶。'
+if(!navigator.geolocation)return fail()
+$('status').textContent='定位中…'
+navigator.geolocation.getCurrentPosition(({coords:c})=>{center([c.latitude,c.longitude],'你的位置');userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:9000})}
+render()
+if(location.hostname==='mathewmeng.github.io'){
+ fetch('https://raw.githubusercontent.com/mathewmeng/motorbang/main/motorbang/parking.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
+ if(d.date>=D.date&&d.arc===D.arc&&Array.isArray(d.rows)&&d.rows.length>150&&d.rows.every(p=>typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))&&JSON.stringify(d)!==JSON.stringify(D)){
+ D=d;render()
+ }
+ }).catch(()=>{}) // embedded snapshot remains available
+}
+</script></html>
