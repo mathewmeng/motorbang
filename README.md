@@ -8,7 +8,7 @@
 
 ## 建置
 Node 22、curl、Python 3、poppler-utils（pdftotext），執行 python3 -B src/test_directory.py、npm ci --ignore-scripts，再執行 node src/build.cjs。僅改頁面可加 --offline。編輯 src/page.html，不要直接改產出的 HTML。
-GitHub Actions 每日臺灣時間 05:23 排程，需 main 允許 Actions 寫入。有異常請查 Actions。下載失敗、臺北日期倒退或筆數顯著下降會停止更新。來源沒有改版可能仍是較早資料。
+GitHub Actions 每週一臺灣時間 00:00（UTC 週日 16:00） 排程，需 main 允許 Actions 寫入。有異常請查 Actions。下載失敗、臺北日期倒退或筆數顯著下降會停止更新。來源沒有改版可能仍是較早資料。
 正式頁會讀取 main 的 parking.json，失敗時使用內嵌版本。收藏保存在裝置。地標用預設清單，不提供完整地址轉座標。
 
 ## 定位規則
@@ -16,8 +16,8 @@ GitHub Actions 每日臺灣時間 05:23 排程，需 main 允許 Actions 寫入�
 
 ## 格種與補充來源
 - 全臺路邊通則依道路交通安全規則第 112 條及標誌標線號誌設置規則第 190 條。地方公告優先。逐縣市速查見 src/page.html，定位提示見 src/locate.cjs。同步維護這兩處。
-- [黃牌停車觀察](https://github.com/TaiwanOnline/yellow-plate-parking)與[北北桃整理](https://www.storm.mg/lifestyle/11169394)提供路外試辦線索。src/supplement.cjs 以新北開放資料 ID、名稱雙重配對，每天更新位置及聯絡方式。試辦狀態需查公告。民營候選場須有重型機車臨停費率，仍待確認紅黃牌能否入場及指定格種。不可用收費推定允許停放。
+- [黃牌停車觀察](https://github.com/TaiwanOnline/yellow-plate-parking)與[北北桃整理](https://www.storm.mg/lifestyle/11169394)提供路外試辦線索。src/supplement.cjs 以新北開放資料 ID、名稱雙重配對，每週更新位置及聯絡方式。試辦狀態需查公告。民營候選場須有重型機車臨停費率，仍待確認紅黃牌能否入場及指定格種。不可用收費推定允許停放。
 - motorbang/mb.svg 為頁首與頁籤圖示，motorbang/motorbang.png 為社群圖。
 
 ## 搜尋入口
-src/guide.cjs 產生 /motorbang/、taipei/、new-taipei/ 與互動地圖的搜尋摘要。場站資料與每日建置同步，地方規則異動時同步更新指南、定位提示及地圖。根網域的 sitemap.xml 與 robots.txt 在 mathewmeng.github.io。變更網址時同步調整。
+src/guide.cjs 產生 /motorbang/、taipei/、new-taipei/ 與互動地圖的搜尋摘要。場站資料與每週建置同步，地方規則異動時同步更新指南、定位提示及地圖。根網域的 sitemap.xml 與 robots.txt 在 mathewmeng.github.io。變更網址時同步調整。

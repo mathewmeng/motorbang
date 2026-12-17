@@ -1,0 +1,8 @@
+:root{
+ --paper:#fffaf0;--cream:#fdf6e4;--ink:#392922;--muted:#70594d;
+ --brand:#bf260f;--brick:#922410;--blush:#ffe7dc;--sand:#f6ecdc;
+ --edge:#e8d9c6;--amber:#ffb84e;--coffee:#554039;--wine:#842747;
+ accent-color:var(--brand)
+}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+::selection{background:var(--blush);color:var(--ink)}
