@@ -25,6 +25,6 @@ src/guide.cjs 產生 /motorbang/、taipei/、new-taipei/ 與互動地圖的搜�
 ## 臺中與高雄
 [臺中試辦公告](https://tcparking.taichung.gov.tw/ParkWeb/Announcement/Detail/113587)與[高雄市公告](https://smd.kcg.gov.tw/News_Content.aspx?n=1E972F3EDBD081FA&s=B77903A6F5FEC338&sms=8F868CAD9ED6B45C)人工核對日期 2026-12-17。臺中市政府[路外停車場與座標](https://data.gov.tw/dataset/84195)及高雄市政府[公有路外停車場一覽](https://data.gov.tw/dataset/46944)依政府資料開放授權條款第 1 版使用。每週以場號及地址或場名及區別核對，地址重複、資料不明者只列文字。變更政策需人工核對後同步更新 regional.py、rules.json、定位例外與測試。場址無法證明入口、辨識方式或現場營運狀況。
 
-src/watch.py 獨立比對現有公告的相關文字、附件或 PDF 與 src/evidence.json 基準。失聯或差異使 policy 工作失敗，須檢閱原文後才更新摘要值。無法搜尋新公告或判斷法律效力。場站流程獨立運行，遇異常移位、消失或來源格式不合會停止提交。更新後請求 Pages 重建。中、高兩市各自下載，若連線失敗則警告並沿用該市完整快照，不影響其他城市。
+src/watch.py 獨立比對現有公告的相關文字、附件或 PDF 與 src/evidence.json 基準。失聯或差異使 policy 工作失敗，須檢閱原文後才更新摘要值。無法搜尋新公告或判斷法律效力。場站流程獨立運行，遇異常移位、消失或來源格式不合會停止提交。沿用 main 分支 Pages 自動部署。中、高兩市各自下載，若連線失敗則警告並沿用該市完整快照，不影響其他城市。
 
 地圖支援 #near、#rules、#report、#lot=場站ID。首頁 #regional 包含尚未定位的試辦場。舊收藏鍵保留，沒有第二版收藏時嘗試讀取舊 ID。

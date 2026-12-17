@@ -38,7 +38,7 @@ def digest(data):
 def check(item):
     name,url = item
     try:
-        raw = subprocess.check_output(['curl','-fsSL','--max-time','30','--retry','1',
+        raw = subprocess.check_output(['curl','-fsSL','--compressed','--max-time','40','--retry','1',
                                        '--max-filesize','8000000',url])
         return name,digest(raw)
     except Exception as e:
