@@ -1,5 +1,5 @@
 const fs=require('fs'),proj=require('proj4'),{execFileSync}=require('child_process')
-const read=p=>fs.readFileSync(p,'utf8')
+const read=p=>fs.readFileSync(p,'utf8').replaceAll('\r\n','\n')
 const get=url=>JSON.parse(execFileSync('curl',['-fsSL','--max-time','70','--retry','2',url],{encoding:'utf8',maxBuffer:16e6}).replace(/^\uFEFF/,''))
 const city='https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_alldesc.json'
 const file='motorbang/parking.json'
@@ -42,15 +42,26 @@ function refresh(){
  if(rows.length-cityCount<Math.max(10,((prev?.rows.length||0)-(prev?.cityCount||0))*.8)&&prev?.schema===2)throw Error('New Taipei count dropped')
  rows.sort((a,b)=>a.id.localeCompare(b.id))
  const extra=require('./supplement.cjs')(all,rows,coords)
- return {schema:2,date,city,cityCount,...source,rows,extra}
+ const regional=JSON.parse(execFileSync('python3',['src/regional.py'],{encoding:'utf8'}))
+ return {regional,schema:2,date,city,cityCount,...source,rows,extra}
 }
 const data=process.argv.includes('--offline')?prev:refresh()
 if(data?.schema!==2||data.rows.some(p=>!p.name||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.legacy||!(p.nt||p.n>0))||new Set(data.rows.map(x=>x.id)).size!==data.rows.length)throw Error('Invalid data')
 
+const points=d=>[...d.rows,...d.extra,...(d.regional||[]).filter(p=>p.lat!=null)]
+const ids=d=>new Set(points(d).map(p=>p.id))
+const lost=points(prev).filter(p=>!ids(data).has(p.id))
+console.log('New IDs',points(data).filter(p=>!ids(prev).has(p.id)).map(p=>p.id))
+if(lost.length)throw Error('Review missing lots before removing: '+lost.map(p=>p.id))
+if(ids(data).size!==points(data).length||points(data).some(p=>!p.addr||!p.id||!p.name||!(p.lat>21.8&&p.lat<25.4&&p.lng>120&&p.lng<122.1)))throw Error('Invalid or duplicate point')
+for(const p of points(data)){
+ const old=points(prev).find(o=>o.id===p.id)
+ if(old&&Math.hypot(old.lat-p.lat,old.lng-p.lng)>.005)throw Error('Review moved lot '+p.id)
+}
 const lib='node_modules/leaflet/'
 const compressed=require('node:zlib').gzipSync(JSON.stringify(require('./borders.cjs'))).toString('base64')
 const guide=require('./guide.cjs')
-const html=read('src/page.html').replace('/*BRAND*/',()=>guide.brand).replace('<!--MAP_META-->',()=>guide.mapMeta).replace('/*LOCATOR*/',()=> '/*'+read('node_modules/taiwan-atlas/LICENSE')+'*/\n'+read('src/locate.cjs')).replace('/*BOUNDARY*/',()=>compressed).replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
+const html=read('src/page.html').replace('/*RULES*/',()=>JSON.stringify(require('./rules.json'))).replace('/*BRAND*/',()=>guide.brand).replace('<!--MAP_META-->',()=>guide.mapMeta).replace('/*LOCATOR*/',()=> '/*'+read('node_modules/taiwan-atlas/LICENSE')+'*/\n'+read('src/locate.cjs')).replace('/*BOUNDARY*/',()=>compressed).replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
 new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync(file,JSON.stringify(data,null,1)+'\n')
 fs.writeFileSync('motorbang/motorparkingv3.html',html)

@@ -18,7 +18,7 @@ function meta(title, desc, url, type='WebPage'){
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`
 }
-const mapMeta=meta('雙北重機停車地圖｜找附近紅黃牌停車場與格位｜摩托幫','搜尋台北、新北大型重機停車場，依距離、格種或收藏查找，開啟導航並核對各縣市路邊機車格規定。',map)
+const mapMeta=meta('重機停車地圖｜雙北、台中、高雄｜找附近紅黃牌停車場與格位｜摩托幫','搜尋台北、新北、台中及高雄大型重機停車場，依距離、格種或收藏查找，開啟導航並核對各縣市路邊機車格規定。',map)
 function page(path,title,desc,body){
  const url=base+path
  const content=`<!doctype html><html lang="zh-Hant-TW"><head>
@@ -37,21 +37,30 @@ section{margin:20px 0;background:white;border:1px solid var(--edge);border-radiu
 section h2{margin:0 0 6px;font-size:21px}p{margin:6px 0 14px}article{border-top:1px solid var(--edge);padding:14px 0}article p{margin:4px 0;color:var(--muted)}small{font-size:14px;color:#82512a}footer{padding:28px 0}
 </style></head><body><nav><a class="brand" href="${base}"><img alt="" width="64" height="38" src="${base}motorbang/mb.svg">摩托幫</a><a class="go" href="${map}">開啟停車地圖</a></nav>
 <main id="top"><h1>${title}</h1><p>${desc}</p>
-<div class="chips"><a href="${base}taipei/">台北市停車場</a><a href="${base}new-taipei/">新北市停車場</a><a href="${base}#rules">紅黃牌停車規則</a></div>
+<div class="chips"><a href="${base}taipei/">台北市停車場</a><a href="${base}new-taipei/">新北市停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">紅黃牌停車規則</a></div>
 ${body}
-<footer><a href="#top">回頁首 ↑</a>　<a href="${map}">定位找附近停車場 →</a></footer></main></body></html>\n`
+<footer><a href="#top">回頁首 ↑</a>　<a href="${map}#near">定位找附近停車場 →</a></footer></main></body></html>\n`
  if(path)fs.mkdirSync(path,{recursive:true})
  fs.writeFileSync(path+'index.html',content)
 }
 function generate(d){
- page('','重機停車指南｜台北、新北紅黃牌停哪裡？','想找附近的重機停車場，可以直接開地圖定位，或依行政區查地址與格種。出發前先看場方規定，尤其要確認大型重機入口。',`
+ page('','重機停車指南｜紅牌停車、黃牌停車與各縣市規則','想找附近重機停車場，可以直接開地圖定位，或依行政區查地址與格種。出發前先看場方規定，尤其要確認大型重機入口。',`
+<p><a class="go" href="${map}#near">◎ 找附近停車場</a>　<a href="${map}#report">回報入口或新增場站</a></p>
 <section><h2>雙北重機停車場怎麼找？</h2>
 <p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。格數代表場內設置量，並非即時空位。</p>
 <a href="${map}">在地圖上依距離或格種找車位 →</a></section>
+<h2 id="regional">台中、高雄重機停車場</h2>
+<p>2026 年 12 月 17 日依市府試辦公告與政府開放資料比對。箭頭可開啟場址，座標未確認者只列地址。格位及收費以現場最新公告為準。</p>
+${['臺中市','高雄市'].map(city=>{
+ const list=d.regional.filter(p=>p.city===city),first=list[0]
+ return '<section><h2>'+city+' · '+list.length+' 場</h2><p>'+esc(first.policy)+'</p><a href="'+esc(first.url)+'">市府公告</a>　<a href="'+esc(first.registry)+'">座標來源</a>'+list.map(p=>'<article>'+(p.lat?'<a href="'+map+'#lot='+encodeURIComponent(p.id)+'">'+esc(p.name)+' →</a>':esc(p.name)+' · 座標待查')+'<p>'+esc(p.addr)+'</p></article>').join('')+'</section>'
+}).join('')}
 <h2 id="rules">大型重機可以停機車格嗎？</h2>
 <p>先分清楚路邊和場內。紅黃牌可使用一般小型車格，遇到專用格、禁停時段或其他特別規定，依現場標示。一般機車格須確認當地是否開放。</p>
-<section><h2>台北市路邊機車格</h2><p>公有路邊收費機車格試辦開放，車身較長可斜停兩格。免費機車格未納入這次試辦。</p><a href="https://dot.gov.taipei/News_Content.aspx?n=D739A9F6B5C0AB95&amp;s=6E0F2593F02B9BE6&amp;sms=72544237BBE4C5F6">臺北市交通局公告 ↗</a></section>
-<section><h2>新北市路邊機車格</h2><p>全市路邊收費機車格開放，板橋、新店另含免費格。車長需要時可跨兩格，車身不得超出格線。</p><a href="https://www.ntpc.gov.tw/ch/home.jsp?dataserno=3f7d235931a699dd7689584113cd05a0&amp;id=e8ca970cde5c00e1">新北市政府公告 ↗</a></section>
+<h2>重機可以停汽車格嗎？</h2><p>一般小型車格可停一輛以上大型重機。停放範圍、專用車位與費率依標線和公告。以下整理至 2026/12/17，未載明截止日的試辦仍須核對是否延續。</p>
+<p><a href="${map}#rules">在地圖選擇縣市 →</a></p>
+${Object.entries(require('./rules.json')).filter(([,r])=>r[2]).map(([city,[title,note,url]])=>'<section><h2>'+city+' · '+title+'</h2><p>'+note+'</p><a href="'+esc(url)+'">地方資料 ↗</a></section>').join('')}
+<p>${Object.entries(require('./rules.json')).filter(([,r])=>!r[2]).map(([city])=>city).join('、')}等地的一般機車格、跨格及公有路外例外尚待確認，請依中央通則與現場標示。</p>
 <h2>民營停車場能停汽車格嗎？</h2><p>各場規定不同。即使收費表列出重型機車，也要先確認是否接受紅黃牌、使用哪個入口、停汽車格或機車格，以及怎麼計費。地圖上的深棕色問號代表還需向場方確認。</p>
 <a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&amp;flno=112">道路交通安全規則第 112 條 ↗</a>`)
  for(const nt of [false,true]){
@@ -74,5 +83,5 @@ function generate(d){
    }).join('\n')+'<a href="#top">返回選區 ↑</a></section>').join('\n'))
  }
 }
-const brand=fs.readFileSync('src/brand.css','utf8')
+const brand=fs.readFileSync('src/brand.css','utf8').replaceAll('\r\n','\n')
 module.exports={generate,mapMeta,brand}

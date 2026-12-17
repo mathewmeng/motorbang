@@ -15,9 +15,16 @@ GitHub Actions 每週一臺灣時間 00:00（UTC 週日 16:00） 排程，需 ma
 點選「找附近」、查地標或「查這一帶」會在瀏覽器以 Taiwan Atlas 2021.9.20 鄉鎮界進行點位比對。精度半徑逾 500 公尺、半徑加 60 公尺碰到區界或未命中時不推斷規則。區界已簡化，畫面不代表車格許可。瀏覽器需支援 DecompressionStream。雙北停車場資料排程獨立於人工維護的規則與區界。修改後執行 node src/build.cjs --offline 與 node src/test.cjs。
 
 ## 格種與補充來源
-- 全臺路邊通則依道路交通安全規則第 112 條及標誌標線號誌設置規則第 190 條。地方公告優先。逐縣市速查見 src/page.html，定位提示見 src/locate.cjs。同步維護這兩處。
+- 全臺路邊通則依道路交通安全規則第 112 條及標誌標線號誌設置規則第 190 條。地方公告優先。逐縣市速查見 src/rules.json，行政區例外另見 src/locate.cjs。
 - [黃牌停車觀察](https://github.com/TaiwanOnline/yellow-plate-parking)與[北北桃整理](https://www.storm.mg/lifestyle/11169394)提供路外試辦線索。src/supplement.cjs 以新北開放資料 ID、名稱雙重配對，每週更新位置及聯絡方式。試辦狀態需查公告。民營候選場須有重型機車臨停費率，仍待確認紅黃牌能否入場及指定格種。不可用收費推定允許停放。
 - motorbang/mb.svg 為頁首與頁籤圖示，motorbang/motorbang.png 為社群圖。
 
 ## 搜尋入口
 src/guide.cjs 產生 /motorbang/、taipei/、new-taipei/ 與互動地圖的搜尋摘要。場站資料與每週建置同步，地方規則異動時同步更新指南、定位提示及地圖。根網域的 sitemap.xml 與 robots.txt 在 mathewmeng.github.io。變更網址時同步調整。
+
+## 臺中與高雄
+[臺中試辦公告](https://tcparking.taichung.gov.tw/ParkWeb/Announcement/Detail/113587)與[高雄市公告](https://smd.kcg.gov.tw/News_Content.aspx?n=1E972F3EDBD081FA&s=B77903A6F5FEC338&sms=8F868CAD9ED6B45C)人工核對日期 2026-12-17。臺中市政府[路外停車場與座標](https://data.gov.tw/dataset/84195)及高雄市政府[公有路外停車場一覽](https://data.gov.tw/dataset/46944)依政府資料開放授權條款第 1 版使用。每週以場號及地址或場名及區別核對，地址重複、資料不明者只列文字。變更政策需人工核對後同步更新 regional.py、rules.json、定位例外與測試。場址無法證明入口、辨識方式或現場營運狀況。
+
+src/watch.py 獨立比對現有公告的相關文字、附件或 PDF 與 src/evidence.json 基準。失聯或差異使 policy 工作失敗，須檢閱原文後才更新摘要值。無法搜尋新公告或判斷法律效力。場站流程獨立運行，遇異常移位、消失或來源格式不合會停止提交。更新後請求 Pages 重建。
+
+地圖支援 #near、#rules、#report、#lot=場站ID。首頁 #regional 包含尚未定位的試辦場。舊收藏鍵保留，沒有第二版收藏時嘗試讀取舊 ID。

@@ -36,3 +36,17 @@ for(const html of [...dirs,readPage('index.html'),readPage('motorbang/motorparki
  assert.ok(JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]).url.startsWith('https://soulmeng.com/motorbang/'))
 }
 for(const p of combined)assert.ok(dirs[+!!p.nt].includes('#lot='+encodeURIComponent(p.id)+'"'))
+
+const regional=data.regional
+assert.equal(regional.length,19)
+assert.equal(regional.filter(p=>p.lat).length,15)
+assert.equal(new Set([...combined,...regional].map(p=>p.id)).size,combined.length+regional.length)
+for(const p of regional){
+ assert.ok(readPage('index.html').includes(p.name))
+ if(p.lat==null){assert.equal(p.lng,undefined);continue}
+ const pos=locate(p.lat,p.lng)
+ if(!pos.warning)assert.ok(pos.city===p.city&&p.addr.startsWith(pos.district))
+ assert.ok(readPage('index.html').includes('#lot='+encodeURIComponent(p.id)))
+}
+assert.equal(Object.keys(require('./rules.json')).length,22)
+assert.ok(!readPage('src/page.html').includes("removeItem('motorFav')"))

@@ -2,9 +2,9 @@
 const sources=[
  ['270007','金山區金山立體停車場','一般機車格試辦','https://www.storm.mg/lifestyle/11169394'],
  ['060104','宜家家居股份有限公司新店分公司停車場','待確認','https://www.ikea.com.tw/zh/store/xindian'],
- ['110052','iFG遠雄廣場停車場','待確認','https://www.ifg.com.tw/Transport/transportParking?id=3&dian_id=1'],
+ ['110052','iFG遠雄廣場停車場','待確認','https://www.ifg.com.tw/Transport/transportParking?dian_id=1&id=3'],
  ['060148','裕隆城停車場','待確認','https://www.yuloncity.com.tw/'],
- ['050113','宜家家居股份有限公司新莊分公司戶外停車場','待確認','https://www.ikea.com.tw/zh/store/xinzhuang']
+ ['050113','宜家家居股份有限公司新莊分公司戶外停車場','待確認','https://www.ikea.com.tw/zh/store/hsin-chuang/info']
 ]
 module.exports=function supplement(all,rows,coords){
  const result=[]
