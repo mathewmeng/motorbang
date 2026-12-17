@@ -14,12 +14,12 @@ assert.equal(areas.size,12)
 assert.equal(seen.size,taipei.count)
 assert(seen.size>200000&&/^\d{8}$/.test(taipei.date))
 const locate=require('./locate.cjs')(require('./borders.cjs'))
-for(const city of ['臺北市','新北市','臺中市','臺南市','高雄市','停車彎']){
+for(const city of ['臺北市','新北市','臺中市','臺南市','高雄市','宜蘭縣','停車彎']){
  const rows=lots[city]
- assert(rows.length>=50)
+ assert(rows.length>=(city==='宜蘭縣'?30:50))
  assert.equal(new Set(rows.map(r=>JSON.stringify(r.slice(0,city==='停車彎'?1:2)))).size,rows.length)
  for(const [name,addr,num,y,x] of rows){
-  assert(name)
+  assert(name&&!/拖吊|保管場/.test(name))
   if(city==='停車彎'){assert(Number.isInteger(addr)&&addr>0&&y===undefined);continue}
   assert(Number.isInteger(num)&&num>0)
   assert.equal(locate(y,x).city,city)

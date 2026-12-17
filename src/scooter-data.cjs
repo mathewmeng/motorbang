@@ -5,7 +5,7 @@ const locate=require('./locate.cjs')(require('./borders.cjs'))
 const out='scooter/',tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mb-'))
 fs.mkdirSync(out,{recursive:true})
 function get(url,target){
- const buf=run('curl',['-fsSL','--connect-timeout','12','--max-time','120','--retry','1',...(target?['-o',target]:[]),url],{maxBuffer:24e6})
+ const buf=run('curl',['-fsSL','--connect-timeout','12','--max-time',target?'100':'25','--retry','1',...(target?['-o',target]:[]),url],{maxBuffer:24e6})
  return buf.toString().replace(/^\uFEFF/,'')
 }
 const json=url=>JSON.parse(get(url))
@@ -58,12 +58,18 @@ const sources={
  臺中市:()=>json('https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=4f9c4d26-d826-4277-8f8a-6d2469fe9653').map(r=>fmt(r.Position,r.KeyWord,r.TotalMotor,r.Lat,r.Lng)),
  臺南市:()=>json('https://soa.tainan.gov.tw/Api/Service/Get/24b8d897-7971-45f9-8489-b4918ee41ed7').data.map(r=>fmt(r.停車場名稱,r.停車場地址,r.一般機車數量,...text(r.經緯度).split(/[,，]/))),
  高雄市:()=>json('https://openapi.kcg.gov.tw/Api/Service/Get/30c58c88-4f53-45a0-8393-e655feaaa65b').data.map(r=>fmt(r.場名,r.行政區+r.位置,r.機車,r.緯度,r.經度)),
+ 宜蘭縣:()=>{
+  // Embedded newlines split some rows in the publisher's JSON export.
+  const csv=get('https://opendataap2.e-land.gov.tw/resource/files/2023-02-13/5e1f7197006565417e7830517155fb7c.csv')
+  const parse='import csv,io,json,sys; print(json.dumps(list(csv.DictReader(io.StringIO(sys.stdin.buffer.read().decode("utf-8-sig"))))))'
+  return JSON.parse(run(process.env.PYTHON||'python3',['-c',parse],{input:csv})).map(r=>fmt(r.名稱,r.地址,r.機車位總數,r.緯度,r.經度))
+ },
  停車彎:()=>pages('68243cc9-706e-4bf5-96ba-979e0b90d1aa').map(r=>[text(r.area)+'區'+text(r.address),+r.parking_lots1quantity])
 }
 function lots(city){
  const m=new Map()
  for(const [name,addr,num,y,x] of sources[city]()){
-  if(!name||name==='-')continue
+  if(!name||name==='-'||/拖吊|保管場/.test(name))continue
   if(city==='停車彎'){
    if(Number.isInteger(addr)&&addr>0&&name.length>4)m.set(name,[name,addr])
   }else if(Number.isInteger(num)&&num>0&&y>21&&y<26&&x>119&&x<123&&locate(y,x).city===city){
@@ -87,7 +93,7 @@ function update(file,key,build,min){
 }
 try{
  const file=out+'lots.json',data={}
- for(const [i,key] of Object.keys(sources).entries())data[key]=update(file,key,()=>lots(key),[100,100,100,50,50,1800][i])
+ for(const [i,key] of Object.keys(sources).entries())data[key]=update(file,key,()=>lots(key),[100,100,100,50,50,30,1800][i])
  const street=update(out+'street.json','taipei',streets,200000)
  fs.writeFileSync(file,JSON.stringify(data))
  fs.writeFileSync(out+'street.json',JSON.stringify({taipei:street}))

@@ -3,7 +3,7 @@ const small=matchMedia('(max-width:740px)'),statusText=s=>$('#status').textConte
 const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:21}).setView([25.0417,121.5436],18)
 L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'國土測繪中心'}).addTo(map)
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
-const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302]}
+const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
 const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
 let term='',here,warning='',ready=false
@@ -11,7 +11,7 @@ function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.h
 show(false);small.onchange=()=>show(false);toggle.onclick=()=>show(panel.hidden)
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 const label=p=>p.type+' · '+p.name
-const detail=p=>p.type==='路邊格'?'臺北市路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+' · '+p.num+' 格 '+p.addr
+const detail=p=>p.type==='路邊格'?'臺北市路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
 function openPoint(p){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
