@@ -20,11 +20,12 @@ jobs:
       - run: command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
       - run: python3 -B src/test_directory.py
       - run: python3 -B src/test_regional.py
+      - run: node src/scooter-data.cjs
       - run: node src/build.cjs
       - run: node src/test.cjs
       - id: save
         run: |
-          git add index.html taipei/index.html new-taipei/index.html motorbang/parking.json motorbang/motorparkingv3.html
+          git add scooter index.html taipei/index.html new-taipei/index.html motorbang/parking.json motorbang/motorparkingv3.html
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

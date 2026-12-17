@@ -35,17 +35,19 @@ a{color:var(--brick);font-weight:700;text-underline-offset:4px}.go,.chips a{disp
 .chips a{background:var(--blush);color:var(--brick);font-size:15px;padding:7px 13px}
 section{margin:20px 0;background:white;border:1px solid var(--edge);border-radius:18px;padding:18px}
 section h2{margin:0 0 6px;font-size:21px}p{margin:6px 0 14px}article{border-top:1px solid var(--edge);padding:14px 0}article p{margin:4px 0;color:var(--muted)}small{font-size:14px;color:#82512a}footer{padding:28px 0}
-</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="64" height="38" src="${base}motorbang/mb.svg">摩托幫</a><a class="go" href="${map}">開啟停車地圖</a></nav>
-<main id="top"><h1>${title}</h1><p>${desc}</p>
-<div class="chips"><a href="${base}taipei/">台北市停車場</a><a href="${base}new-taipei/">新北市停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">紅黃牌停車規則</a></div>
+.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px;margin:22px 0 26px}.choice a{font-size:15px;color:#fffaf0;text-decoration:none;background:var(--brand);padding:22px;border-radius:20px;box-shadow:0 4px #88230e;transition:transform .15s}.choice a+a{background:var(--ink);box-shadow:0 4px #22110c}.choice a:hover{transform:translateY(-3px)}.choice strong{display:block;font-size:28px;margin:5px 0}.choice small{color:var(--cream);letter-spacing:.08em}@media(max-width:600px){.choice a{padding:16px}.choice strong{font-size:24px;margin:0}nav{padding:8px 5%}h1{font-size:26px;margin-top:5px}}
+</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="64" height="38" src="${base}motorbang/mb.svg">摩托幫</a><a class="go" href="${map}">重機地圖</a></nav>
+<main id="top"><h1>${path?title:'機車停車地圖'}</h1><p>${desc}</p>
+${path?'':'<div class="choice"><a href="scooter/"><small>白牌　／　SCOOTER</small><strong>一般機車 ↗</strong>臺北路邊格・新北停車彎<br>雙北、臺中、臺南、高雄路外場</a><a href="motorbang/motorparkingv3.html"><small>紅黃牌　／　MOTORCYCLE</small><strong>大型重機 ↗</strong>專用格・試辦場站<br>收藏、導航與各縣市規則</a></div>'}
+<div class="chips"><a href="${base}scooter/">白牌機車停車地圖</a><a href="${base}taipei/">台北重機停車場</a><a href="${base}new-taipei/">新北重機停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">紅黃牌停車規則</a></div>
 ${body}
-<footer><a href="#top">回頁首 ↑</a>　<a href="${map}#near">定位找附近停車場 →</a></footer></main></body></html>\n`
+<footer><a href="#top">回頁首 ↑</a>　<a href="${map}#near">定位找附近重機停車場 →</a></footer></main></body></html>\n`
  if(path)fs.mkdirSync(path,{recursive:true})
  fs.writeFileSync(path+'index.html',content)
 }
 function generate(d){
- page('','重機停車指南｜紅牌停車、黃牌停車與各縣市規則','想找附近重機停車場，可以直接開地圖定位，或依行政區查地址與格種。出發前先看場方規定，尤其要確認大型重機入口。',`
-<p><a class="go" href="${map}#near">◎ 找附近停車場</a>　<a href="${map}#report">回報入口或新增場站</a></p>
+ page('','機車停車地圖｜一般機車與大型重機','找附近機車停車格與重機停車場，依車牌選擇地圖。格數為設置量，出發前請核對停車限制。',`
+<p><a class="go" href="${map}#near">◎ 找附近重機停車場</a>　<a href="${map}#report">回報入口或新增場站</a></p>
 <section><h2>雙北重機停車場怎麼找？</h2>
 <p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。臺北有 ${d.rows.filter(p=>p.gates?.length).length} 場附一般入口位置，請先查紅黃牌動線。格數代表場內設置量，並非即時空位。</p>
 <a href="${map}">在地圖上依距離或格種找車位 →</a></section>
@@ -84,4 +86,4 @@ ${Object.entries(require('./rules.json')).filter(([,r])=>r[2]).map(([city,[title
  }
 }
 const brand=fs.readFileSync('src/brand.css','utf8').replaceAll('\r\n','\n')
-module.exports={generate,mapMeta,brand}
+module.exports={meta,generate,mapMeta,brand}

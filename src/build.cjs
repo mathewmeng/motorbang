@@ -66,5 +66,6 @@ new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync(file,JSON.stringify(data,null,1)+'\n')
 fs.writeFileSync('motorbang/motorparkingv3.html',html)
 guide.generate(data)
+require('./scooter-page.cjs')
 console.log(data.date,data.cityCount,data.rows.length)
 

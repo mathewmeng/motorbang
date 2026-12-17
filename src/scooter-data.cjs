@@ -1,0 +1,94 @@
+// Refresh only from municipal open datasets. No live occupancy or inferred fees.
+const fs=require('node:fs'),{execFileSync:run}=require('node:child_process'),os=require('node:os'),path=require('node:path')
+const proj=require('proj4')('+proj=tmerc +lat_0=0 +lon_0=121 +k=0.9999 +x_0=250000 +y_0=0 +ellps=GRS80 +units=m','EPSG:4326')
+const locate=require('./locate.cjs')(require('./borders.cjs'))
+const out='scooter/',tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mb-'))
+fs.mkdirSync(out,{recursive:true})
+function get(url,target){
+ const buf=run('curl',['-fsSL','--connect-timeout','12','--max-time','120','--retry','1',...(target?['-o',target]:[]),url],{maxBuffer:24e6})
+ return buf.toString().replace(/^\uFEFF/,'')
+}
+const json=url=>JSON.parse(get(url))
+function pages(id){
+ const a=[]
+ for(let i=0;i<12;i++){
+  const r=json('https://data.ntpc.gov.tw/api/datasets/'+id+'/json?page='+i+'&size=1000')
+  if(!Array.isArray(r))throw Error('invalid NTPC response')
+  a.push(...r)
+  if(r.length<1000)return a
+ }
+ throw Error('pagination limit')
+}
+function streets(){
+ const home='https://data.taipei/dataset/detail?id=5a911ea5-1694-4301-808e-e1780d971611'
+ const rid=get(home).split('<tr').find(t=>t.includes('SHP')&&t.includes('臺北市路邊停車格位'))?.match(/resource.download\?rid=([a-f0-9-]{36})/)?.[1]
+ if(!rid)throw Error('Taipei SHP missing')
+ const zip=path.join(tmp,'streets.zip')
+ get('https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid='+rid,zip)
+ if(process.platform==='win32')run('tar',['-xf',zip,'-C',tmp]);else run('unzip',['-oq',zip,'-d',tmp])
+ const name=fs.readdirSync(tmp).find(n=>/^park01_\d+\.dbf$/.test(n))
+ const base=path.join(tmp,name.slice(0,-3)),date=name.slice(7,15)
+ const b=fs.readFileSync(base+'dbf'),s=fs.readFileSync(base+'shp'),f={},groups={},seen=new Set()
+ if(!fs.readFileSync(base+'prj','utf8').includes('TWD_1997')||s.readInt32LE(32)!==5)throw Error('projection or geometry changed')
+ const start=b.readUInt16LE(8),step=b.readUInt16LE(10)
+ for(let i=32,j=1;i<start-1;i+=32){
+  const n=b[i+16];f[b.toString('ascii',i,i+11).split('\0')[0]]=[j,j+n];j+=n
+ }
+ for(let r=0,p=108;r<b.readUInt32LE(4);r++,p+=8+s.readUInt32BE(p-4)*2){
+  const i=start+r*step,v=k=>b.toString('utf8',i+f[k][0],i+f[k][1]).trim()
+  if(b[i]===42||v('pktype')!=='02'||!['','機車','機車.','機 車','02'].includes(v('pktype1'))||
+     v('pkdel')||!v('area_name')||v('pknum')!=='1'||v('pktime')||v('pkrate')||s.readInt32LE(p)!==5)continue
+  const d=j=>s.readDoubleLE(p+j),[lng,lat]=proj.forward([(d(4)+d(20))/2,(d(12)+d(28))/2])
+  const a=Math.round((lat-25)*1e6),c=Math.round((lng-121.5)*1e6),key=a+','+c
+  if(!(lat>24.94&&lat<25.23&&lng>121.44&&lng<121.68)||seen.has(key))continue
+  seen.add(key);(groups[v('area_name')+' '+v('roadname')]??=[]).push(a,c)
+ }
+ return {date,groups,count:seen.size}
+}
+const text=s=>String(s??'').trim()
+const fmt=(n,a,num,x,y)=>[text(n),text(a),Number(num),+x,+y]
+function tw(n,a,num,x,y){
+ if(!(num>0&&x>0&&y>0))return []
+ const [lng,lat]=proj.forward([+x,+y])
+ return fmt(n,a,num,lat,lng)
+}
+const sources={
+ 臺北市:()=>json('https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_alldesc.json').data.park.map(r=>tw(r.name,r.area+r.address,r.totalmotor,r.tw97x,r.tw97y)),
+ 新北市:()=>pages('b1464ef0-9c7c-4a6f-abf7-6bdf32847e68').map(r=>tw(r.NAME,r.ADDRESS,r.TOTALMOTOR,r.TW97X,r.TW97Y)),
+ 臺中市:()=>json('https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=4f9c4d26-d826-4277-8f8a-6d2469fe9653').map(r=>fmt(r.Position,r.KeyWord,r.TotalMotor,r.Lat,r.Lng)),
+ 臺南市:()=>json('https://soa.tainan.gov.tw/Api/Service/Get/24b8d897-7971-45f9-8489-b4918ee41ed7').data.map(r=>fmt(r.停車場名稱,r.停車場地址,r.一般機車數量,...text(r.經緯度).split(/[,，]/))),
+ 高雄市:()=>json('https://openapi.kcg.gov.tw/Api/Service/Get/30c58c88-4f53-45a0-8393-e655feaaa65b').data.map(r=>fmt(r.場名,r.行政區+r.位置,r.機車,r.緯度,r.經度)),
+ 停車彎:()=>pages('68243cc9-706e-4bf5-96ba-979e0b90d1aa').map(r=>[text(r.area)+'區'+text(r.address),+r.parking_lots1quantity])
+}
+function lots(city){
+ const m=new Map()
+ for(const [name,addr,num,y,x] of sources[city]()){
+  if(!name||name==='-')continue
+  if(city==='停車彎'){
+   if(Number.isInteger(addr)&&addr>0&&name.length>4)m.set(name,[name,addr])
+  }else if(Number.isInteger(num)&&num>0&&y>21&&y<26&&x>119&&x<123&&locate(y,x).city===city){
+   m.set(name+'|'+addr,[name,addr,num,+y.toFixed(6),+x.toFixed(6)])
+  }
+ }
+ return [...m.values()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)
+}
+function update(file,key,build,min){
+ const prev=fs.existsSync(file)?JSON.parse(fs.readFileSync(file))[key]:null
+ try{
+  const next=build(),n=next.count??next.length
+  if(n<min||n<(prev?.count??prev?.length??0)*.95||next.date<prev?.date)throw Error('review count/date '+n)
+  console.log(key,n)
+  return next
+ }catch(e){
+  if(!prev)throw e
+  console.warn('::warning::'+key+' 保留前次快照 '+e.message.slice(0,150))
+  return prev
+ }
+}
+try{
+ const file=out+'lots.json',data={}
+ for(const [i,key] of Object.keys(sources).entries())data[key]=update(file,key,()=>lots(key),[100,100,100,50,50,1800][i])
+ const street=update(out+'street.json','taipei',streets,200000)
+ fs.writeFileSync(file,JSON.stringify(data))
+ fs.writeFileSync(out+'street.json',JSON.stringify({taipei:street}))
+}finally{fs.rmSync(tmp,{recursive:true,force:true})}
