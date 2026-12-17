@@ -1649,5 +1649,72 @@
    "hours": "週一至週六：9-17時",
    "tel": ""
   }
+ ],
+ "extra": [
+  {
+   "id": "NT270007",
+   "name": "金山區金山立體停車場",
+   "addr": "新北市金山區中興路101號",
+   "lat": 25.22025599992654,
+   "lng": 121.64174999995215,
+   "nt": true,
+   "hours": "0~24時",
+   "tel": "24082189",
+   "commercial": false,
+   "kind": "一般機車格試辦",
+   "url": "https://www.storm.mg/lifestyle/11169394"
+  },
+  {
+   "id": "NT060104",
+   "name": "宜家家居股份有限公司新店分公司停車場",
+   "addr": "新北市新店區中央路157、159號B1及2F、3F",
+   "lat": 24.972348000664553,
+   "lng": 121.53070199999392,
+   "nt": true,
+   "hours": "0~24時",
+   "tel": "82280188",
+   "commercial": true,
+   "kind": "待確認",
+   "url": "https://www.ikea.com.tw/zh/store/xindian"
+  },
+  {
+   "id": "NT110052",
+   "name": "iFG遠雄廣場停車場",
+   "addr": "新北市汐止區新台五路1段93-1號B2機車全層、B4/2364~2614及2616~3138號小型車位",
+   "lat": 25.061411725405993,
+   "lng": 121.64743834598126,
+   "nt": true,
+   "hours": "0~24時",
+   "tel": "2697-3888分機5837",
+   "commercial": true,
+   "kind": "待確認",
+   "url": "https://www.ifg.com.tw/Transport/transportParking?id=3&dian_id=1"
+  },
+  {
+   "id": "NT060148",
+   "name": "裕隆城停車場",
+   "addr": "新北市新店區中興路3段70號B1，B2/442~825號汽車格及1~27號卸貨車格，B3",
+   "lat": 24.978881022269995,
+   "lng": 121.54672508873738,
+   "nt": true,
+   "hours": "0~24時",
+   "tel": "27935818",
+   "commercial": true,
+   "kind": "待確認",
+   "url": "https://www.yuloncity.com.tw/"
+  },
+  {
+   "id": "NT050113",
+   "name": "宜家家居股份有限公司新莊分公司戶外停車場",
+   "addr": "新北市新莊區中正路1號1樓停車場",
+   "lat": 25.040913089880032,
+   "lng": 121.46564438579152,
+   "nt": true,
+   "hours": "0~24時",
+   "tel": "22765388#6195",
+   "commercial": true,
+   "kind": "待確認",
+   "url": "https://www.ikea.com.tw/zh/store/xinzhuang"
+  }
  ]
 }

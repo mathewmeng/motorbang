@@ -33,7 +33,7 @@ function refresh(){
  }
  if(all.length<1000||all.length>=10000)throw Error('New Taipei incomplete')
  for(const [district,name,spaces] of directory){
- const found=all.filter(r=>r.AREA===district&&clean(r.NAME)===name)
+ const found=all.filter(r=>r.AREA===district&&[name,district+name].includes(clean(r.NAME)))
  if(found.length!==1)continue
  const r=found[0],{lat,lng}=coords(r.TW97X,r.TW97Y)
  if(!r.ID||!r.ADDRESS||!(lat>24.65&&lat<25.32&&lng>121.25&&lng<122.02))continue
@@ -41,7 +41,8 @@ function refresh(){
  }
  if(rows.length-cityCount<Math.max(10,((prev?.rows.length||0)-(prev?.cityCount||0))*.8)&&prev?.schema===2)throw Error('New Taipei count dropped')
  rows.sort((a,b)=>a.id.localeCompare(b.id))
- return {schema:2,date,city,cityCount,...source,rows}
+ const extra=require('./supplement.cjs')(all,rows,coords)
+ return {schema:2,date,city,cityCount,...source,rows,extra}
 }
 const data=process.argv.includes('--offline')?prev:refresh()
 if(data?.schema!==2||data.rows.some(p=>!p.name||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.legacy||!(p.nt||p.n>0))||new Set(data.rows.map(x=>x.id)).size!==data.rows.length)throw Error('Invalid data')

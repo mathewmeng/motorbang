@@ -38,7 +38,7 @@ function makeLocator([transform,arcs,towns]){
     臺中市:'公有路邊機車格限一格，放不下改停機慢車停放區。',
     基隆市:'路邊請停汽車格，不適用一般機車格。'
    }[city]
-   return {city,district,note:note||'尚未確認當地全面開放。請先找汽車格或重機專用格。'}
+   return {city,district,note:note||'未確認通案開放。除非公告允許，請停一般小型車格或重機格。'}
   }
   return {warning:'未辨識到臺灣行政區，請查看當地公告。'}
  }

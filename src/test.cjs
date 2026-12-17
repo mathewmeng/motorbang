@@ -18,3 +18,13 @@ assert.equal(new URL(data.directoryUrl).origin,'https://www.traffic.ntpc.gov.tw'
 for(const p of data.rows.filter(p=>p.nt)){
  assert.ok(data.directory.some(([district,name,spaces])=>p.addr.includes(district)&&name===p.name&&spaces===p.spaces))
 }
+const extra=require('./supplement.cjs')
+const testLot={ID:'110052',NAME:'iFG遠雄廣場停車場',ADDRESS:'汐止區',PAYEX:'重型機車計時80元'}
+const point=()=>({lat:25,lng:121.6})
+assert.equal(extra([testLot],[],point)[0].kind,'待確認')
+assert.deepEqual(extra([testLot,testLot],[],point),[])
+assert.deepEqual(extra([{...testLot,PAYEX:'機車計時10元'}],[],point),[])
+assert.deepEqual(extra([testLot],[],()=>({lat:0,lng:0})),[])
+const combined=data.rows.concat(data.extra)
+assert.equal(new Set(combined.map(p=>p.id)).size,combined.length)
+assert.ok(data.extra.every(p=>p.nt&&p.url.startsWith('https://')&&(!p.commercial||p.kind==='待確認')))
