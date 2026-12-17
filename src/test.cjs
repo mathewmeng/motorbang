@@ -13,3 +13,8 @@ assert.equal(data.schema,2)
 assert.ok(data.rows.every(x=>x.nt||x.n>0))
 assert.ok(!data.rows.some(x=>x.legacy))
 
+assert.match(data.directoryDate,/^\d{4}-\d\d-\d\d$/)
+assert.equal(new URL(data.directoryUrl).origin,'https://www.traffic.ntpc.gov.tw')
+for(const p of data.rows.filter(p=>p.nt)){
+ assert.ok(data.directory.some(([district,name,spaces])=>p.addr.includes(district)&&name===p.name&&spaces===p.spaces))
+}

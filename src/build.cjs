@@ -20,7 +20,10 @@ function refresh(){
  })
  const cityCount=rows.length
  if(cityCount<Math.max(60,(prev?.cityCount||0)*.8))throw Error('Taipei count dropped')
- const directory=JSON.parse(read('src/newtaipei.json'))
+ const source=JSON.parse(execFileSync('python3',['src/directory.py'],{encoding:'utf8'}))
+ const {directory,directoryDate}=source
+ if(directoryDate<prev?.directoryDate||directory.length<Math.max(50,(prev?.directory.length||0)*.8))throw Error('New Taipei directory rollback or incomplete')
+ console.log('New Taipei PDF',directoryDate,directory.length)
  const all=[]
  for(let i=0;i<10;i++){
  const page=get('https://data.ntpc.gov.tw/api/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68/json?page='+i+'&size=1000')
@@ -38,7 +41,7 @@ function refresh(){
  }
  if(rows.length-cityCount<Math.max(10,((prev?.rows.length||0)-(prev?.cityCount||0))*.8)&&prev?.schema===2)throw Error('New Taipei count dropped')
  rows.sort((a,b)=>a.id.localeCompare(b.id))
- return {schema:2,date,city,cityCount,directory,rows}
+ return {schema:2,date,city,cityCount,...source,rows}
 }
 const data=process.argv.includes('--offline')?prev:refresh()
 if(data?.schema!==2||data.rows.some(p=>!p.name||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.legacy||!(p.nt||p.n>0))||new Set(data.rows.map(x=>x.id)).size!==data.rows.length)throw Error('Invalid data')

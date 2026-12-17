@@ -23,7 +23,7 @@ let origin=map.getCenter(),label='信義商圈',filter=0,term='',userDot, fav=[]
 try{localStorage.removeItem('motorFav');fav=JSON.parse(localStorage.motorFavV2||'[]')}catch{}
 const norm=s=>s.toLowerCase().replaceAll('臺','台').replace(/\s/g,'')
 const places={'台北101':[25.034,121.5645],'101':[25.034,121.5645],'台北車站':[25.0478,121.517],'北車':[25.0478,121.517],'西門町':[25.042,121.507],'西門':[25.042,121.507],'台北小巨蛋':[25.051,121.55],'小巨蛋':[25.051,121.55],'大巨蛋':[25.043,121.56],'板橋車站':[25.014,121.464],'台大':[25.017,121.54],'華山':[25.044,121.529],'南港展覽館':[25.056,121.618]}
-const badge=p=>el('span',p.n?'臺北 · 重機 '+p.n+' 格 · '+D.date:'新北 · 2025 名單，請先致電','tag'+(p.n?' city':''))
+const badge=p=>el('span',p.n?'臺北 · 重機 '+p.n+' 格 · '+D.date:'新北 · '+D.directoryDate+' 名單，請先致電','tag'+(p.n?' city':''))
 const dist=p=>origin.distanceTo(p)
 function render(fit=false){
  $('filters').replaceChildren(...['全部','臺北市','新北待確認','★ 收藏'].map((s,i)=>btn(s,()=>{filter=i;render(true)},i===filter?'on':'')))
@@ -52,7 +52,7 @@ function openLot(p){
  map.setView(p,17);show(badge(p),p.name)
  if(p.n){box.append(el('p',p.addr),el('p','營業時間　'+(p.hours==='00:00:00-23:59:59'?'24 小時':p.hours||'未提供')),el('small','臺北市停管處 '+D.date+'｜總格數，非即時剩位。重機收費請洽場方。'))
  if(p.tel)box.append(el('p','場方電話　'+p.tel))}
- if(p.nt)box.append(el('p',p.addr),el('p','新北市交通局 2025-05-12 名單 · '+(/^[0-9]+$/.test(p.spaces)?p.spaces+' 個停放空間':p.spaces)),el('p','屬歷史統計，可能含非專用空間。出發前請向場方確認開放、停法及費率。'),el('p','場方電話　'+(p.tel||'未提供')))
+ if(p.nt)box.append(el('p',p.addr),el('p','新北市交通局 '+D.directoryDate+' 名單 · '+(/^[0-9]+$/.test(p.spaces)?p.spaces+' 個停放空間':p.spaces)),el('p','屬歷史統計，可能含非專用空間。出發前請向場方確認開放、停法及費率。'),el('p','場方電話　'+(p.tel||'未提供')))
  const bar=el('div','','bar'),save=btn(fav.includes(p.id)?'★ 已收藏':'☆ 收藏',()=>{fav=fav.includes(p.id)?fav.filter(x=>x!==p.id):fav.concat(p.id);save.textContent=fav.includes(p.id)?'★ 已收藏':'☆ 收藏';try{localStorage.motorFavV2=JSON.stringify(fav)}catch{save.textContent='僅本次有效'}render()},'soft')
  bar.append(save,link('開啟導航 ↗','https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng,'action go'))
  box.append(bar,link('在 Google 地圖查看場站與評論 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.nt?'新北市':'臺北市')+p.addr+' '+p.name),'action soft'),el('p','導航至場址附近，入口可能在另一側。','muted'),link('回報資訊有誤 ↗','mailto:soulmeng.3d@gmail.com?subject='+encodeURIComponent('摩托幫更正 '+p.name+' '+p.id)+'&body='+encodeURIComponent('到訪日期：\n實際停法與費用：\n入口或其他說明：')))
@@ -68,8 +68,8 @@ for(const [name,rule,url] of [
 ['基隆市 · 路邊汽車格','大型重機路邊使用汽車格。市府另說明機械停車場不開放。','https://park.klcg.gov.tw/FAQs'],
 ['其餘 17 縣市 · 未確認全面開放','未見當地開放公告或共用標示時，優先找可用的小型車格或重機專用格。個別試辦路段另依公告。','https://motclaw.motc.gov.tw/webMotcLaw2018/Law/ArticleContent?LawID=E0060033&NoRange=180-192']
 ])box.append(link(name+' ↗',url),el('p',rule))
-box.append(el('h2','圖上的路外停車場'),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · 2025-05-12 參考名單 ↗','https://www.traffic.ntpc.gov.tw/websitedowndoc?file=traffic%2F202505141350170.pdf&filedisplay=%E6%96%B0%E5%8C%97%E5%B8%82%E5%81%9C%E8%BB%8A%E5%A0%B4%E5%A4%A7%E5%9E%8B%E9%87%8D%E5%9E%8B%E6%A9%9F%E8%BB%8A%E6%A0%BC%E4%BD%8D%E5%8F%8A%E9%81%A9%E7%95%B6%E7%A9%BA%E9%96%93%E7%B5%B1%E8%A8%88%E8%A1%A8%281140512%29.pdf#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。定位只供本機排序，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
-const full=el('details','');full.append(el('summary','展開新北 71 場名單（含未配對場站）'))
+box.append(el('h2','圖上的路外停車場'),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · '+D.directoryDate+' 參考名單 ↗',D.directoryUrl+'#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。定位只供本機排序，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
+const full=el('details','');full.append(el('summary','展開新北 '+D.directory.length+' 場名單（含未配對場站）'))
 for(const [area,name,s] of D.directory)full.append(el('p',area+' · '+name+' · '+s+(/^\d+$/.test(s)?' 處':''),'muted'))
 box.append(full,el('p','定位與地圖中心採本機區界比對，無法判定眼前車格是否收費。圖磚服務會收到瀏覽區域的請求。','muted'),link('內政部行政界線 · Taiwan Atlas 2021.9.20','https://github.com/dkaoster/taiwan-atlas'));box.scrollTop=0
 }
@@ -104,9 +104,12 @@ if(!navigator.geolocation)return fail()
 $('status').textContent='定位中…'
 navigator.geolocation.getCurrentPosition(({coords:c})=>{center([c.latitude,c.longitude],'你的位置',c.accuracy);userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:12000,enableHighAccuracy:true,maximumAge:0})}
 render()
-if(location.hostname==='mathewmeng.github.io'){
+if(['mathewmeng.github.io','soulmeng.com','www.soulmeng.com'].includes(location.hostname)){
  fetch('https://raw.githubusercontent.com/mathewmeng/motorbang/main/motorbang/parking.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
- if(d.schema===2&&d.date>=D.date&&Array.isArray(d.rows)&&d.rows.length>=70&&d.rows.every(p=>typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))&&JSON.stringify(d)!==JSON.stringify(D)){
+ if(d.schema===2&&d.date>=D.date&&d.directoryDate>=D.directoryDate&&
+ d.directoryUrl?.startsWith('https://www.traffic.ntpc.gov.tw/websitedowndoc?')&&
+ Array.isArray(d.directory)&&d.directory.length>=50&&d.directory.every(r=>Array.isArray(r)&&r.length===3)&&
+ Array.isArray(d.rows)&&d.rows.length>=70&&d.rows.every(p=>typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))&&JSON.stringify(d)!==JSON.stringify(D)){
  D=d;render()
  }
  }).catch(()=>{}) // embedded snapshot remains available
