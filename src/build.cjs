@@ -42,7 +42,7 @@ function refresh(){
  if(rows.length-cityCount<Math.max(10,((prev?.rows.length||0)-(prev?.cityCount||0))*.8)&&prev?.schema===2)throw Error('New Taipei count dropped')
  rows.sort((a,b)=>a.id.localeCompare(b.id))
  const extra=require('./supplement.cjs')(all,rows,coords)
- const regional=JSON.parse(execFileSync('python3',['src/regional.py'],{encoding:'utf8'}))
+ const regional=JSON.parse(execFileSync('python3',['src/regional.py'],{encoding:'utf8',stdio:['ignore','pipe','inherit']}))
  return {regional,schema:2,date,city,cityCount,...source,rows,extra}
 }
 const data=process.argv.includes('--offline')?prev:refresh()

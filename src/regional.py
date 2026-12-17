@@ -34,14 +34,20 @@ kh = [
 
 
 def get(url):
-    return subprocess.check_output(['curl','-fsSL','--retry','2','--max-time','45',
+    return subprocess.check_output(['curl','-fsSL','--retry','1','--connect-timeout','10','--max-time','30',
                                     '--max-filesize','8000000',url]).decode('utf8').lstrip('\ufeff')
 
 
-def build(t, k):
+def build(t, k, cached=()):
     result = []
     for city, prefix, notice, dataset, entries in [
         ('臺中市','TC',TC_NOTICE,84195,tc), ('高雄市','KH',KH_NOTICE,46944,kh)]:
+        if (prefix == 'TC' and t is None) or (prefix == 'KH' and k is None):
+            previous = [r for r in cached if r['city'] == city]
+            if {r['id'] for r in previous} != {prefix+entry[0] for entry in entries}:
+                raise ValueError('Incomplete cache')
+            result.extend(previous)
+            continue
         for key, name, addr in entries:
             p = dict(city=city, id=prefix+key, name=name, addr=addr, url=notice,
                      registry='https://data.gov.tw/dataset/'+str(dataset),
@@ -69,5 +75,18 @@ def build(t, k):
 
 
 if __name__ == '__main__':
-    rows = build(list(csv.reader(io.StringIO(get(TC))))[1:], json.loads(get(KH))['data'])
+    from concurrent.futures import ThreadPoolExecutor
+    from pathlib import Path
+    cached = json.loads(Path('motorbang/parking.json').read_text(encoding='utf8'))['regional']
+
+    def fetch(city):
+        try:
+            return get(TC if city == '臺中市' else KH)
+        except subprocess.CalledProcessError as e:
+            print(f'::warning::{city} source unavailable ({e.returncode}), retaining previous records', file=sys.stderr)
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        t, k = pool.map(fetch, ['臺中市','高雄市'])
+    rows = build(list(csv.reader(io.StringIO(t)))[1:] if t else None, json.loads(k)['data'] if k else None, cached)
     print(json.dumps(rows))
