@@ -5,7 +5,7 @@ const locate=require('./locate.cjs')(require('./borders.cjs'))
 const out='scooter/',tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mb-'))
 fs.mkdirSync(out,{recursive:true})
 function get(url,target){
- const buf=run('curl',['-fsSL','--connect-timeout','12','--max-time',target?'100':'25','--retry','1',...(target?['-o',target]:[]),url],{maxBuffer:24e6})
+ const buf=run('curl',['-fsSL','--connect-timeout','12','--max-time',target?'240':'25','--retry','1',...(target?['-o',target]:[]),url],{maxBuffer:24e6})
  return buf.toString().replace(/^\uFEFF/,'')
 }
 const json=url=>JSON.parse(get(url))
