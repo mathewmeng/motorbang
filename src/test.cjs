@@ -28,3 +28,11 @@ assert.deepEqual(extra([testLot],[],()=>({lat:0,lng:0})),[])
 const combined=data.rows.concat(data.extra)
 assert.equal(new Set(combined.map(p=>p.id)).size,combined.length)
 assert.ok(data.extra.every(p=>p.nt&&p.url.startsWith('https://')&&(!p.commercial||p.kind==='待確認')))
+const readPage=path=>require('node:fs').readFileSync(path,'utf8')
+const dirs=['taipei/index.html','new-taipei/index.html'].map(readPage)
+for(const html of [...dirs,readPage('index.html'),readPage('motorbang/motorparkingv3.html')]){
+ assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1)
+ assert.ok(html.includes('<meta name="description"'))
+ assert.ok(JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]).url.startsWith('https://soulmeng.com/motorbang/'))
+}
+for(const p of combined)assert.ok(dirs[+!!p.nt].includes('#lot='+encodeURIComponent(p.id)+'"'))
