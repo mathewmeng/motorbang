@@ -75,8 +75,14 @@ function render(fit=false,search=false){
  for(const p of rows)L.marker(p,{title:p.name,icon:L.divIcon({className:'',iconSize:[31,31],iconAnchor:[15,32],html:'<div class="pin '+color(p)+'"><b>'+(fav.includes(p.id)?'★':p.commercial?'?':p.kind?'機':p.n?'P':bay(p)==='汽車格優先'?'汽':'待')+'</b></div>'})}).on('click',()=>openLot(p)).addTo(markers)
  if(fit&&rows.length)map.fitBounds((term||filter>=2?rows:rows.slice(0,5)).map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16})
  const list=$('list');list.replaceChildren();list.scrollTop=0
+ const pending=D.regional.filter(p=>!p.lat&&term&&norm(p.city+p.name+p.addr).includes(term)&&(!filter||filter===5&&p.city==='臺中市'||filter===6&&p.city==='高雄市')&&(!$('bay').value||$('bay').value===p.kind))
+ for(const p of pending){
+  const card=el('article','','card')
+  card.append(badge(p),el('strong',p.name),el('p',p.city+p.addr),link('座標待查 · 查看公告 ↗',p.url))
+  list.append(card)
+ }
  $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序 · 格數非空位'
- if(rows.length&&dist(rows[0])>15000)$('status').textContent='最近相符場站超過 15 公里，請確認距離。';if(!rows.length)list.append(el('p',filter===4?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term=$('bay').value='';filter=0;render(true)}))
+ if(rows.length&&dist(rows[0])>15000)$('status').textContent='最近相符場站超過 15 公里，請確認距離。';if(pending.length)$('status').textContent=rows.length+' 個地圖點 · '+pending.length+' 場僅列地址';if(!rows.length&&!pending.length)list.append(el('p',filter===4?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term=$('bay').value='';filter=0;render(true)}))
  let i=0
  function next(){
  for(const p of rows.slice(i,i+30)){
@@ -86,7 +92,7 @@ function render(fit=false,search=false){
  }
  i+=30;if(i<rows.length){let b=btn('顯示更多',()=>{b.remove();next()});b.id='more';list.append(b)}
  }next()
- if(search&&term&&rows.length===1)openLot(rows[0])
+ if(search&&term&&!pending.length&&rows.length===1)openLot(rows[0])
 }
 function show(tag,title){
  const top=el('div','','line');top.append(tag,btn('×',()=>box.close(),'push soft close'));box.replaceChildren(top,el('h2',title));box.showModal();box.scrollTop=0
@@ -158,9 +164,22 @@ function openLot(p){
   box.append(el('p',p.addr),el('div','2026 年 10 月報導列為一般機車格試辦場。入場前請確認是否續辦及指定區域。','rules'),link('風傳媒 · 試辦報導 ↗',p.url),el('p','場方電話　'+(p.tel||'未提供')))
  }else if(p.nt)box.append(el('p',p.addr),el('p','新北市交通局 '+D.directoryDate+' 名單 · '+(/^[0-9]+$/.test(p.spaces)?p.spaces+' 個停放空間':p.spaces)),el('p','屬歷史統計，可能含非專用空間。出發前請向場方確認開放、停法及費率。'),el('p','場方電話　'+(p.tel||'未提供')))
  if(p.n)box.append(el('p','另停汽車格或一般機車格須依該場規定，請先看入口告示。'))
+ if(p.n&&p.gates?.length){
+  const gates=el('details','','rules')
+  gates.append(el('summary','查看市府登錄入口 · '+p.gates.length+' 處'),el('p','以下為一般場站入口，紅黃牌動線及車牌辨識方式待確認。'))
+  for(const g of p.gates)gates.append(link(g.label+' · '+g.lat+', '+g.lng+' ↗','https://www.google.com/maps/dir/?api=1&destination='+g.lat+','+g.lng,'action soft'))
+  box.append(gates)
+ }
+ if(p.n&&p.rate){
+  const rate=el('details','','rules')
+  rate.append(el('summary','市府收費說明 · 含其他車種'),el('p',p.rate),el('small','請分辨臨停與月租。費率不代表可停格種。'))
+  box.append(rate)
+ }
  if(p.n)box.append(link('臺北市資料來源 ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'))
  if(p.nt&&p.hours)box.append(el('p','營業時間　'+p.hours))
  if(p.nt)box.append(link('新北市停車場登記資料 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'))
+ const confidence=p.n?'市府列冊重機格':p.city?'政府試辦公告與場址比對':p.commercial?'民營候選，入場待查':p.kind?'媒體試辦線索，待查':'歷史名單配對，須複核'
+ box.append(el('p','查核依據 · '+confidence,'muted'))
  const bar=el('div','','bar'),save=btn(fav.includes(p.id)?'★ 已收藏':'☆ 收藏',()=>{fav=fav.includes(p.id)?fav.filter(x=>x!==p.id):fav.concat(p.id);save.textContent=fav.includes(p.id)?'★ 已收藏':'☆ 收藏';try{localStorage.motorFavV2=JSON.stringify(fav)}catch{save.textContent='僅本次有效'}render()},'soft')
  const share=btn('分享',()=>shareLot(p,share),'soft')
  bar.append(save,share,link('導航 ↗','https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng,'action go'))
@@ -251,10 +270,10 @@ render()
 sharedLot()
 if(['mathewmeng.github.io','soulmeng.com','www.soulmeng.com'].includes(location.hostname)){
  fetch('https://raw.githubusercontent.com/mathewmeng/motorbang/main/motorbang/parking.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
- if(d.schema===2&&Array.isArray(d.regional)&&d.regional.every(p=>p.city&&p.url?.startsWith('https://')&&p.registry?.startsWith('https://data.gov.tw/')&&(p.lat==null||Number.isFinite(p.lat)&&Number.isFinite(p.lng)))&&Array.isArray(d.extra)&&d.extra.every(p=>p.nt&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&p.url?.startsWith('https://'))&&d.date>=D.date&&d.directoryDate>=D.directoryDate&&
+ if(d.schema===2&&d.regional?.length>=D.regional.length&&Array.isArray(d.regional)&&d.regional.every(p=>p.city&&p.url?.startsWith('https://')&&p.registry?.startsWith('https://data.gov.tw/')&&(p.lat==null||Number.isFinite(p.lat)&&Number.isFinite(p.lng)))&&Array.isArray(d.extra)&&d.extra.every(p=>p.nt&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&p.url?.startsWith('https://'))&&d.date>=D.date&&d.directoryDate>=D.directoryDate&&
  d.directoryUrl?.startsWith('https://www.traffic.ntpc.gov.tw/websitedowndoc?')&&
  Array.isArray(d.directory)&&d.directory.length>=50&&d.directory.every(r=>Array.isArray(r)&&r.length===3)&&
- Array.isArray(d.rows)&&d.rows.length>=70&&d.rows.every(p=>typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))&&JSON.stringify(d)!==JSON.stringify(D)){
+ Array.isArray(d.rows)&&d.rows.length>=70&&d.rows.every(p=>(p.nt||Array.isArray(p.gates)&&p.gates.every(g=>Number.isFinite(g.lat)&&Number.isFinite(g.lng)))&&typeof p.name==='string'&&Number.isFinite(p.lat)&&Number.isFinite(p.lng))&&JSON.stringify(d)!==JSON.stringify(D)){
  D=d;render()
  }
  }).catch(()=>{}) // embedded snapshot remains available

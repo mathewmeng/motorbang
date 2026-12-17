@@ -28,3 +28,5 @@ src/guide.cjs 產生 /motorbang/、taipei/、new-taipei/ 與互動地圖的搜�
 src/watch.py 獨立比對現有公告的相關文字、附件或 PDF 與 src/evidence.json 基準。失聯或差異使 policy 工作失敗，須檢閱原文後才更新摘要值。無法搜尋新公告或判斷法律效力。場站流程獨立運行，遇異常移位、消失或來源格式不合會停止提交。沿用 main 分支 Pages 自動部署。中、高兩市各自下載，若連線失敗則警告並沿用該市完整快照，不影響其他城市。
 
 地圖支援 #near、#rules、#report、#lot=場站ID。首頁 #regional 包含尚未定位的試辦場。舊收藏鍵保留，沒有第二版收藏時嘗試讀取舊 ID。
+
+臺北市 EntranceCoord 按 Xcod 緯度、Ycod 經度解析，去重並排除距場址逾 350 公尺的點。一般入口不代表大型重機可通行。payex 含明確大型重機字樣時附完整多車種費率，不據此判定停車許可。

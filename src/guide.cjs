@@ -47,7 +47,7 @@ function generate(d){
  page('','重機停車指南｜紅牌停車、黃牌停車與各縣市規則','想找附近重機停車場，可以直接開地圖定位，或依行政區查地址與格種。出發前先看場方規定，尤其要確認大型重機入口。',`
 <p><a class="go" href="${map}#near">◎ 找附近停車場</a>　<a href="${map}#report">回報入口或新增場站</a></p>
 <section><h2>雙北重機停車場怎麼找？</h2>
-<p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。格數代表場內設置量，並非即時空位。</p>
+<p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。臺北有 ${d.rows.filter(p=>p.gates?.length).length} 場附一般入口位置，請先查紅黃牌動線。格數代表場內設置量，並非即時空位。</p>
 <a href="${map}">在地圖上依距離或格種找車位 →</a></section>
 <h2 id="regional">台中、高雄重機停車場</h2>
 <p>2026 年 12 月 17 日依市府試辦公告與政府開放資料比對。箭頭可開啟場址，座標未確認者只列地址。格位及收費以現場最新公告為準。</p>
@@ -73,7 +73,7 @@ ${Object.entries(require('./rules.json')).filter(([,r])=>r[2]).map(([city,[title
   }
   const areas=[...groups.keys()].sort((a,b)=>a.localeCompare(b,'zh-TW'))
   const source=nt?d.directoryUrl:'https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'
-  const intro=nt?'交通局名單另附試辦與民營待查場站。民營場是否接受紅黃牌、可用格種與費率，請先致電確認。':'查詢臺北市各區大型重機格數、地址與導航。格數是登記總量，並非即時剩餘車位。'
+  const intro=nt?'交通局名單另附試辦與民營待查場站。民營場是否接受紅黃牌、可用格種與費率，請先致電確認。':'查詢臺北市各區大型重機格數、地址與導航。可在場站詳情查看已收錄的入口及費率原文。格數是登記總量，並非即時剩餘車位。'
   page(nt?'new-taipei/':'taipei/',city+'重機停車場｜依行政區找紅黃牌車位',intro,
    `<p><a href="${esc(source)}">${city}官方資料 · ${esc(nt?d.directoryDate:d.date)} ↗</a></p>
 <div class="chips">${areas.map(a=>`<a href="#${esc(a)}">${esc(a)} · ${groups.get(a).length}</a>`).join('')}</div>\n`+

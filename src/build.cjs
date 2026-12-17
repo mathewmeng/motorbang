@@ -16,7 +16,7 @@ function refresh(){
  const rows=t.park.filter(r=>+r.totallargemotor>0).map(r=>{
  const {lat,lng}=coords(r.tw97x,r.tw97y)
  if(!(lat>24.9&&lat<25.3&&lng>121.4&&lng<121.7&&r.id&&Number.isInteger(+r.totallargemotor)))throw Error(r.id)
- return {id:r.id,name:clean(r.name),addr:r.area+r.address,lat,lng,n:+r.totallargemotor,hours:r.serviceTime,tel:r.tel}
+ return require('./taipei.cjs')({id:r.id,name:clean(r.name),addr:r.area+r.address,lat,lng,n:+r.totallargemotor,hours:r.serviceTime,tel:r.tel},r)
  })
  const cityCount=rows.length
  if(cityCount<Math.max(60,(prev?.cityCount||0)*.8))throw Error('Taipei count dropped')

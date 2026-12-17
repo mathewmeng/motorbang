@@ -50,3 +50,11 @@ for(const p of regional){
 }
 assert.equal(Object.keys(require('./rules.json')).length,22)
 assert.ok(!readPage('src/page.html').includes("removeItem('motorFav')"))
+
+const details=require('./taipei.cjs'),tpe=data.rows.filter(p=>p.n)
+assert(tpe.filter(p=>p.gates?.length).length>=80)
+assert(tpe.filter(p=>p.rate).length>=70)
+const station=tpe[0]
+const gate={Xcod:station.lat,Ycod:station.lng,Address:'入口'}
+assert.equal(details(station,{...station,EntranceCoord:{EntrancecoordInfo:[gate,gate,{Xcod:0,Ycod:0}]}}).gates.length,1)
+for(const p of tpe)for(const g of p.gates)assert(Math.hypot((g.lat-p.lat)*111320,(g.lng-p.lng)*101000)<=350)

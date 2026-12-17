@@ -7,7 +7,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from regional import TC_NOTICE, KH_NOTICE
+from regional import TC_NOTICE
 
 rules = json.loads(Path('src/rules.json').read_text(encoding='utf8'))
 sources = {k: r[2] for k,r in rules.items() if r[2]}
