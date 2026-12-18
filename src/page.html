@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><!--MAP_META-->
 <style>/*STYLE*/
 /*BRAND*/
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}header,.line,nav,button,.action{display:flex;align-items:center;gap:9px}header{padding:0 24px;height:68px}header strong{font-size:23px;letter-spacing:2px}header small{font:italic 800 13px Arial;letter-spacing:1px}svg{width:42px}.push{margin-left:auto}button,input,.action{font:inherit;color:inherit;border:0;border-radius:13px;padding:10px 14px;background:white;cursor:pointer;text-decoration:none;justify-content:center}button,.action{font-weight:650}button:hover,.action:hover{filter:brightness(.93)}main{display:grid;grid-template-columns:420px 1fr;height:calc(100dvh - 68px)}aside{display:flex;flex-direction:column;min-height:0;min-width:0}section{padding:20px 18px 8px}input{min-width:0;width:100%;border:1px solid var(--edge);cursor:text;font-size:16px}nav{overflow:auto;padding:12px 0;scrollbar-width:none}nav button{white-space:nowrap;font-size:14px;border-radius:24px;border:1px solid var(--edge);padding:7px 13px}.on,.dark{background:var(--brand);color:white}#list{overflow:auto;padding:0 14px 24px}.card{width:100%;display:block;text-align:left;margin:0 0 9px;padding:15px;border:1px solid var(--edge);border-radius:16px}.card strong{font-size:17px;display:block;margin:7px 0 3px}.card small,small,.muted{font-weight:400;color:var(--muted);font-size:13px}.tag{font-size:13px;border-radius:6px;padding:3px 8px;background:#ffedd9;color:#864213}.city{background:var(--blush);color:var(--brick)}.km{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}#map{height:100%;background:var(--sand)}.stage{position:relative;min-height:0}.over{position:absolute;z-index:500;left:50%;transform:translateX(-50%);top:14px;box-shadow:0 3px 16px #39292224;white-space:nowrap}.pin{background:var(--amber);color:#422509;border:2px solid white;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);box-shadow:0 2px 6px #0004}.pin b{display:block;transform:rotate(45deg);font:bold 14px/27px Arial;text-align:center}.listed{background:var(--brand);color:white}dialog{width:min(440px,100%);padding:23px;border:none;border-radius:22px;color:inherit;max-height:88dvh;overflow:auto}dialog::backdrop{background:#39292288}h2{font-size:22px;margin:14px 0 6px;line-height:1.3}p{margin:10px 0}a{color:var(--brick)}#info{padding:8px;background:transparent;color:white;font-size:14px}.bar{display:flex;gap:8px;margin-top:16px}.bar>*{flex:1}.soft{background:var(--sand)}#status{font-size:13px;margin-bottom:9px;color:var(--muted)}.close{padding:4px 11px;font-size:18px}.leaflet-control-attribution{font-size:10px!important}#tiles{position:absolute;bottom:18px;left:5px;z-index:450;background:white;padding:3px}#loc{white-space:nowrap}#more{margin:auto}#legend{position:absolute;z-index:450;bottom:22px;left:12px;background:white;border-radius:10px;padding:6px 10px;font-size:12px}
-@media(max-width:760px){header{height:55px;padding:0 12px;gap:6px}header strong{font-size:19px}header small{display:none}header button{font-size:14px;padding:8px 11px}svg{width:34px}main{display:flex;flex-direction:column;height:calc(100dvh - 55px)}aside{display:contents}section{order:0;padding:10px 12px 0}.stage{order:1;height:32dvh;flex-shrink:0}#list{order:2;flex:1;padding:10px}nav{padding:7px 0}nav button{padding:6px 12px}#status{margin-bottom:6px}dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.over{top:8px;font-size:13px;padding:8px 11px}#legend{bottom:16px;padding:3px 6px}.card{padding:12px}.card strong{margin:4px 0}.leaflet-control-zoom{display:none}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,"Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}header,.line,nav,button,.action{display:flex;align-items:center;gap:9px}header{padding:0 24px;height:68px}header strong{font-size:23px;letter-spacing:2px}header small{font:italic 800 13px Arial;letter-spacing:1px}header svg{width:42px}.push{margin-left:auto}button,input,.action{font:inherit;color:inherit;border:0;border-radius:13px;padding:10px 14px;background:white;cursor:pointer;text-decoration:none;justify-content:center}button,.action{font-weight:650}button:hover,.action:hover{filter:brightness(.93)}main{display:grid;grid-template-columns:420px 1fr;height:calc(100dvh - 68px)}aside{display:flex;flex-direction:column;min-height:0;min-width:0}section{padding:20px 18px 8px}input{min-width:0;width:100%;border:1px solid var(--edge);cursor:text;font-size:16px}nav{overflow:auto;padding:12px 0;scrollbar-width:none}nav button{white-space:nowrap;font-size:14px;border-radius:24px;border:1px solid var(--edge);padding:7px 13px}.on,.dark{background:var(--brand);color:white}#list{overflow:auto;padding:0 14px 24px}.card{width:100%;display:block;text-align:left;margin:0 0 9px;padding:15px;border:1px solid var(--edge);border-radius:16px}.card strong{font-size:17px;display:block;margin:7px 0 3px}.card small,small,.muted{font-weight:400;color:var(--muted);font-size:13px}.tag{font-size:13px;border-radius:6px;padding:3px 8px;background:#ffedd9;color:#864213}.city{background:var(--blush);color:var(--brick)}.km{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}#map{height:100%;background:var(--sand)}.stage{position:relative;min-height:0}.over{position:absolute;z-index:500;left:50%;transform:translateX(-50%);top:14px;box-shadow:0 3px 16px #39292224;white-space:nowrap}.pin{background:var(--amber);color:#422509;border:2px solid white;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);box-shadow:0 2px 6px #0004}.pin b{display:block;transform:rotate(45deg);font:bold 14px/27px Arial;text-align:center}.listed{background:var(--brand);color:white}dialog{width:min(440px,100%);padding:23px;border:none;border-radius:22px;color:inherit;max-height:88dvh;overflow:auto}dialog::backdrop{background:#39292288}h2{font-size:22px;margin:14px 0 6px;line-height:1.3}p{margin:10px 0}a{color:var(--brick)}#info{padding:8px;background:transparent;color:white;font-size:14px}.bar{display:flex;gap:8px;margin-top:16px}.bar>*{flex:1}.soft{background:var(--sand)}#status{font-size:13px;margin-bottom:9px;color:var(--muted)}.close{padding:4px 11px;font-size:18px}.leaflet-control-attribution{font-size:10px!important}#tiles{position:absolute;bottom:18px;left:5px;z-index:450;background:white;padding:3px}#loc{white-space:nowrap}#more{margin:auto}#legend{position:absolute;z-index:450;bottom:22px;left:12px;background:white;border-radius:10px;padding:6px 10px;font-size:12px}
+@media(max-width:760px){header{height:55px;padding:0 12px;gap:6px}header strong{font-size:19px}header small{display:none}header button{font-size:14px;padding:8px 11px}header svg{width:34px}main{display:flex;flex-direction:column;height:calc(100dvh - 55px)}aside{display:contents}section{order:0;padding:10px 12px 0}.stage{order:1;height:32dvh;flex-shrink:0}#list{order:2;flex:1;padding:10px}nav{padding:7px 0}nav button{padding:6px 12px}#status{margin-bottom:6px}dialog{margin:auto auto 0;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}.over{top:8px;font-size:13px;padding:8px 11px}#legend{bottom:16px;padding:3px 6px}.card{padding:12px}.card strong{margin:4px 0}.leaflet-control-zoom{display:none}}
 
 #localRule[hidden]{display:none}#localRule{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:8px;background:var(--blush);color:var(--brick);font-size:13px;line-height:1.45}#localRule.warn{background:#ffeedc;color:#7d4213}#localRule strong{display:block;font-size:14px}#localRule strong:after{content:'詳情 ›';float:right;font-size:12px}#localRule span{font-weight:400}
 @media(max-height:700px) and (max-width:760px){.stage{height:25dvh}#legend{display:none}}
@@ -51,11 +51,12 @@ nav#filters{gap:4px;flex-wrap:wrap}nav#filters button{padding:7px 9px}
 <script>/*LIB*/
 </script><script>
 let D=/*DATA*/;const  $=id=>document.getElementById(id), el=(tag,text,cls='')=>{let x=document.createElement(tag);x.textContent=text;x.className=cls;return x}, btn=(s,f,c)=>{let b=el('button',s,c);b.onclick=f;return b}
-const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:19}).setView([25.036,121.562],15)
+const overviewZoom=14
+const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:19}).setView([25.036,121.562],overviewZoom)
 L.control.zoom({position:'bottomright'}).addTo(map)
 const baseControl=creamMap(map)
 const markers=L.layerGroup().addTo(map), box=$('detail'), q=$('q')
-let origin=map.getCenter(),label='信義商圈',filter=0,term='',userDot, fav=[]
+let origin=map.getCenter(),label='信義商圈',filter=0,term='',fav=[]
 try{
  const saved=JSON.parse(localStorage.motorFavV2??localStorage.motorFav??'[]')
  if(Array.isArray(saved))fav=[...new Set(saved.map(v=>String(v?.id??v)))]
@@ -203,7 +204,7 @@ for(const city of regions){
  overview.append(line)
 }
 box.append(overview,el('h2','依地區找重機停車場'),link('台北市重機停車場 ↗','https://soulmeng.com/motorbang/taipei/'),el('p',''),link('新北市重機停車場 ↗','https://soulmeng.com/motorbang/new-taipei/'),el('h2','場內要停哪種格？'),el('p','朱紅色 P 代表列冊重機格。橘點可能是汽車格優先或其他停放空間。酒紅色「機」為試辦，深棕色問號為民營待查。民營場請先確認紅黃牌入口、指定格種及收費。'),link('北市停管處 · 路外試辦與費率 ↗','https://pma.gov.taipei/News_Content.aspx?n=E860B620A78D1DAA&s=0DB7A1C1CB23D433'),el('p','交叉查詢車友整理與報導，地方公告和場方告示優先。'),link('黃牌停車觀察 ↗','https://github.com/TaiwanOnline/yellow-plate-parking'),el('p','新莊捷運幸福、金山立體曾試辦一般機車格。僅標示有可靠座標的場站。臺中、高雄試辦場另列於指南。'),link('北北桃停車整理 · 風傳媒 ↗','https://www.storm.mg/lifestyle/11169394'))
-box.append(el('h2','圖上的路外停車場'),link('臺中、高雄 19 場地址與試辦公告 ↗','https://soulmeng.com/motorbang/#regional'),el('p',''),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · '+D.directoryDate+' 參考名單 ↗',D.directoryUrl+'#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名（容許區名前綴）、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。定位只供本機排序，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
+box.append(el('h2','圖上的路外停車場'),link('臺中、高雄 19 場地址與試辦公告 ↗','https://soulmeng.com/motorbang/#regional'),el('p',''),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · '+D.directoryDate+' 參考名單 ↗',D.directoryUrl+'#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名（容許區名前綴）、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。開啟地圖時會嘗試定位，找附近可放大。位置只用於當次地圖、排序及縣市提示，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
 const full=el('details','');full.append(el('summary','展開新北 '+D.directory.length+' 場名單（含未配對場站）'))
 for(const [area,name,s] of D.directory)full.append(el('p',area+' · '+name+' · '+s+(/^\d+$/.test(s)?' 處':''),'muted'))
 box.append(full,el('p','定位與地圖中心採本機區界比對，無法判定眼前車格是否收費。圖磚服務會收到瀏覽區域的請求。','muted'),link('內政部行政界線 · Taiwan Atlas 2021.9.20','https://github.com/dkaoster/taiwan-atlas'));box.scrollTop=0
@@ -231,7 +232,7 @@ async function showRule(point,accuracy=0,source='地圖中心'){
 $('localRule').onclick=()=>$('info').click()
 
 
-function center(pos,name,accuracy=0){if(main.classList.contains('wide'))toggleMap();origin=L.latLng(pos);label=name;term=q.value=$('bay').value='';filter=0;map.setView(origin,15,{animate:false});render();showRule(origin,accuracy,name==='你的位置'?'定位':'查詢點')}
+function center(pos,name,accuracy=0,zoom=15){if(main.classList.contains('wide'))toggleMap();origin=L.latLng(pos);label=name;term=q.value=$('bay').value='';filter=0;map.setView(origin,zoom,{animate:false,reset:true});render();showRule(origin,accuracy,name==='你的位置'?'定位':'查詢點')}
 /*SEARCH_NAV*/
 const searchNav=searchNavigation(map,q,$('returnMap'),
  ()=>({filter,bay:$('bay').value,origin,label,rule:$('localRule').cloneNode(true)}),
@@ -263,10 +264,14 @@ $('here').onclick=()=>{
  }
  const point=map.getCenter();searchNav.close();center(point,'地圖中心')
 }
-$('loc').onclick=()=>{version++;$('localRule').hidden=true;const fail=()=>$('status').textContent='無法定位，請允許位置權限，或移動地圖後查這一帶。'
-if(!navigator.geolocation)return fail()
-$('status').textContent='定位中…'
-navigator.geolocation.getCurrentPosition(({coords:c})=>{searchNav.close();center([c.latitude,c.longitude],'你的位置',c.accuracy);userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:12000,enableHighAccuracy:true,maximumAge:0})}
+const gps=riderPosition(map,$('loc'),overviewZoom,17,(pos,zoom,accuracy)=>{
+ searchNav.close()
+ if(box.open)box.close()
+ if(document.querySelector('.stage.aim'))$('here').click()
+ center(pos,'你的位置',accuracy,zoom)
+},manual=>{
+ $('status').textContent=manual?'無法定位，請允許位置權限，或移動地圖後查這一帶。':'未取得定位，先顯示信義商圈周邊。'
+})
 function sharedLot(){
  const id=new URLSearchParams(location.hash.slice(1)).get('lot')
  if(box.open)box.close()
@@ -284,6 +289,7 @@ function sharedLot(){
 window.addEventListener('hashchange',sharedLot)
 render()
 sharedLot()
+if(!location.hash&&!q.value)gps(false)
 if(['mathewmeng.github.io','soulmeng.com','www.soulmeng.com'].includes(location.hostname)){
  fetch('https://raw.githubusercontent.com/mathewmeng/motorbang/main/motorbang/parking.json',{credentials:'omit'}).then(r=>r.json()).then(d=>{
  if(d.schema===2&&d.regional?.length>=D.regional.length&&Array.isArray(d.regional)&&d.regional.every(p=>p.city&&p.url?.startsWith('https://')&&p.registry?.startsWith('https://data.gov.tw/')&&(p.lat==null||Number.isFinite(p.lat)&&Number.isFinite(p.lng)))&&Array.isArray(d.extra)&&d.extra.every(p=>p.nt&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&p.url?.startsWith('https://'))&&d.date>=D.date&&d.directoryDate>=D.directoryDate&&

@@ -11,3 +11,9 @@
 #map .leaflet-popup-content{line-height:1.55}
 #map .leaflet-popup-content a{color:#a72c14}
 #map .leaflet-popup-close-button{width:30px;height:30px;line-height:30px}
+
+#map #around{position:absolute;z-index:650;right:10px;top:10px;background:#fffbef;color:#912e18;font:700 14px system-ui;border:1px solid #d7bba4;padding:9px 12px;min-height:38px;border-radius:12px;box-shadow:0 2px 6px #53301a21;cursor:pointer}
+#map #around[hidden]{display:none}
+.stage #map #around{top:58px;right:10px}
+#map .leaflet-rider-pane{filter:drop-shadow(0 1px 4px #13428866)}
+@media(max-height:700px) and (max-width:760px){.stage #map #around{top:49px;padding:6px 10px;min-height:32px}}

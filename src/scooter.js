@@ -1,12 +1,13 @@
 const $=s=>document.querySelector(s),city=$('#city'),kind=$('#kind'),query=$('input'),panel=$('aside'),toggle=$('#toggle')
 const small=matchMedia('(max-width:740px)'),statusText=s=>$('#status').textContent=s
-const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],18)
+const overviewZoom=17
+const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],overviewZoom)
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
 const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
-let resultsOnMap=false,term='',here,warning='',ready=false
+let resultsOnMap=false,term='',warning='',ready=false
 function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.hidden?(resultsOnMap?'回結果':'看清單'):'看地圖';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
 const nav=searchNavigation(map,query,$('#returnMap'),()=>[city.value,kind.value],([region,type])=>{
  city.value=region;kind.value=type;resultsOnMap=false;term='';show(false);draw()
@@ -144,19 +145,18 @@ function filter(){
  draw();show(kind.value==='停車彎')
 }
 city.onchange=()=>{if(kind.value!=='路外場')kind.value='';filter()};kind.onchange=filter
-function gps(){
- if(!navigator.geolocation)return statusText('定位功能不可用，請輸入路名。')
- statusText('正在定位…')
- navigator.geolocation.getCurrentPosition(({coords})=>{
-  nav.close()
-  city.value=kind.value=query.value=term=''
-  const pos=[coords.latitude,coords.longitude]
-  if(here)here.remove()
-  here=L.circleMarker(pos,{radius:7,color:'#fff',fillColor:'#075cff',fillOpacity:1,interactive:false}).addTo(map)
-  map.setView(pos,16,{animate:false});show(false);draw()
- },()=>statusText('無法定位，請搜尋路名或選擇縣市。'),{timeout:12000})
-}
-$('#gps').onclick=gps
+let startupNote=''
+const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom)=>{
+ startupNote=''
+ nav.close()
+ city.value=kind.value=query.value=term=''
+ map.closePopup()
+ map.setView(pos,zoom,{animate:false,reset:true})
+ show(false);draw()
+},manual=>{
+ startupNote=manual?'無法定位，請搜尋路名或選擇縣市。':'未取得定位，先顯示忠孝復興周邊。'
+ statusText(startupNote)
+})
 async function load(file){const r=await fetch(file);if(!r.ok)throw Error(file);return r.json()}
 async function init(){
  const [a,b]=await Promise.allSettled([load('lots.json'),load('street.json')])
@@ -179,6 +179,9 @@ async function init(){
  }else warning+='路邊格載入失敗，請重整。'
  ready=true
  if(query.value)search();else if(city.value||kind.value)filter();else draw()
- if(location.hash==='#near'&&!query.value)gps()
+ if(startupNote&&!query.value&&!city.value&&!kind.value)statusText(startupNote)
 }
 init()
+if(!query.value&&!location.hash)gps(false)
+if(location.hash==='#near')gps()
+window.addEventListener('hashchange',()=>{if(location.hash==='#near')gps()})
