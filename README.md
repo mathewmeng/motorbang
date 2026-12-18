@@ -4,6 +4,12 @@
 
 既有週更工作先執行 node src/scooter-data.cjs，再執行 node src/build.cjs 及 node src/test.cjs。單一來源逾時、筆數下降超過 5% 或街道圖層日期倒退，保留該來源快照並警告。離線產頁使用 node src/build.cjs --offline。
 
+## 奶油街道與格位
+
+兩張地圖以 Leaflet 疊加 MapLibre GL，載入 [OpenFreeMap](https://openfreemap.org/) Positron 並在瀏覽器套用摩托幫的奶油色系。圖資為 [OpenMapTiles](https://openmaptiles.org/) 與 [OpenStreetMap](https://www.openstreetmap.org/copyright)。保留署名。底圖失敗或 WebGL 2 不可用時切回國土測繪中心。可手動切換彩色、灰階及奶油街道。偏好存在 motorBang.base，不改收藏。前端套件與授權由 src/map-assets.cjs 依鎖定版本產出到 assets。
+
+白牌地圖保留格位圖形外框中心供搜尋與導航，另從相同 SHP 讀取逐格多邊形。street.json 中 outline 依路名對應 groups 的格位順序，Base64 解碼後為有號位元組。每格開頭為頂點數，其後依序為相對中心的東向及北向偏移。正數使用 2 公分單位，負數取絕對值並使用 10 公分單位，零為僅有中心。精度是編碼解析度，無法代表現場測量精度。比例尺較小時僅顯示分區或同一路段的相鄰格數。標籤依可見範圍彙整，為避免碰撞會省略部分標籤。放大後顯示實際圖形。無逐格來源的路外場保留 P 標記。
+
 ## 大型重機
 開啟 motorbang/motorparkingv3.html。底圖、Google 地圖與官方連結需要網路。商家示範只含虛構據點。
 

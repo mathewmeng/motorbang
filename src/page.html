@@ -51,12 +51,9 @@ nav#filters{gap:4px;flex-wrap:wrap}nav#filters button{padding:7px 9px}
 <script>/*LIB*/
 </script><script>
 let D=/*DATA*/;const  $=id=>document.getElementById(id), el=(tag,text,cls='')=>{let x=document.createElement(tag);x.textContent=text;x.className=cls;return x}, btn=(s,f,c)=>{let b=el('button',s,c);b.onclick=f;return b}
-const map=L.map('map',{zoomControl:false}).setView([25.036,121.562],15)
+const map=L.map('map',{zoomControl:false,minZoom:5,maxZoom:19}).setView([25.036,121.562],15)
 L.control.zoom({position:'bottomright'}).addTo(map)
-let loaded=0
-let gray=true
-const tileURL=()=> 'https://wmts.nlsc.gov.tw/wmts/'+(gray?'EMAP01':'EMAP')+'/default/GoogleMapsCompatible/{z}/{y}/{x}'
-const baseTiles=L.tileLayer(tileURL(),{maxZoom:19,maxNativeZoom:18,attribution:'© <a href="https://maps.nlsc.gov.tw/">國土測繪中心</a>'}).on('tileerror',()=>{if(!loaded)$('tiles').hidden=false}).on('tileload',()=>{loaded++;$('tiles').hidden=true}).addTo(map)
+const baseControl=creamMap(map)
 const markers=L.layerGroup().addTo(map), box=$('detail'), q=$('q')
 let origin=map.getCenter(),label='信義商圈',filter=0,term='',userDot, fav=[]
 try{
@@ -131,14 +128,9 @@ function toggleMap(){
 $('expand').onclick=toggleMap
 $('legend').onclick=()=>{
  show(el('span','摩托幫','tag city'),'地圖怎麼看？')
- const switcher=btn('切換底圖',()=>{
-  gray=!gray
-  loaded=0
-  baseTiles.setUrl(tileURL())
-  switcher.textContent=gray?'改用彩色底圖':'切回灰階底圖'
- },'county')
- switcher.textContent=gray?'改用彩色底圖':'切回灰階底圖'
- box.append(switcher)
+ const switcher=btn('切換底圖',null,'county')
+ baseControl(switcher)
+ box.append(switcher,el('p','點按可切換奶油街道、國土彩色與灰階底圖。','muted'))
  for(const [mark,style,text] of [['P','city','臺北列冊的大型重機格，格數不代表空位。'],['汽／待','','新北名單中的汽車格優先／格種待查。'],['機','trial','一般機車格試辦場，請向場方確認。'],['?','private','民營場，紅黃牌入場資格與格種待查。'],['★','city','已收藏，底色保留原本的分類。']]){
   const row=el('p','','line')
   row.append(el('strong',mark,'tag '+style),el('span',text));box.append(row)

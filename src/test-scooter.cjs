@@ -1,7 +1,17 @@
 const assert=require('node:assert/strict'),fs=require('node:fs')
 const lots=require('../scooter/lots.json'),{taipei}=require('../scooter/street.json')
+let polygons=0
 const seen=new Set(),areas=new Set()
 for(const [road,xy] of Object.entries(taipei.groups)){
+ const ring=Buffer.from(taipei.outline[road],'base64')
+ let j=0
+ for(let i=0;i<xy.length;i+=2){
+  const n=Math.abs(ring.readInt8(j))
+  assert(n===0||(n>=3&&n<=32))
+  j+=1+n*2
+  if(n)polygons++
+ }
+ assert.equal(j,ring.length)
  areas.add(road.split(' ')[0])
  assert.equal(xy.length%2,0)
  for(let i=0;i<xy.length;i+=2){
@@ -11,6 +21,8 @@ for(const [road,xy] of Object.entries(taipei.groups)){
  }
 }
 assert.equal(areas.size,12)
+assert(polygons>taipei.count*.999)
+console.log('Verified official outlines',polygons)
 assert.equal(seen.size,taipei.count)
 assert(seen.size>200000&&/^\d{8}$/.test(taipei.date))
 const locate=require('./locate.cjs')(require('./borders.cjs'))

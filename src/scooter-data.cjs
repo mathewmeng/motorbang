@@ -28,7 +28,7 @@ function streets(){
  if(process.platform==='win32')run('tar',['-xf',zip,'-C',tmp]);else run('unzip',['-oq',zip,'-d',tmp])
  const name=fs.readdirSync(tmp).find(n=>/^park01_\d+\.dbf$/.test(n))
  const base=path.join(tmp,name.slice(0,-3)),date=name.slice(7,15)
- const b=fs.readFileSync(base+'dbf'),s=fs.readFileSync(base+'shp'),f={},groups={},seen=new Set()
+ const b=fs.readFileSync(base+'dbf'),s=fs.readFileSync(base+'shp'),f={},groups={},outline={},seen=new Set()
  if(!fs.readFileSync(base+'prj','utf8').includes('TWD_1997')||s.readInt32LE(32)!==5)throw Error('projection or geometry changed')
  const start=b.readUInt16LE(8),step=b.readUInt16LE(10)
  for(let i=32,j=1;i<start-1;i+=32){
@@ -41,9 +41,26 @@ function streets(){
   const d=j=>s.readDoubleLE(p+j),[lng,lat]=proj.forward([(d(4)+d(20))/2,(d(12)+d(28))/2])
   const a=Math.round((lat-25)*1e6),c=Math.round((lng-121.5)*1e6),key=a+','+c
   if(!(lat>24.94&&lat<25.23&&lng>121.44&&lng<121.68)||seen.has(key))continue
-  seen.add(key);(groups[v('area_name')+' '+v('roadname')]??=[]).push(a,c)
+  // Store the open ring in 2 cm units relative to the rounded WGS84 centre.
+  // A zero count flags a missing/unsupported ring, never an invented rectangle.
+  const road=v('area_name')+' '+v('roadname'),ring=outline[road]??=[]
+  seen.add(key);(groups[road]??=[]).push(a,c)
+  const parts=s.readInt32LE(p+36),n=s.readInt32LE(p+40)-1
+  const offset=[]
+  if(parts===1&&n>=3&&n<=32){
+   const east=5566000*Math.cos(lat*Math.PI/180)
+   for(let j=0;j<n;j++){
+    const [x,y]=proj.forward([d(48+j*16),d(56+j*16)])
+    offset.push(Math.round((x-121.5-c/1e6)*east),Math.round((y-25-a/1e6)*5539000))
+   }
+  }
+  if(offset.length&&offset.every(m=>Number.isInteger(m)&&m>=-127&&m<=127))ring.push(n,...offset)
+  // Negative count denotes the wider 10 cm encoding for unusual shapes.
+  else if(offset.length&&offset.every(m=>Number.isInteger(m)&&Math.abs(m)<=635))ring.push(-n,...offset.map(m=>Math.round(m/5)))
+  else ring.push(0)
  }
- return {date,groups,count:seen.size}
+ for(const road in outline)outline[road]=Buffer.from(outline[road]).toString('base64')
+ return {date,groups,count:seen.size,outline}
 }
 const text=s=>String(s??'').trim()
 const fmt=(n,a,num,x,y)=>[text(n),text(a),Number(num),+x,+y]

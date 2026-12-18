@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),city=$('#city'),kind=$('#kind'),query=$('input'),panel=$('aside'),toggle=$('#toggle')
 const small=matchMedia('(max-width:740px)'),statusText=s=>$('#status').textContent=s
-const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:21}).setView([25.0417,121.5436],18)
-L.tileLayer('https://wmts.nlsc.gov.tw/wmts/EMAP/default/GoogleMapsCompatible/{z}/{y}/{x}',{maxNativeZoom:19,maxZoom:21,attribution:'國土測繪中心'}).addTo(map)
+const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],18)
+creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
@@ -21,7 +21,7 @@ const detail=p=>p.type==='路邊格'?'臺北市路邊機車格（格位中心）
 function openPoint(p){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
- map.setView(p.pos,Math.max(map.getZoom(),p.type==='路邊格'?19:17),{animate:false})
+ map.setView(p.pos,Math.max(map.getZoom(),p.type==='路邊格'?20:17),{animate:false})
  const el=document.createElement('div'),b=document.createElement('b'),a=document.createElement('a')
  b.textContent=label(p);a.textContent='用 Google 地圖開啟 ↗';a.target='_blank';a.rel='noopener'
  a.href='https://www.google.com/maps/search/?api=1&query='+p.pos.join(',')
@@ -65,33 +65,43 @@ function streetPoints(bounds,visit){
  for(const [k,bucket] of grid){
   const y=Math.floor(k/100000)/100,x=(k%100000)/100
   if(y>bounds.getNorth()||y+.01<bounds.getSouth()||x>bounds.getEast()||x+.01<bounds.getWest())continue
-  for(let i=0;i<bucket.length;i+=3){
+  for(let i=0;i<bucket.length;i+=4){
    const y=bucket[i],x=bucket[i+1],road=bucket[i+2]
-   if((!term||road.key.includes(term))&&y>=bounds.getSouth()&&y<=bounds.getNorth()&&x>=bounds.getWest()&&x<=bounds.getEast())visit(y,x,road)
+   if((!term||road.key.includes(term))&&y>=bounds.getSouth()&&y<=bounds.getNorth()&&x>=bounds.getWest()&&x<=bounds.getEast())visit(y,x,road,bucket[i+3])
   }
  }
 }
 function draw(){
  if(!ready)return
  layer.clearLayers()
- const bounds=map.getBounds(),z=map.getZoom(),c=map.getCenter(),cells=new Map(),byRoad=new Map()
+ const bounds=map.getBounds(),z=map.getZoom(),c=map.getCenter(),slots=[],clusters=new Map(),byRoad=new Map()
+ const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
+ const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
  let n=0
- streetPoints(bounds,(y,x,road)=>{
-  const scale=2**z/60,k=z>=18?n:Math.floor(y*scale)*1e7+Math.floor(x*scale)
+ streetPoints(bounds,(y,x,road,index)=>{
   n++
-  if(!cells.has(k))cells.set(k,[y,x])
+  if(z>=17)slots.push({lat:y,lng:x,road,index})
+  else{
+   // Aggregate during the spatial query instead of allocating 240k marker objects.
+   const px=map.project([y,x],z).subtract(originPx)
+   const col=Math.floor(px.x/w),row=Math.floor(px.y/h),k=col*10000+row
+   const cx=(col+.5)*w,cy=(row+.5)*h
+   if(!clusters.has(k))clusters.set(k,{cx,cy,dist:Infinity,n:0})
+   const cluster=clusters.get(k),delta=(cx-px.x)**2+(cy-px.y)**2
+   cluster.n++
+   if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x],x:px.x,y:px.y})
+  }
   const d=(y-c.lat)**2+((x-c.lng)*.91)**2
   if(!byRoad.has(road)||byRoad.get(road).d>d)byRoad.set(road,{...road,pos:[y,x],d})
  })
- for(const pos of cells.values())L.circleMarker(pos,{radius:z<18?5:z>=20?6:3,color:'#fff',weight:1,fillColor:'#ce3719',fillOpacity:.93,interactive:false}).addTo(layer)
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
- for(const p of visible)L.circleMarker(p.pos,{radius:8,color:'#fff',weight:2,fillColor:'#006263',fillOpacity:1,bubblingMouseEvents:false}).on('click',()=>openPoint(p)).addTo(layer)
+ parkingArt(map,layer,slots,visible,openPoint,z,clusters)
  // Keep the full results and scroll position while inspecting a point.
  if(resultsOnMap)return
  const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))
  const addresses=bays.filter(matches)
  if(kind.value==='停車彎'||term||city.value==='新北市')list.push(...addresses)
- renderList(list,n+' 格'+(z<18&&n?'（合併）':'')+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':''))
+ renderList(list,n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':''))
 }
 map.on('moveend',draw)
 map.on('click',e=>{
@@ -100,7 +110,7 @@ map.on('click',e=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}
  })
  if(best&&d<100)openPoint(best)
- else statusText('點選處 100 公尺內無符合的路邊格，請點綠色圓點查路外場。')
+ else statusText('點選處 100 公尺內無符合的路邊格，請點綠色 P 查路外場。')
 })
 function search(){
  query.blur()
@@ -157,10 +167,14 @@ async function init(){
  if(b.value)for(const [name,xy] of Object.entries(b.value.taipei.groups)){
   const road={city:'臺北市',type:'路邊格',key:norm('臺北市'+name),name,xy}
   roads.push(road)
+  const packed=b.value.taipei.outline?.[name]
+  if(packed)road.ring=Int8Array.from(atob(packed),c=>c.charCodeAt(0))
+  let offset=0
   for(let i=0;i<xy.length;i+=2){
    const y=25+xy[i]/1e6,x=121.5+xy[i+1]/1e6,k=Math.floor(y*100)*100000+Math.floor(x*100)
    if(!grid.has(k))grid.set(k,[])
-   grid.get(k).push(y,x,road)
+   grid.get(k).push(y,x,road,offset)
+   if(road.ring)offset+=1+Math.abs(road.ring[offset])*2
   }
  }else warning+='路邊格載入失敗，請重整。'
  ready=true

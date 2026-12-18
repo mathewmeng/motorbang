@@ -1,0 +1,15 @@
+.stall-art{pointer-events:none;overflow:visible}
+#map .parking-badge{display:flex;align-items:center;justify-content:center;gap:3px;font:800 14px/1 system-ui,sans-serif;letter-spacing:0;color:white;background:#ad2e17;border:2px solid #fffaf0;border-radius:20px;box-shadow:0 2px 4px #59301740;white-space:nowrap}
+#map .parking-badge.garage{border-radius:10px;background:#006960;font:bold 17px/1 Arial}
+#map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
+#map .parking-badge small{font-size:10px;letter-spacing:0}
+#map .parking-badge span{font-size:15px}
+#map .parking-badge:after{content:'';position:absolute;inset:-6px}
+#map .parking-badge:hover,#map .parking-badge:focus{outline:2px solid #efad46}
+footer b,.lot{white-space:nowrap}
+footer b:before{content:'';display:inline-block;width:18px;height:12px;margin-right:4px;background:repeating-linear-gradient(90deg,#be381e 0 5px,#fff5e0 5px 6px);border-radius:3px;vertical-align:-1px}
+footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16px Arial;text-align:center;height:16px;width:16px;vertical-align:0}
+@media(max-width:365px){footer{gap:3px 7px;padding:5px;font-size:11px}footer button{padding:3px;font-size:11px}}
+
+
+@media(max-width:365px){body footer{flex-wrap:nowrap;white-space:nowrap;gap:5px;padding:6px 7px;font-size:11px}body footer button{font-size:11px;padding:5px}}

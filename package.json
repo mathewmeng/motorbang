@@ -1,1 +1,1 @@
-{"private":true,"dependencies":{"leaflet":"1.9.4","proj4":"2.23.0","taiwan-atlas":"2021.9.20"}}
+{"private":true,"dependencies":{"@maplibre/maplibre-gl-leaflet":"0.1.4","leaflet":"1.9.4","maplibre-gl":"5.12.0","proj4":"2.23.0","taiwan-atlas":"2021.9.20"}}
