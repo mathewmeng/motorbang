@@ -59,3 +59,4 @@ const gate={Xcod:station.lat,Ycod:station.lng,Address:'入口'}
 assert.equal(details(station,{...station,EntranceCoord:{EntrancecoordInfo:[gate,gate,{Xcod:0,Ycod:0}]}}).gates.length,1)
 for(const p of tpe)for(const g of p.gates)assert(Math.hypot((g.lat-p.lat)*111320,(g.lng-p.lng)*101000)<=350)
 require('./test-scooter.cjs')
+require('./test-search.cjs')

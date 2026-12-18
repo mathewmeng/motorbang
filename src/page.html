@@ -36,10 +36,14 @@ nav#filters{gap:4px;flex-wrap:wrap}nav#filters button{padding:7px 9px}
 @media(max-width:760px){nav#filters{flex-wrap:nowrap;overflow-x:auto}nav#filters button{padding:7px 8px}#localRule span{display:block;max-height:3em;overflow:auto}#legend{display:block}}
 @media(max-width:380px){nav#filters button{font-size:13px;padding:7px 5px}header img{width:54px}header{gap:3px;padding:0 6px}#legend{font-size:11px}#here{padding:8px 5px}}
 @media(max-height:520px){main:not(.wide){height:auto;display:flex;flex-direction:column}aside{display:contents}.stage{height:65dvh}#list{order:2}main.wide{height:calc(100dvh - 68px)}}
+#returnMap{white-space:nowrap;background:var(--brand);color:white;padding:9px;font-size:14px;min-height:40px}
+#returnMap[hidden]{display:none}.line input#q{min-width:0;flex:1}
+#list .retry{margin:5px 5px 6px 0;min-height:42px}
+@media(max-width:380px){header button#info{font-size:13px;padding:7px 6px}}
 </style>
 <link rel="icon" href="mb.svg?v=bike">
-<header><img src="mb.svg?v=bike" alt=""><strong><a style="color:inherit;text-decoration:none" href="https://soulmeng.com/motorbang/" aria-label="摩托幫重機停車指南">摩托幫</a></strong><small>MOTOR BANG</small><button id="info" class="push">全臺規則</button><button id="loc">◎ 找附近</button></header>
-<main><aside><h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">重機停車地圖｜雙北、臺中、高雄</h1><noscript><a href="https://soulmeng.com/motorbang/">查看各地停車場清單與停車規則</a></noscript><section><form class="line"><input id="q" type="search" placeholder="搜尋場名、地址或地標" aria-label="搜尋停車場"><button class="dark" style="white-space:nowrap">搜尋</button></form>
+<header><img src="mb.svg?v=bike" alt=""><strong><a style="color:inherit;text-decoration:none" href="https://soulmeng.com/motorbang/" aria-label="摩托幫重機停車指南">摩托幫</a></strong><small>MOTOR BANG</small><button id="info" class="push">停車規則</button><button id="loc">◎ 找附近</button></header>
+<main><aside><h1 style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden">重機停車地圖｜雙北、臺中、高雄</h1><noscript><a href="https://soulmeng.com/motorbang/">查看各地停車場清單與停車規則</a></noscript><section><form class="line"><button type="button" id="returnMap" hidden>← 回到地圖</button><input id="q" type="search" placeholder="搜尋場名、地址或地標" aria-label="搜尋停車場"><button class="dark" style="white-space:nowrap">搜尋</button></form>
 <nav id="filters"></nav>
 <select id="bay" aria-label="依停車格種篩選"><option value="">全部格種</option><option>大型重機格</option><option>一般機車格試辦</option><option>汽車格優先</option><option>待確認</option></select><button id="localRule" aria-live="polite" hidden></button><div id="status" role="status"></div></section><div id="list"></div></aside>
 <div class="stage"><div id="map"></div><button class="over" id="here">⌖ 查這一帶</button><button class="over" id="suggest">＋ 回報</button><button class="over" id="expand" aria-pressed="false">放大地圖</button><button id="legend" aria-label="切換底圖與查看地圖圖例"><span style="color:var(--brand)">●</span> 重機格　<span style="color:var(--amber)">●</span> 新北名單　<span style="color:var(--wine)">●</span> 試辦　<span style="color:var(--coffee)">●</span> 民營 ›</button><small id="tiles" hidden>底圖無法載入，仍可從清單導航</small></div></main>
@@ -73,7 +77,7 @@ function render(fit=false,search=false){
  const rows=allLots().filter(p=>(!$('bay').value||bay(p)===$('bay').value)&&(!filter||[true,p.commercial,!!p.n,!!p.nt,fav.includes(p.id),p.city==='臺中市',p.city==='高雄市'][filter])&&norm([p.city||(p.nt?'新北市':'臺北市'),p.name,p.addr,p.name.includes('宜家')?'IKEA':''].join(' ')).includes(term)).sort((a,b)=>dist(a)-dist(b))
  markers.clearLayers()
  for(const p of rows)L.marker(p,{title:p.name,icon:L.divIcon({className:'',iconSize:[31,31],iconAnchor:[15,32],html:'<div class="pin '+color(p)+'"><b>'+(fav.includes(p.id)?'★':p.commercial?'?':p.kind?'機':p.n?'P':bay(p)==='汽車格優先'?'汽':'待')+'</b></div>'})}).on('click',()=>openLot(p)).addTo(markers)
- if(fit&&rows.length)map.fitBounds((term||filter>=2?rows:rows.slice(0,5)).map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16})
+ if(fit&&rows.length)map.fitBounds((term||filter>=2?rows:rows.slice(0,5)).map(p=>[p.lat,p.lng]),{padding:[32,32],maxZoom:16,animate:false})
  const list=$('list');list.replaceChildren();list.scrollTop=0
  const pending=D.regional.filter(p=>!p.lat&&term&&norm(p.city+p.name+p.addr).includes(term)&&(!filter||filter===5&&p.city==='臺中市'||filter===6&&p.city==='高雄市')&&(!$('bay').value||$('bay').value===p.kind))
  for(const p of pending){
@@ -82,7 +86,7 @@ function render(fit=false,search=false){
   list.append(card)
  }
  $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序 · 格數非空位'
- if(rows.length&&dist(rows[0])>15000)$('status').textContent='最近相符場站超過 15 公里，請確認距離。';if(pending.length)$('status').textContent=rows.length+' 個地圖點 · '+pending.length+' 場僅列地址';if(!rows.length&&!pending.length)list.append(el('p',filter===4?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),btn('顯示全部',()=>{q.value=term=$('bay').value='';filter=0;render(true)}))
+ if(rows.length&&dist(rows[0])>15000)$('status').textContent='最近相符場站超過 15 公里，請確認距離。';if(pending.length)$('status').textContent=rows.length+' 個地圖點 · '+pending.length+' 場僅列地址';if(!rows.length&&!pending.length)list.append(el('p',filter===4?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),...(term?[btn('← 回到地圖',()=>searchNav.close(),'retry dark'),btn('重新搜尋',()=>{q.focus();q.select()},'retry')]:[]),btn('顯示全部',()=>{searchNav.close();q.value=term=$('bay').value='';filter=0;render(true)},'retry'))
  let i=0
  function next(){
  for(const p of rows.slice(i,i+30)){
@@ -153,7 +157,7 @@ $('suggest').onclick=()=>{
  box.append(el('p','請確認準星對準停車場入口。請在郵件中補上場名與現場停放規定，資料核對後才會列入。'),el('p','目前中心　'+point,'rules'),link('開啟郵件草稿 ↗',report('新增停車點','地圖中心：'+point+'\n場名：'),'action go'),btn('返回調整位置',()=>box.close(),'county'))
 }
 function openLot(p){
- map.setView(p,17);show(badge(p),p.name)
+ map.setView(p,17,{animate:false});show(badge(p),p.name)
  if(p.n){box.append(el('p',p.addr),el('p','營業時間　'+(p.hours==='00:00:00-23:59:59'?'24 小時':p.hours||'未提供')),el('small','臺北市停管處 '+D.date+'｜總格數，非即時剩位。重機收費請洽場方。'))
  if(p.tel)box.append(el('p','場方電話　'+p.tel))}
  if(p.commercial){
@@ -186,7 +190,7 @@ function openLot(p){
  box.append(bar,link('Apple 地圖導航 ↗','https://maps.apple.com/?daddr='+p.lat+','+p.lng,'action soft'),link('在 Google 地圖查看場站與評論 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.city||'')+p.addr+' '+p.name),'action soft'),el('p','導航至場址附近，入口可能在另一側。','muted'),link('回報停法或入口 ↗',report('更正 '+p.name+' '+p.id,shareLink(p))))
 }
 $('info').onclick=()=>{
-show(el('span','紅黃牌 · 2026-12-17 整理','tag city'),'紅黃牌路邊怎麼停？')
+show(el('span','紅黃牌 · 2026-12-17 整理','tag city'),'紅黃牌停車規則')
 const law='https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&flno=112'
 const lines='https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040014&flno=190'
 const rules=ruleData,regions=Object.keys(rules)
@@ -206,7 +210,7 @@ for(const city of regions){
  const line=btn(city+'　'+rules[city][0],()=>{select.value=city;select.onchange();box.scrollTop=0},'county')
  overview.append(line)
 }
-box.append(overview,el('h2','場內要停哪種格？'),el('p','朱紅色 P 代表列冊重機格。橘點可能是汽車格優先或其他停放空間。酒紅色「機」為試辦，深棕色問號為民營待查。民營場請先確認紅黃牌入口、指定格種及收費。'),link('北市停管處 · 路外試辦與費率 ↗','https://pma.gov.taipei/News_Content.aspx?n=E860B620A78D1DAA&s=0DB7A1C1CB23D433'),el('p','交叉查詢車友整理與報導，地方公告和場方告示優先。'),link('黃牌停車觀察 ↗','https://github.com/TaiwanOnline/yellow-plate-parking'),el('p','新莊捷運幸福、金山立體曾試辦一般機車格。僅標示有可靠座標的場站。臺中、高雄試辦場另列於指南。'),link('北北桃停車整理 · 風傳媒 ↗','https://www.storm.mg/lifestyle/11169394'))
+box.append(overview,el('h2','依地區找重機停車場'),link('台北市重機停車場 ↗','https://soulmeng.com/motorbang/taipei/'),el('p',''),link('新北市重機停車場 ↗','https://soulmeng.com/motorbang/new-taipei/'),el('h2','場內要停哪種格？'),el('p','朱紅色 P 代表列冊重機格。橘點可能是汽車格優先或其他停放空間。酒紅色「機」為試辦，深棕色問號為民營待查。民營場請先確認紅黃牌入口、指定格種及收費。'),link('北市停管處 · 路外試辦與費率 ↗','https://pma.gov.taipei/News_Content.aspx?n=E860B620A78D1DAA&s=0DB7A1C1CB23D433'),el('p','交叉查詢車友整理與報導，地方公告和場方告示優先。'),link('黃牌停車觀察 ↗','https://github.com/TaiwanOnline/yellow-plate-parking'),el('p','新莊捷運幸福、金山立體曾試辦一般機車格。僅標示有可靠座標的場站。臺中、高雄試辦場另列於指南。'),link('北北桃停車整理 · 風傳媒 ↗','https://www.storm.mg/lifestyle/11169394'))
 box.append(el('h2','圖上的路外停車場'),link('臺中、高雄 19 場地址與試辦公告 ↗','https://soulmeng.com/motorbang/#regional'),el('p',''),link('臺北市停管處 · '+D.date+' ↗','https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c'),el('p',D.cityCount+' 場列有大型重機格。格數非即時空位。'),link('新北市交通局 · '+D.directoryDate+' 參考名單 ↗',D.directoryUrl+'#page=1'),el('p','僅 '+(D.rows.length-D.cityCount)+' 場與新北市路外公共停車場資料同區同名（容許區名前綴）、座標可用，橘點請先致電。'),link('新北市路外公共停車場資訊 ↗','https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68'),el('p','雙北開放資料依政府資料開放授權條款第 1 版使用。定位只供本機排序，收藏存在瀏覽器。地標支援北車、西門町、台北101、板橋車站等。','muted'))
 const full=el('details','');full.append(el('summary','展開新北 '+D.directory.length+' 場名單（含未配對場站）'))
 for(const [area,name,s] of D.directory)full.append(el('p',area+' · '+name+' · '+s+(/^\d+$/.test(s)?' 處':''),'muted'))
@@ -235,9 +239,29 @@ async function showRule(point,accuracy=0,source='地圖中心'){
 $('localRule').onclick=()=>$('info').click()
 
 
-function center(pos,name,accuracy=0){if(main.classList.contains('wide'))toggleMap();origin=L.latLng(pos);label=name;term=q.value=$('bay').value='';filter=0;map.setView(origin,15);render();showRule(origin,accuracy,name==='你的位置'?'定位':'查詢點')}
-document.querySelector('form').onsubmit=e=>{e.preventDefault();q.blur();term=norm(q.value);if(Object.hasOwn(places,term))center(places[term],q.value);else render(true,true)}
-q.onsearch=()=>{if(!q.value){term='';render()}}
+function center(pos,name,accuracy=0){if(main.classList.contains('wide'))toggleMap();origin=L.latLng(pos);label=name;term=q.value=$('bay').value='';filter=0;map.setView(origin,15,{animate:false});render();showRule(origin,accuracy,name==='你的位置'?'定位':'查詢點')}
+/*SEARCH_NAV*/
+const searchNav=searchNavigation(map,q,$('returnMap'),
+ ()=>({filter,bay:$('bay').value,origin,label,rule:$('localRule').cloneNode(true)}),
+ saved=>{
+  if(box.open)box.close()
+  version++
+  filter=saved.filter;$('bay').value=saved.bay;origin=saved.origin;label=saved.label;term=''
+  const rule=$('localRule')
+  rule.hidden=saved.rule.hidden;rule.className=saved.rule.className
+  rule.replaceChildren(...saved.rule.childNodes)
+  if(!rule.hidden&&rule.textContent.includes('正在比對'))showRule(origin)
+  render()
+ })
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();q.blur()
+ if(!norm(q.value)){if(searchNav.active())searchNav.close();else render(true);return}
+ searchNav.begin()
+ term=norm(q.value)
+ if(Object.hasOwn(places,term))center(places[term],q.value)
+ else render(true,true)
+}
+q.oninput=()=>{if(!q.value&&searchNav.active())searchNav.close()}
 $('here').onclick=()=>{
  if(document.querySelector('.stage').classList.contains('aim')){
   document.querySelector('.stage').classList.remove('aim')
@@ -245,12 +269,12 @@ $('here').onclick=()=>{
   $('here').textContent='⌖ 查這一帶'
   return
  }
- center(map.getCenter(),'地圖中心')
+ const point=map.getCenter();searchNav.close();center(point,'地圖中心')
 }
 $('loc').onclick=()=>{version++;$('localRule').hidden=true;const fail=()=>$('status').textContent='無法定位，請允許位置權限，或移動地圖後查這一帶。'
 if(!navigator.geolocation)return fail()
 $('status').textContent='定位中…'
-navigator.geolocation.getCurrentPosition(({coords:c})=>{center([c.latitude,c.longitude],'你的位置',c.accuracy);userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:12000,enableHighAccuracy:true,maximumAge:0})}
+navigator.geolocation.getCurrentPosition(({coords:c})=>{searchNav.close();center([c.latitude,c.longitude],'你的位置',c.accuracy);userDot?.remove();userDot=L.circleMarker(origin,{radius:8,color:'white',fillColor:'#2675ee',fillOpacity:1}).addTo(map)},fail,{timeout:12000,enableHighAccuracy:true,maximumAge:0})}
 function sharedLot(){
  const id=new URLSearchParams(location.hash.slice(1)).get('lot')
  if(box.open)box.close()

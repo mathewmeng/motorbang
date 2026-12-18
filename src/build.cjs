@@ -61,7 +61,7 @@ for(const p of points(data)){
 const lib='node_modules/leaflet/'
 const compressed=require('node:zlib').gzipSync(JSON.stringify(require('./borders.cjs'))).toString('base64')
 const guide=require('./guide.cjs')
-const html=read('src/page.html').replace('/*RULES*/',()=>JSON.stringify(require('./rules.json'))).replace('/*BRAND*/',()=>guide.brand).replace('<!--MAP_META-->',()=>guide.mapMeta).replace('/*LOCATOR*/',()=> '/*'+read('node_modules/taiwan-atlas/LICENSE')+'*/\n'+read('src/locate.cjs')).replace('/*BOUNDARY*/',()=>compressed).replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
+const html=read('src/page.html').replace('/*SEARCH_NAV*/',()=>read('src/search-nav.js')).replace('/*RULES*/',()=>JSON.stringify(require('./rules.json'))).replace('/*BRAND*/',()=>guide.brand).replace('<!--MAP_META-->',()=>guide.mapMeta).replace('/*LOCATOR*/',()=> '/*'+read('node_modules/taiwan-atlas/LICENSE')+'*/\n'+read('src/locate.cjs')).replace('/*BOUNDARY*/',()=>compressed).replace('/*STYLE*/',()=>read(lib+'dist/leaflet.css')).replace('/*LIB*/',()=> '/*'+read(lib+'LICENSE')+'*/\n'+read(lib+'dist/leaflet.js').split('//# sourceMappingURL')[0]).replace('/*DATA*/',()=>JSON.stringify(data).replaceAll('<','\\u003c'))
 new Function(html.split('<script>').pop().split('</script>')[0])
 fs.writeFileSync(file,JSON.stringify(data,null,1)+'\n')
 fs.writeFileSync('motorbang/motorparkingv3.html',html)

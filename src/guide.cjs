@@ -36,10 +36,11 @@ a{color:var(--brick);font-weight:700;text-underline-offset:4px}.go,.chips a{disp
 section{margin:20px 0;background:white;border:1px solid var(--edge);border-radius:18px;padding:18px}
 section h2{margin:0 0 6px;font-size:21px}p{margin:6px 0 14px}article{border-top:1px solid var(--edge);padding:14px 0}article p{margin:4px 0;color:var(--muted)}small{font-size:14px;color:#82512a}footer{padding:28px 0}
 .choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px;margin:22px 0 26px}.choice a{font-size:15px;color:#fffaf0;text-decoration:none;background:var(--brand);padding:22px;border-radius:20px;box-shadow:0 4px #88230e;transition:transform .15s}.choice a+a{background:var(--ink);box-shadow:0 4px #22110c}.choice a:hover{transform:translateY(-3px)}.choice strong{display:block;font-size:28px;margin:5px 0}.choice small{color:var(--cream);letter-spacing:.08em}@media(max-width:600px){.choice a{padding:16px}.choice strong{font-size:24px;margin:0}nav{padding:8px 5%}h1{font-size:26px;margin-top:5px}}
-</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="64" height="38" src="${base}motorbang/mb.svg">摩托幫</a><a class="go" href="${map}">重機地圖</a></nav>
+</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="64" height="38" src="${base}motorbang/mb.svg">摩托幫</a>${path?'<a class=go href="'+map+'">重機地圖</a>':''}</nav>
 <main id="top"><h1>${path?title:'機車停車地圖'}</h1><p>${desc}</p>
-${path?'':'<div class="choice"><a href="scooter/"><small>白牌　／　SCOOTER</small><strong>一般機車 ↗</strong>臺北路邊格・新北停車彎<br>雙北、臺中、臺南、高雄、宜蘭路外場</a><a href="motorbang/motorparkingv3.html"><small>紅黃牌　／　MOTORCYCLE</small><strong>大型重機 ↗</strong>專用格・試辦場站<br>收藏、導航與各縣市規則</a></div>'}
-<div class="chips"><a href="${base}scooter/">白牌機車停車地圖</a><a href="${base}taipei/">台北重機停車場</a><a href="${base}new-taipei/">新北重機停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">紅黃牌停車規則</a></div>
+${path?'':'<div class="choice"><a href="scooter/"><small>一般機車　／　SCOOTER</small><strong>白牌機車 ↗</strong>臺北路邊格・新北停車彎<br>雙北、臺中、臺南、高雄、宜蘭路外場</a><a href="motorbang/motorparkingv3.html"><small>大型重機　／　MOTORCYCLE</small><strong>紅黃牌機車 ↗</strong>專用格・試辦場站<br>收藏、導航與各縣市規則</a></div>'}
+${path?'<a href="'+base+'scooter/">白牌機車停車地圖</a>':'<h2 id="heavy">紅黃牌重機專區</h2>'}
+<div class="chips"><a href="${map}#rules">各縣市停車規則</a><a href="${base}taipei/">台北重機停車場</a><a href="${base}new-taipei/">新北重機停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">停車常見問題</a></div>
 ${body}
 <footer><a href="#top">回頁首 ↑</a>　<a href="${map}#near">定位找附近重機停車場 →</a></footer></main></body></html>\n`
  if(path)fs.mkdirSync(path,{recursive:true})

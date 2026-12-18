@@ -6,9 +6,15 @@ const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
 const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
-let term='',here,warning='',ready=false
-function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.hidden?'看清單':'看地圖'}
-show(false);small.onchange=()=>show(false);toggle.onclick=()=>show(panel.hidden)
+let resultsOnMap=false,term='',here,warning='',ready=false
+function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.hidden?(resultsOnMap?'回結果':'看清單'):'看地圖';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
+const nav=searchNavigation(map,query,$('#returnMap'),()=>[city.value,kind.value],([region,type])=>{
+ city.value=region;kind.value=type;resultsOnMap=false;term='';show(false);draw()
+})
+show(false);small.onchange=()=>show(nav.active());toggle.onclick=()=>show(panel.hidden)
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('dialog').open&&small.matches&&!panel.hidden)show(false)
+})
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 const label=p=>p.type+' · '+p.name
 const detail=p=>p.type==='路邊格'?'臺北市路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
@@ -25,6 +31,7 @@ function openPoint(p){
 function renderList(rows,title){
  statusText(warning+title)
  panel.replaceChildren()
+ toggle.hidden=!!term&&!rows.length
  let i=0
  function more(){
   const end=Math.min(i+35,rows.length)
@@ -36,7 +43,20 @@ function renderList(rows,title){
   if(i<rows.length){const btn=document.createElement('button');btn.textContent='顯示更多';btn.onclick=()=>{btn.remove();more()};panel.append(btn)}
  }
  more()
- if(!rows.length)panel.textContent='沒有符合資料，請移動地圖或調整搜尋條件。'
+ if(!rows.length){
+  const empty=document.createElement('div'),title=document.createElement('h2'),hint=document.createElement('p')
+  empty.className='empty'
+  title.textContent=term?'找不到「'+query.value+'」':'這一帶沒有符合的資料'
+  hint.textContent=term?'試試較短的路名、行政區或停車場名稱。':'可放大搜尋範圍，或改查其他縣市。'
+  empty.append(title,hint)
+  function action(text,fn,cls=''){
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;empty.append(b)
+  }
+  action('← 回到地圖',()=>{if(nav.active())nav.close();else{show(false);map.zoomOut()}},'return')
+  action('重新搜尋',()=>{query.focus();query.select()})
+  if(city.value||kind.value)action('清除篩選',()=>{city.value=kind.value='';filter()})
+  panel.append(empty)
+ }
  panel.scrollTop=0
 }
 const dist=(c,p)=>(p.pos[0]-c.lat)**2+((p.pos[1]-c.lng)*.91)**2
@@ -66,6 +86,8 @@ function draw(){
  for(const pos of cells.values())L.circleMarker(pos,{radius:z<18?5:z>=20?6:3,color:'#fff',weight:1,fillColor:'#ce3719',fillOpacity:.93,interactive:false}).addTo(layer)
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
  for(const p of visible)L.circleMarker(p.pos,{radius:8,color:'#fff',weight:2,fillColor:'#006263',fillOpacity:1,bubblingMouseEvents:false}).on('click',()=>openPoint(p)).addTo(layer)
+ // Keep the full results and scroll position while inspecting a point.
+ if(resultsOnMap)return
  const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))
  const addresses=bays.filter(matches)
  if(kind.value==='停車彎'||term||city.value==='新北市')list.push(...addresses)
@@ -81,10 +103,13 @@ map.on('click',e=>{
  else statusText('點選處 100 公尺內無符合的路邊格，請點綠色圓點查路外場。')
 })
 function search(){
- if(!ready)return
- term=norm(query.value);map.closePopup()
+ query.blur()
+ if(!norm(query.value)){if(nav.active())nav.close();else{draw();show(true)}return}
+ if(!ready){statusText('圖資讀取中，載入後會自動搜尋。');return}
+ nav.begin()
+ resultsOnMap=false;term=norm(query.value);map.closePopup()
  const c=map.getCenter(),found=[...lots,...roads,...bays].filter(matches)
- if(!found.length){draw();show(true);return}
+ if(!found.length){draw();resultsOnMap=true;renderList([],'查無結果');show(true);return}
  const result=found.map(p=>{
   if(!p.xy)return p
   let best,d=Infinity
@@ -95,10 +120,10 @@ function search(){
   return {...p,pos:best}
  }).sort((a,b)=>(a.pos?dist(c,a):Infinity)-(b.pos?dist(c,b):Infinity))
  if(result[0].pos)map.setView(result[0].pos,17,{animate:false})
- draw();renderList(result,'符合 '+result.length+' 筆 · 路邊格依路名分組');show(true)
+ draw();resultsOnMap=true;renderList(result,'符合 '+result.length+' 筆 · 路邊格依路名分組');show(true)
 }
 $('form').onsubmit=e=>{e.preventDefault();search()}
-query.oninput=()=>{if(!query.value){term='';draw()}}
+query.oninput=()=>{if(!query.value&&nav.active())nav.close()}
 function filter(){
  map.closePopup()
  if(kind.value==='路邊格')city.value='臺北市'
@@ -113,6 +138,7 @@ function gps(){
  if(!navigator.geolocation)return statusText('定位功能不可用，請輸入路名。')
  statusText('正在定位…')
  navigator.geolocation.getCurrentPosition(({coords})=>{
+  nav.close()
   city.value=kind.value=query.value=term=''
   const pos=[coords.latitude,coords.longitude]
   if(here)here.remove()
@@ -139,6 +165,6 @@ async function init(){
  }else warning+='路邊格載入失敗，請重整。'
  ready=true
  if(query.value)search();else if(city.value||kind.value)filter();else draw()
- if(location.hash==='#near')gps()
+ if(location.hash==='#near'&&!query.value)gps()
 }
 init()
