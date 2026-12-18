@@ -115,9 +115,8 @@ async function shareLot(p,button){
  try{await navigator.clipboard.writeText(url);button.textContent='已複製'}
  catch{window.prompt('複製場站連結',url)}
 }
-function report(subject,description){
- const body=description+'\n到訪日期：\n紅牌或黃牌：\n指定格種（汽車／一般機車／大型重機／禁停）：\n入口與辨識方式：\n費率與時段：\n現場告示或來源連結：'
- return 'mailto:soulmeng.3d@gmail.com?subject='+encodeURIComponent('摩托幫 '+subject)+'&body='+encodeURIComponent(body)
+function report(kind,place){
+ return '../report/?'+new URLSearchParams({vehicle:'motorcycle',kind,place})
 }
 const main=document.querySelector('main')
 function toggleMap(){
@@ -147,7 +146,7 @@ $('suggest').onclick=()=>{
  }
  const c=map.getCenter(),point=c.lat.toFixed(6)+', '+c.lng.toFixed(6)
  show(el('span','車友回報','tag city'),'新增停車點')
- box.append(el('p','請確認準星對準停車場入口。請在郵件中補上場名與現場停放規定，資料核對後才會列入。'),el('p','目前中心　'+point,'rules'),link('開啟郵件草稿 ↗',report('新增停車點','地圖中心：'+point+'\n場名：'),'action go'),btn('返回調整位置',()=>box.close(),'county'))
+ box.append(el('p','請確認準星對準停車場入口，再到表單補上場名與現場停放資訊。'),el('p','目前中心　'+point,'rules'),link('填寫回報表單 ↗',report('new',point),'action go'),btn('返回調整位置',()=>box.close(),'county'))
 }
 function openLot(p){
  map.setView(p,17,{animate:false});show(badge(p),p.name)
@@ -180,7 +179,7 @@ function openLot(p){
  const bar=el('div','','bar'),save=btn(fav.includes(p.id)?'★ 已收藏':'☆ 收藏',()=>{fav=fav.includes(p.id)?fav.filter(x=>x!==p.id):fav.concat(p.id);save.textContent=fav.includes(p.id)?'★ 已收藏':'☆ 收藏';try{localStorage.motorFavV2=JSON.stringify(fav)}catch{save.textContent='僅本次有效'}render()},'soft')
  const share=btn('分享',()=>shareLot(p,share),'soft')
  bar.append(save,share,link('導航 ↗','https://www.google.com/maps/dir/?api=1&destination='+p.lat+','+p.lng,'action go'))
- box.append(bar,link('Apple 地圖導航 ↗','https://maps.apple.com/?daddr='+p.lat+','+p.lng,'action soft'),link('在 Google 地圖查看場站與評論 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.city||'')+p.addr+' '+p.name),'action soft'),el('p','導航至場址附近，入口可能在另一側。','muted'),link('回報停法或入口 ↗',report('更正 '+p.name+' '+p.id,shareLink(p))))
+ box.append(bar,link('Apple 地圖導航 ↗','https://maps.apple.com/?daddr='+p.lat+','+p.lng,'action soft'),link('在 Google 地圖查看場站與評論 ↗','https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((p.city||'')+p.addr+' '+p.name),'action soft'),el('p','導航至場址附近，入口可能在另一側。','muted'),link('回報停車資訊 ↗',report('',p.name+'｜'+(p.city||'')+p.addr+'｜'+shareLink(p))))
 }
 $('info').onclick=()=>{
 show(el('span','紅黃牌 · 2026-12-17 整理','tag city'),'紅黃牌停車規則')

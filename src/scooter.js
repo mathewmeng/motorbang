@@ -26,7 +26,11 @@ function openPoint(p){
  const el=document.createElement('div'),b=document.createElement('b'),a=document.createElement('a')
  b.textContent=label(p);a.textContent='用 Google 地圖開啟 ↗';a.target='_blank';a.rel='noopener'
  a.href='https://www.google.com/maps/search/?api=1&query='+p.pos.join(',')
- el.append(b,document.createElement('br'),detail(p),document.createElement('br'),a)
+ const report=document.createElement('a')
+ const place=[p.city,p.name,p.addr,p.pos.join(', ')].filter(Boolean).join('｜')
+ report.href='../report/?'+new URLSearchParams({vehicle:'scooter',place})
+ report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
+ el.append(b,document.createElement('br'),detail(p),document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
 function renderList(rows,title){

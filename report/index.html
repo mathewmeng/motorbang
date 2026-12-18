@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="回報白牌機車和紅黃牌重機的停車點、入口、收費與現場規則。">
+  <link rel="canonical" href="https://soulmeng.com/motorbang/report/">
+  <link rel="icon" href="../motorbang/mb.svg">
+  <title>停車資訊回報｜摩托幫</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #392922; background: #fffaf0; font: 16px/1.6 system-ui, sans-serif; }
+    header { border-bottom: 1px solid #e8d9c6; }
+    nav, main { width: min(100% - 2rem, 46rem); margin-inline: auto; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: .75rem 0; }
+    a { color: #922410; text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid #922410; outline-offset: .2em; }
+    .brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; font-weight: 750; text-decoration: none; }
+    .brand img { display: block; width: 3.6rem; height: 2.4rem; }
+    main { padding: 1.5rem 0 2rem; }
+    h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.65rem); line-height: 1.22; }
+    p { margin: .7rem 0 1rem; }
+    iframe { display: block; width: 100%; height: clamp(32rem, 74dvh, 58rem); border: 1px solid #e8d9c6; border-radius: 1rem; background: white; }
+    @media (max-width: 520px) {
+      main { width: 100%; }
+      h1, p { margin-inline: 1rem; }
+      iframe { border-inline: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="摩托幫導覽">
+      <a class="brand" href="../"><img src="../motorbang/mb.svg" alt="">摩托幫</a>
+      <a href="../scooter/">白牌地圖</a>
+      <a href="../motorbang/motorparkingv3.html">紅黃牌地圖</a>
+    </nav>
+  </header>
+  <main>
+    <h1>停車資訊回報</h1>
+    <p>新增停車點，或回報入口、收費與停車規則異動。表單若未顯示，請<a id="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/viewform">直接開啟 Google 表單</a>。</p>
+    <iframe id="report-form" title="摩托幫停車資訊回報表單" referrerpolicy="no-referrer"></iframe>
+    <script>
+      const link = document.querySelector('#form-link')
+      const form = new URL(link.href)
+      const details = new URLSearchParams(location.search)
+      const vehicle = details.get('vehicle')
+      const place = details.get('place')?.trim()
+      if (vehicle === 'scooter' || vehicle === 'motorcycle') {
+        form.searchParams.set('entry.647498854', vehicle === 'scooter' ? '白牌一般機車' : '紅黃牌大型重機')
+      }
+      if (place) form.searchParams.set('entry.1445585139', place.slice(0, 450))
+      if (details.get('kind') === 'new') form.searchParams.set('entry.1421207602', '新增停車點')
+      if (form.search) form.searchParams.set('usp', 'pp_url')
+      link.href = form.href
+      form.searchParams.set('embedded', 'true')
+      document.querySelector('#report-form').src = form.href
+    </script>
+    <noscript><style>iframe { display: none; }</style></noscript>
+  </main>
+</body>
+</html>

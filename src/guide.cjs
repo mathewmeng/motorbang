@@ -48,7 +48,7 @@ ${body}
 }
 function generate(d){
  page('','機車停車地圖｜一般機車與大型重機','找附近機車停車格與重機停車場，依車牌選擇地圖。格數為設置量，出發前請核對停車限制。',`
-<p><a class="go" href="${map}#near">◎ 找附近重機停車場</a>　<a href="${map}#report">回報入口或新增場站</a></p>
+<p><a class="go" href="${map}#near">◎ 找附近重機停車場</a>　<a href="report/">回報停車資訊</a></p>
 <section><h2>雙北重機停車場怎麼找？</h2>
 <p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。臺北有 ${d.rows.filter(p=>p.gates?.length).length} 場附一般入口位置，請先查紅黃牌動線。格數代表場內設置量，並非即時空位。</p>
 <a href="${map}">在地圖上依距離或格種找車位 →</a></section>
