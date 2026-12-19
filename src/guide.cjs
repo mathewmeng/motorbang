@@ -2,7 +2,7 @@ const fs = require('node:fs')
 const base = 'https://soulmeng.com/motorbang/'
 const map = base + 'motorbang/motorparkingv3.html'
 const image = base + 'motorbang/motorbang.png?v=cat1'
-const lineUrl = 'https://lin.ee/WNMLPGG'
+const lineUrl = 'line/'
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function meta(title, desc, url, type='WebPage'){
  const schema={'@context':'https://schema.org','@type':type,name:title,url,description:desc,inLanguage:'zh-Hant-TW',image}
