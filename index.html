@@ -22,35 +22,104 @@
 }
 :focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 ::selection{background:var(--blush);color:var(--ink)}
-
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,sans-serif}
-main,nav{max-width:880px;margin:auto;padding:18px 5%}nav,.brand,.chips{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-nav{justify-content:space-between;border-bottom:1px solid var(--edge)}.brand{font-size:20px;text-decoration:none;color:var(--brand)}
-h1{font-size:clamp(28px,5vw,44px);line-height:1.3;letter-spacing:-.03em;margin:20px 0 12px}h2{margin:28px 0 8px;line-height:1.45}
-a{color:var(--brick);font-weight:700;text-underline-offset:4px}.go,.chips a{display:inline-block;text-decoration:none;background:var(--brand);color:white;padding:9px 15px;border-radius:12px}
-.chips a{background:var(--blush);color:var(--brick);font-size:15px;padding:7px 13px}
-section{margin:20px 0;background:white;border:1px solid var(--edge);border-radius:18px;padding:18px}
-section h2{margin:0 0 6px;font-size:21px}p{margin:6px 0 14px}article{border-top:1px solid var(--edge);padding:14px 0}article p{margin:4px 0;color:var(--muted)}small{font-size:14px;color:#82512a}footer{padding:28px 0}
-.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px;margin:22px 0 26px}.choice a{font-size:15px;color:#fffaf0;text-decoration:none;background:var(--brand);padding:22px;border-radius:20px;box-shadow:0 4px #88230e;transition:transform .15s}.choice a+a{background:var(--ink);box-shadow:0 4px #22110c}.choice a:hover{transform:translateY(-3px)}.choice strong{display:block;font-size:28px;margin:5px 0}.choice small{color:var(--cream);letter-spacing:.08em}@media(max-width:600px){.choice a{padding:16px}.choice strong{font-size:24px;margin:0}nav{padding:8px 5%}h1{font-size:26px;margin-top:5px}}
-</style></head><body><nav><a class="brand" href="https://soulmeng.com/motorbang/"><img alt="" width="46" height="44" src="https://soulmeng.com/motorbang/motorbang/mb.svg?v=cat1">摩托幫</a></nav>
-<main id="top"><h1>機車停車地圖</h1><p>找附近機車停車格與重機停車場，依車牌選擇地圖。格數為設置量，出發前請核對停車限制。</p>
-<div class="choice"><a href="scooter/"><small>一般機車　／　SCOOTER</small><strong>白牌機車 ↗</strong>臺北路邊格・新北停車彎<br>雙北、臺中、臺南、高雄、宜蘭路外場</a><a href="motorbang/motorparkingv3.html"><small>大型重機　／　MOTORCYCLE</small><strong>紅黃牌機車 ↗</strong>專用格・試辦場站<br>收藏、導航與各縣市規則</a></div>
-<h2 id="heavy">紅黃牌重機專區</h2>
-<div class="chips"><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#rules">各縣市停車規則</a><a href="https://soulmeng.com/motorbang/taipei/">台北重機停車場</a><a href="https://soulmeng.com/motorbang/new-taipei/">新北重機停車場</a><a href="https://soulmeng.com/motorbang/#regional">台中、高雄試辦場</a><a href="https://soulmeng.com/motorbang/#rules">停車常見問題</a></div>
-
-<p><a class="go" href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#near">◎ 找附近重機停車場</a>　<a href="report/">回報停車資訊</a></p>
-<section><h2>雙北重機停車場怎麼找？</h2>
-<p>臺北市停管處列有 100 處設置大型重機格的停車場。新北市交通局名單共 71 處，其中 47 處成功比對地址與座標。每週一檢查圖資。臺北有 93 場附一般入口位置，請先查紅黃牌動線。格數代表場內設置量，並非即時空位。</p>
-<a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html">在地圖上依距離或格種找車位 →</a></section>
-<h2 id="regional">台中、高雄重機停車場</h2>
-<p>2026 年 12 月 17 日依市府試辦公告與政府開放資料比對。箭頭可開啟場址，座標未確認者只列地址。格位及收費以現場最新公告為準。</p>
-<section><h2>臺中市 · 14 場</h2><p>2026/9/1 起依各場機車格標準計費。車身過長或過寬放不下，公告指示改停汽車格，請核對場內動線。</p><a href="https://tcparking.taichung.gov.tw/ParkWeb/Announcement/Detail/113587">市府公告</a>　<a href="https://data.gov.tw/dataset/84195">座標來源</a><article>惠新停車場 · 座標待查<p>西屯區臺灣大道、惠來路口</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC1657">豐原轉運中心停車場 →</a><p>豐原區豐勢路一段147巷</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC695">馬龍潭機車停車場 →</a><p>西屯區馬龍潭路、龍富路5段</p></article><article>朝富停車場 · 座標待查<p>西屯區市政北六路、河南路三段</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC580">秋紅谷停車場 →</a><p>西屯區台灣大道三段、河南路三段</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC715">春安停車場 →</a><p>南屯區建功路、春安三街</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC1603">城隍機車停車場 →</a><p>南區忠孝路、忠孝路157巷路口</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC772">大慶停車場 →</a><p>南區文心南路、建國北路口</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC1364">舊建國市場機車停車場 →</a><p>東區建國路、八德街</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC706">太和停車場 →</a><p>北屯區太和路二段、太和二街</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC516">建成停車場 →</a><p>北區東光五街、東光路</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC570">櫻花停車場 →</a><p>西屯區櫻花路36號</p></article><article>第二市場停車場（興中） · 座標待查<p>中區大誠街、成功路</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=TC558">臺中市政府交通局大樓附屬平面停車場 →</a><p>西區民權路101號</p></article></section><section><h2>高雄市 · 5 場</h2><p>2026/8/1 起紅、黃牌可斜停，最多兩個普通機車格，按現場普通機車費率。</p><a href="https://smd.kcg.gov.tw/News_Content.aspx?n=1E972F3EDBD081FA&amp;s=B77903A6F5FEC338&amp;sms=8F868CAD9ED6B45C">市府公告</a>　<a href="https://data.gov.tw/dataset/46944">座標來源</a><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=KH%E9%83%BD%E6%9C%83%E5%85%AC%E5%9C%92">都會公園停車場 →</a><p>楠梓區德民路、高楠公路與監理南街交會處</p></article><article>高雄高工立體停車場 · 座標待查<p>三民區大豐二路與大順二路口</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=KH%E9%B3%B3%E5%B1%B1%E6%8D%B7%E9%81%8B%E6%A9%9F%E8%BB%8A">鳳山捷運站機車停車場 →</a><p>鳳山區捷運鳳山站 1 號出口旁</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=KH%E9%B3%B3%E5%B1%B1%E5%9C%8B%E4%B8%AD%E6%A9%9F%E8%BB%8A">鳳山國中捷運站機車停車場 →</a><p>鳳山區捷運鳳山國中站 1 號出口旁</p></article><article><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#lot=KH%E5%89%8D%E9%8E%AE%E9%AB%98%E4%B8%AD%E6%A9%9F%E8%BB%8A">前鎮高中捷運站機車停車場 →</a><p>前鎮區捷運前鎮高中站 1 號出口旁</p></article></section>
-<h2 id="rules">大型重機可以停機車格嗎？</h2>
-<p>先分清楚路邊和場內。紅黃牌可使用一般小型車格，遇到專用格、禁停時段或其他特別規定，依現場標示。一般機車格須確認當地是否開放。</p>
-<h2>重機可以停汽車格嗎？</h2><p>一般小型車格可停一輛以上大型重機。停放範圍、專用車位與費率依標線和公告。以下整理至 2026/12/17，未載明截止日的試辦仍須核對是否延續。</p>
-<p><a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#rules">在地圖選擇縣市 →</a></p>
-<section><h2>臺北市 · 2026/10/6 起試辦</h2><p>公有路邊收費機車格可斜停兩格，免費格未納入。計次 40 元，計時每小時 20 元、當日上限 100 元。限時格首 20 分鐘免費，21 至 40 分鐘收 40 元，第 41 分鐘起違規。路外僅限指定試辦場使用機車格。</p><a href="https://dot.gov.taipei/News_Content.aspx?n=D739A9F6B5C0AB95&amp;s=6E0F2593F02B9BE6&amp;sms=72544237BBE4C5F6">地方資料 ↗</a></section><section><h2>新北市 · 2026/7/1 擴大</h2><p>全市路邊收費機車格每 4 小時 30 元。板橋、新店另含免費格，其餘免費格請另查。車長需要可跨兩格，不可越線。路外另依各場指定格位。</p><a href="https://www.ntpc.gov.tw/ch/home.jsp?dataserno=3f7d235931a699dd7689584113cd05a0&amp;id=e8ca970cde5c00e1">地方資料 ↗</a></section><section><h2>桃園市 · 2026/4/1 起試辦</h2><p>全市路邊收費及免費機車格開放，按一般機車時段與費率。一車一格，過長可斜停最多兩格，車身不得出線。路外另查，2024 年兩場舊試辦已屆期。</p><a href="https://www.guanyin.tycg.gov.tw/News_Content.aspx?n=5607&amp;s=1613586">地方資料 ↗</a></section><section><h2>臺中市 · 2026/11/1 起</h2><p>公有路邊機車格限一格，不得跨格，放不下改用機慢車停放區或汽車格。按所停格種及當地時段計費，不含騎樓與人行道。路外另有 14 場試辦。</p><a href="https://tcparking.taichung.gov.tw/ParkWebStage/Pages/PublicService/Heavybike">地方資料 ↗</a></section><section><h2>臺南市 · 路外單場費率</h2><p>東區仁和路 111 巷路外停車場自 2026/5/1 每日 8 至 20 時，大型重機每小時 20 元，未滿一小時按一小時計。公告未指定格種，不能推及其他場站。路邊一般機車格與跨格待查。</p><a href="https://w3fs.tainan.gov.tw/Download.ashx?n=MTE1MDQ0MjE4MC5wZGY%3D&amp;u=LzAwMi9GUzAxLzEwL3JlbGZpbGUvMTcyOTkvODgwNTczNC82Mzc1NTIzZS04MzVlLTQyODYtYjJmNC03MjFjZWRmMTgzZDIucGRm#page=1">地方資料 ↗</a></section><section><h2>高雄市 · 路外 5 場試辦</h2><p>未確認路邊收費或免費一般機車格開放。2026/8/1 起僅指定 5 處路外試辦場可斜停最多兩個普通機車格，按場內普通機車費率。</p><a href="https://smd.kcg.gov.tw/News_Content.aspx?n=1E972F3EDBD081FA&amp;s=B77903A6F5FEC338&amp;sms=8F868CAD9ED6B45C">地方資料 ↗</a></section><section><h2>基隆市 · 路邊汽車格</h2><p>紅黃牌路邊停汽車格，不適用普通機車格或跨格。市府說明路外汽車停車場開放，機械式不開放。費率依場站標示。</p><a href="https://park.klcg.gov.tw/FAQs">地方資料 ↗</a></section><section><h2>宜蘭縣 · 警方說明</h2><p>警方說明一個汽車格得停一輛以上大型重機。收費、免費機車格與跨格未確認開放，費率及路外限制另查。</p><a href="https://www.ilcpb.gov.tw/News_Content.aspx?n=19609&amp;s=405284">地方資料 ↗</a></section><section><h2>花蓮縣 · 公有場計費</h2><p>公有場同一小型車格停多輛大型重機，每輛各按小型車費率計。甲至丁種計時每小時 40／30／20／10 元，計次 100／50／30／20 元，依現場公告。未查到路邊收費、免費機車格及跨格通案開放。</p><a href="https://ws.hl.gov.tw/Download.ashx?n=Mzc2NTUwMDAwQV8xMTQwMTg2ODY0QV9BVFRBQ0g0LnBkZg%3D%3D&amp;u=LzAwMS9VcGxvYWQvNDE4L3JlbGZpbGUvMjYxNjAvMTk0MTc1LzM0MGVkM2JlLTM0NzEtNDY5My1iOWU5LWEzMDA4MjZlYjVkYS5wZGY%3D#page=1">地方資料 ↗</a></section>
-<p>新竹市、新竹縣、苗栗縣、彰化縣、南投縣、雲林縣、嘉義市、嘉義縣、屏東縣、臺東縣、澎湖縣、金門縣、連江縣等地的一般機車格、跨格及公有路外例外尚待確認，請依中央通則與現場標示。</p>
-<h2>民營停車場能停汽車格嗎？</h2><p>各場規定不同。即使收費表列出重型機車，也要先確認是否接受紅黃牌、使用哪個入口、停汽車格或機車格，以及怎麼計費。地圖上的深棕色問號代表還需向場方確認。</p>
-<a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=K0040013&amp;flno=112">道路交通安全規則第 112 條 ↗</a>
-<footer><a href="#top">回頁首 ↑</a>　<a href="https://soulmeng.com/motorbang/motorbang/motorparkingv3.html#near">定位找附近重機停車場 →</a></footer></main></body></html>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background-color:var(--paper);background-image:radial-gradient(ellipse 68% 48% at 14% -6%,rgba(255,214,186,.55),transparent 64%),radial-gradient(ellipse 56% 42% at 90% 8%,rgba(255,228,176,.46),transparent 60%),radial-gradient(rgba(112,89,77,.11) 1px,transparent 1px);background-size:100% 100%,100% 100%,24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+nav,main{width:min(880px,100%);margin-inline:auto;padding-inline:clamp(18px,5vw,32px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 16px}
+.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand img{display:block;width:44px;height:42px;filter:drop-shadow(0 3px 6px rgba(146,36,16,.14))}
+.brand-name{display:flex;flex-direction:column;line-height:1.1}
+.brand-name strong{font-size:19px;font-weight:850;letter-spacing:.04em;color:var(--brand)}
+.brand-name small{font-size:10.5px;font-weight:750;letter-spacing:.16em;color:var(--muted);margin-top:2px}
+.nav-link{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.82);backdrop-filter:blur(6px);color:var(--ink);font-size:13.5px;font-weight:650;text-decoration:none;transition:all .18s ease}
+.nav-link:hover{background:white;border-color:#d5bda2;transform:translateY(-1px);box-shadow:0 4px 12px rgba(57,41,34,.06)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(16px,4vh,42px) 36px}
+.hero{text-align:center;margin:0 auto clamp(24px,4vh,34px);max-width:540px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid var(--edge);color:var(--brick);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin-bottom:14px;box-shadow:0 2px 8px rgba(57,41,34,.04)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--blush)}
+h1{font-size:clamp(32px,5.6vw,48px);font-weight:850;line-height:1.15;letter-spacing:-.035em;margin:0 0 12px;color:var(--ink)}
+.lead{margin:0;color:var(--muted);font-size:clamp(15px,2.1vw,17px);line-height:1.6}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 18px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px 26px 22px;border-radius:26px;text-decoration:none;overflow:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease}
+.card-bg{position:absolute;right:-14px;bottom:-18px;width:136px;height:136px;opacity:.07;pointer-events:none;transition:transform .28s ease,opacity .28s ease}
+.card:hover .card-bg{transform:scale(1.06) rotate(-3deg);opacity:.11}
+.card-scooter{background:linear-gradient(165deg,#ffffff 0%,#fff8ee 100%);color:var(--ink);border:1.5px solid #ead9c5;box-shadow:0 16px 34px -18px rgba(120,76,42,.26),0 2px 6px rgba(57,41,34,.04)}
+.card-scooter::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--brand),#e4572e)}
+.card-scooter:hover{transform:translateY(-4px);border-color:#dfb79b;box-shadow:0 24px 42px -18px rgba(191,38,15,.26),0 4px 12px rgba(57,41,34,.06)}
+.card-heavy{background:linear-gradient(155deg,#3d2b23 0%,#221611 100%);color:#fffaf0;border:1.5px solid rgba(255,220,180,.14);box-shadow:0 18px 36px -16px rgba(34,22,17,.58)}
+.card-heavy::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#e03e2d 0%,#e03e2d 50%,#f5b82e 50%,#f5b82e 100%)}
+.card-heavy:hover{transform:translateY(-4px);border-color:rgba(255,184,78,.36);box-shadow:0 26px 46px -16px rgba(34,22,17,.72)}
+.card:active{transform:translateY(-1px)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plate{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.06em}
+.plate-white{background:white;color:var(--ink);border:1.5px solid #d5c6b4;box-shadow:0 2px 0 #e6d7c4}
+.plate-white::before,.plate-white::after{content:"";width:4px;height:4px;border-radius:50%;background:#bfa992}
+.plate-heavy{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:rgba(255,250,240,.1);border:1px solid rgba(255,250,240,.16);color:#ffefd8;font-size:12px;font-weight:750;letter-spacing:.06em}
+.swatch{display:inline-flex;gap:3px}
+.swatch i{width:9px;height:12px;border-radius:2.5px;display:block}
+.swatch .r{background:#e03e2d}.swatch .y{background:#f5b82e}
+.cc{font-size:11.5px;font-weight:700;letter-spacing:.08em;opacity:.62}
+.card-body strong{display:block;font-size:clamp(26px,3.6vw,32px);font-weight:850;line-height:1.18;letter-spacing:-.025em;margin:0 0 8px}
+.card-body p{margin:0 0 14px;font-size:14.5px;line-height:1.55}
+.card-scooter .card-body p{color:var(--muted)}
+.card-heavy .card-body p{color:rgba(255,246,232,.78)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:650}
+.card-scooter .tags span{background:var(--sand);color:#65483a}
+.card-heavy .tags span{background:rgba(255,250,240,.11);color:#f7e8d6}
+.card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(112,89,77,.14);font-size:14.5px;font-weight:750}
+.card-scooter .card-foot{color:var(--brand)}
+.card-heavy .card-foot{border-top-color:rgba(255,250,240,.12);color:#ffd58f}
+.go-ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:16px;transition:transform .2s ease,background .2s ease}
+.card-scooter .go-ico{background:var(--blush);color:var(--brand)}
+.card-scooter:hover .go-ico{background:var(--brand);color:white;transform:translate(2px,-2px)}
+.card-heavy .go-ico{background:rgba(255,184,78,.18);color:#ffd58f}
+.card-heavy:hover .go-ico{background:var(--amber);color:#2b1a12;transform:translate(2px,-2px)}
+.line-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:20px;background:linear-gradient(95deg,rgba(6,199,85,.08) 0%,rgba(255,255,255,.92) 42%,rgba(255,255,255,.96) 100%);border:1px solid rgba(6,199,85,.24);text-decoration:none;color:var(--ink);box-shadow:0 8px 22px -16px rgba(6,199,85,.4);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.line-bar:hover{transform:translateY(-2px);border-color:#06c755;box-shadow:0 12px 26px -14px rgba(6,199,85,.45)}
+.line-main{display:flex;align-items:center;gap:13px;min-width:0}
+.line-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#09d45d,#05b34c);color:white;box-shadow:0 6px 14px -6px rgba(6,199,85,.7)}
+.line-text strong{display:block;font-size:15px;font-weight:800;line-height:1.3}
+.line-text span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+.line-cta{flex:none;display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:999px;background:#06c755;color:white;font-size:13.5px;font-weight:750;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+.line-bar:hover .line-cta{filter:brightness(1.04);transform:translateX(1px)}
+footer{margin-top:26px;padding-top:18px;border-top:1px solid rgba(232,217,198,.85);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13.5px}
+.links a{color:var(--muted);font-weight:600;text-decoration:none;transition:color .15s}
+.links a:hover{color:var(--brick);text-decoration:underline;text-underline-offset:4px}
+.note{margin:0;font-size:12.5px;color:#937b6d}
+@media(max-width:680px){
+ nav{padding-block:14px 10px}
+ .hero{text-align:left;margin-bottom:20px}
+ main{justify-content:flex-start;padding-block:12px 26px}
+ .choice{grid-template-columns:1fr;gap:14px}
+ .card{padding:22px 20px 18px;gap:16px;border-radius:22px}
+ .line-bar{padding:13px 14px;gap:10px;border-radius:18px}
+ .line-cta{padding:7px 13px;font-size:13px}
+ footer{align-items:flex-start;text-align:left}
+ .links{justify-content:flex-start}
+}
+</style></head><body>
+<nav><a class="brand" href="https://soulmeng.com/motorbang/"><img alt="" width="44" height="42" src="https://soulmeng.com/motorbang/motorbang/mb.svg?v=cat1"><span class="brand-name"><strong>摩托幫</strong><small>MOTOR BANG</small></span></a><a class="nav-link" href="report/">回報停車資訊</a></nav>
+<main id="top">
+<header class="hero"><span class="eyebrow"><i></i>全臺機車停車地圖</span><h1>機車停車地圖</h1><p class="lead">依車牌選擇地圖，快速找附近停車格與停車場。</p></header>
+<div class="choice">
+<a class="card card-scooter" href="scooter/">
+<svg class="card-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="22" stroke="currentColor" stroke-width="8"/><path d="M44 84V36h20c11 0 18 6.5 18 16s-7 16-18 16H44" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card-top"><span class="plate plate-white">白牌機車</span><span class="cc">SCOOTER</span></div>
+<div class="card-body"><strong>一般機車地圖</strong><p>查路邊一般機車格、停車彎與六縣市路外停車場。</p><div class="tags"><span>臺北路邊格</span><span>新北停車彎</span><span>六縣市路外場</span></div></div>
+<div class="card-foot"><span>開啟白牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
+</a>
+<a class="card card-heavy" href="motorbang/motorparkingv3.html">
+<svg class="card-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path d="M60 14c-20 0-36 16-36 36 0 26 36 56 36 56s36-30 36-56c0-20-16-36-36-36z" stroke="currentColor" stroke-width="8"/><circle cx="60" cy="50" r="13" stroke="currentColor" stroke-width="8"/></svg>
+<div class="card-top"><span class="plate-heavy"><span class="swatch"><i class="r"></i><i class="y"></i></span>紅黃牌重機</span><span class="cc">MOTORCYCLE</span></div>
+<div class="card-body"><strong>大型重機地圖</strong><p>找重機專用格、試辦場站，快速導航與查詢各縣市規定。</p><div class="tags"><span>雙北・台中・高雄</span><span>收藏導航</span><span>22 縣市規則</span></div></div>
+<div class="card-foot"><span>開啟紅黃牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
+</a>
+</div>
+<a class="line-bar" href="https://lin.ee/WNMLPGG" target="_blank" rel="noopener noreferrer"><span class="line-main"><span class="line-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.55 1.5 4.82 3.84 6.29-.14.52-.9 3.35-.93 3.57 0 0-.02.17.09.24.11.07.24.02.24.02.32-.04 3.71-2.43 4.3-2.85.79.11 1.61.18 2.46.18 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg></span><span class="line-text"><strong>加入摩托幫官方 LINE</strong><span>圖資更新、新場站與停車情報即時通知</span></span></span><span class="line-cta">加入好友 ↗</span></a>
+<footer>
+<div class="links"><a href="taipei/">台北重機清單</a><a href="new-taipei/">新北重機清單</a><a href="guide/">各縣市規則與試辦場</a><a href="report/">回報停車資訊</a></div>
+<p class="note">格數為場內設置量，並非即時空位；出發前請核對現場停車限制。</p>
+</footer>
+</main></body></html>

@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const base = 'https://soulmeng.com/motorbang/'
 const map = base + 'motorbang/motorparkingv3.html'
 const image = base + 'motorbang/motorbang.png?v=cat1'
+const lineUrl = 'https://lin.ee/WNMLPGG'
 const esc = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 function meta(title, desc, url, type='WebPage'){
  const schema={'@context':'https://schema.org','@type':type,name:title,url,description:desc,inLanguage:'zh-Hant-TW',image}
@@ -19,11 +20,121 @@ function meta(title, desc, url, type='WebPage'){
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`
 }
 const mapMeta=meta('重機停車地圖｜雙北、台中、高雄｜找附近紅黃牌停車場與格位｜摩托幫','搜尋台北、新北、台中及高雄大型重機停車場，依距離、格種或收藏查找，開啟導航並核對各縣市路邊機車格規定。',map)
+function homePage(title,desc){
+ const content=`<!doctype html><html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${meta(title+'｜摩托幫',desc,base,'WebPage')}
+<link rel="icon" href="${base}motorbang/mb.svg?v=cat1">
+<style>
+${brand}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column;background-color:var(--paper);background-image:radial-gradient(ellipse 68% 48% at 14% -6%,rgba(255,214,186,.55),transparent 64%),radial-gradient(ellipse 56% 42% at 90% 8%,rgba(255,228,176,.46),transparent 60%),radial-gradient(rgba(112,89,77,.11) 1px,transparent 1px);background-size:100% 100%,100% 100%,24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+nav,main{width:min(880px,100%);margin-inline:auto;padding-inline:clamp(18px,5vw,32px)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 16px}
+.brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand img{display:block;width:44px;height:42px;filter:drop-shadow(0 3px 6px rgba(146,36,16,.14))}
+.brand-name{display:flex;flex-direction:column;line-height:1.1}
+.brand-name strong{font-size:19px;font-weight:850;letter-spacing:.04em;color:var(--brand)}
+.brand-name small{font-size:10.5px;font-weight:750;letter-spacing:.16em;color:var(--muted);margin-top:2px}
+.nav-link{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:999px;border:1px solid var(--edge);background:rgba(255,255,255,.82);backdrop-filter:blur(6px);color:var(--ink);font-size:13.5px;font-weight:650;text-decoration:none;transition:all .18s ease}
+.nav-link:hover{background:white;border-color:#d5bda2;transform:translateY(-1px);box-shadow:0 4px 12px rgba(57,41,34,.06)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(16px,4vh,42px) 36px}
+.hero{text-align:center;margin:0 auto clamp(24px,4vh,34px);max-width:540px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid var(--edge);color:var(--brick);font-size:12.5px;font-weight:700;letter-spacing:.06em;margin-bottom:14px;box-shadow:0 2px 8px rgba(57,41,34,.04)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px var(--blush)}
+h1{font-size:clamp(32px,5.6vw,48px);font-weight:850;line-height:1.15;letter-spacing:-.035em;margin:0 0 12px;color:var(--ink)}
+.lead{margin:0;color:var(--muted);font-size:clamp(15px,2.1vw,17px);line-height:1.6}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 18px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:26px 26px 22px;border-radius:26px;text-decoration:none;overflow:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease}
+.card-bg{position:absolute;right:-14px;bottom:-18px;width:136px;height:136px;opacity:.07;pointer-events:none;transition:transform .28s ease,opacity .28s ease}
+.card:hover .card-bg{transform:scale(1.06) rotate(-3deg);opacity:.11}
+.card-scooter{background:linear-gradient(165deg,#ffffff 0%,#fff8ee 100%);color:var(--ink);border:1.5px solid #ead9c5;box-shadow:0 16px 34px -18px rgba(120,76,42,.26),0 2px 6px rgba(57,41,34,.04)}
+.card-scooter::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--brand),#e4572e)}
+.card-scooter:hover{transform:translateY(-4px);border-color:#dfb79b;box-shadow:0 24px 42px -18px rgba(191,38,15,.26),0 4px 12px rgba(57,41,34,.06)}
+.card-heavy{background:linear-gradient(155deg,#3d2b23 0%,#221611 100%);color:#fffaf0;border:1.5px solid rgba(255,220,180,.14);box-shadow:0 18px 36px -16px rgba(34,22,17,.58)}
+.card-heavy::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#e03e2d 0%,#e03e2d 50%,#f5b82e 50%,#f5b82e 100%)}
+.card-heavy:hover{transform:translateY(-4px);border-color:rgba(255,184,78,.36);box-shadow:0 26px 46px -16px rgba(34,22,17,.72)}
+.card:active{transform:translateY(-1px)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plate{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:8px;font-size:12px;font-weight:800;letter-spacing:.06em}
+.plate-white{background:white;color:var(--ink);border:1.5px solid #d5c6b4;box-shadow:0 2px 0 #e6d7c4}
+.plate-white::before,.plate-white::after{content:"";width:4px;height:4px;border-radius:50%;background:#bfa992}
+.plate-heavy{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:rgba(255,250,240,.1);border:1px solid rgba(255,250,240,.16);color:#ffefd8;font-size:12px;font-weight:750;letter-spacing:.06em}
+.swatch{display:inline-flex;gap:3px}
+.swatch i{width:9px;height:12px;border-radius:2.5px;display:block}
+.swatch .r{background:#e03e2d}.swatch .y{background:#f5b82e}
+.cc{font-size:11.5px;font-weight:700;letter-spacing:.08em;opacity:.62}
+.card-body strong{display:block;font-size:clamp(26px,3.6vw,32px);font-weight:850;line-height:1.18;letter-spacing:-.025em;margin:0 0 8px}
+.card-body p{margin:0 0 14px;font-size:14.5px;line-height:1.55}
+.card-scooter .card-body p{color:var(--muted)}
+.card-heavy .card-body p{color:rgba(255,246,232,.78)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:650}
+.card-scooter .tags span{background:var(--sand);color:#65483a}
+.card-heavy .tags span{background:rgba(255,250,240,.11);color:#f7e8d6}
+.card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid rgba(112,89,77,.14);font-size:14.5px;font-weight:750}
+.card-scooter .card-foot{color:var(--brand)}
+.card-heavy .card-foot{border-top-color:rgba(255,250,240,.12);color:#ffd58f}
+.go-ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:16px;transition:transform .2s ease,background .2s ease}
+.card-scooter .go-ico{background:var(--blush);color:var(--brand)}
+.card-scooter:hover .go-ico{background:var(--brand);color:white;transform:translate(2px,-2px)}
+.card-heavy .go-ico{background:rgba(255,184,78,.18);color:#ffd58f}
+.card-heavy:hover .go-ico{background:var(--amber);color:#2b1a12;transform:translate(2px,-2px)}
+.line-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:20px;background:linear-gradient(95deg,rgba(6,199,85,.08) 0%,rgba(255,255,255,.92) 42%,rgba(255,255,255,.96) 100%);border:1px solid rgba(6,199,85,.24);text-decoration:none;color:var(--ink);box-shadow:0 8px 22px -16px rgba(6,199,85,.4);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.line-bar:hover{transform:translateY(-2px);border-color:#06c755;box-shadow:0 12px 26px -14px rgba(6,199,85,.45)}
+.line-main{display:flex;align-items:center;gap:13px;min-width:0}
+.line-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#09d45d,#05b34c);color:white;box-shadow:0 6px 14px -6px rgba(6,199,85,.7)}
+.line-text strong{display:block;font-size:15px;font-weight:800;line-height:1.3}
+.line-text span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:1px}
+.line-cta{flex:none;display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:999px;background:#06c755;color:white;font-size:13.5px;font-weight:750;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+.line-bar:hover .line-cta{filter:brightness(1.04);transform:translateX(1px)}
+footer{margin-top:26px;padding-top:18px;border-top:1px solid rgba(232,217,198,.85);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13.5px}
+.links a{color:var(--muted);font-weight:600;text-decoration:none;transition:color .15s}
+.links a:hover{color:var(--brick);text-decoration:underline;text-underline-offset:4px}
+.note{margin:0;font-size:12.5px;color:#937b6d}
+@media(max-width:680px){
+ nav{padding-block:14px 10px}
+ .hero{text-align:left;margin-bottom:20px}
+ main{justify-content:flex-start;padding-block:12px 26px}
+ .choice{grid-template-columns:1fr;gap:14px}
+ .card{padding:22px 20px 18px;gap:16px;border-radius:22px}
+ .line-bar{padding:13px 14px;gap:10px;border-radius:18px}
+ .line-cta{padding:7px 13px;font-size:13px}
+ footer{align-items:flex-start;text-align:left}
+ .links{justify-content:flex-start}
+}
+</style></head><body>
+<nav><a class="brand" href="${base}"><img alt="" width="44" height="42" src="${base}motorbang/mb.svg?v=cat1"><span class="brand-name"><strong>摩托幫</strong><small>MOTOR BANG</small></span></a><a class="nav-link" href="report/">回報停車資訊</a></nav>
+<main id="top">
+<header class="hero"><span class="eyebrow"><i></i>全臺機車停車地圖</span><h1>機車停車地圖</h1><p class="lead">依車牌選擇地圖，快速找附近停車格與停車場。</p></header>
+<div class="choice">
+<a class="card card-scooter" href="scooter/">
+<svg class="card-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="22" stroke="currentColor" stroke-width="8"/><path d="M44 84V36h20c11 0 18 6.5 18 16s-7 16-18 16H44" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="card-top"><span class="plate plate-white">白牌機車</span><span class="cc">SCOOTER</span></div>
+<div class="card-body"><strong>一般機車地圖</strong><p>查路邊一般機車格、停車彎與六縣市路外停車場。</p><div class="tags"><span>臺北路邊格</span><span>新北停車彎</span><span>六縣市路外場</span></div></div>
+<div class="card-foot"><span>開啟白牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
+</a>
+<a class="card card-heavy" href="motorbang/motorparkingv3.html">
+<svg class="card-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true"><path d="M60 14c-20 0-36 16-36 36 0 26 36 56 36 56s36-30 36-56c0-20-16-36-36-36z" stroke="currentColor" stroke-width="8"/><circle cx="60" cy="50" r="13" stroke="currentColor" stroke-width="8"/></svg>
+<div class="card-top"><span class="plate-heavy"><span class="swatch"><i class="r"></i><i class="y"></i></span>紅黃牌重機</span><span class="cc">MOTORCYCLE</span></div>
+<div class="card-body"><strong>大型重機地圖</strong><p>找重機專用格、試辦場站，快速導航與查詢各縣市規定。</p><div class="tags"><span>雙北・台中・高雄</span><span>收藏導航</span><span>22 縣市規則</span></div></div>
+<div class="card-foot"><span>開啟紅黃牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
+</a>
+</div>
+<a class="line-bar" href="${lineUrl}" target="_blank" rel="noopener noreferrer"><span class="line-main"><span class="line-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.55 1.5 4.82 3.84 6.29-.14.52-.9 3.35-.93 3.57 0 0-.02.17.09.24.11.07.24.02.24.02.32-.04 3.71-2.43 4.3-2.85.79.11 1.61.18 2.46.18 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg></span><span class="line-text"><strong>加入摩托幫官方 LINE</strong><span>圖資更新、新場站與停車情報即時通知</span></span></span><span class="line-cta">加入好友 ↗</span></a>
+<footer>
+<div class="links"><a href="taipei/">台北重機清單</a><a href="new-taipei/">新北重機清單</a><a href="guide/">各縣市規則與試辦場</a><a href="report/">回報停車資訊</a></div>
+<p class="note">格數為場內設置量，並非即時空位；出發前請核對現場停車限制。</p>
+</footer>
+</main></body></html>\n`
+ fs.writeFileSync('index.html',content)
+}
 function page(path,title,desc,body){
  const url=base+path
  const content=`<!doctype html><html lang="zh-Hant-TW"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-${meta(title+'｜摩托幫',desc,url,path?'CollectionPage':'WebPage')}
+${meta(title+'｜摩托幫',desc,url,'CollectionPage')}
 <link rel="icon" href="${base}motorbang/mb.svg?v=cat1">
 <style>
 ${brand}
@@ -35,20 +146,20 @@ a{color:var(--brick);font-weight:700;text-underline-offset:4px}.go,.chips a{disp
 .chips a{background:var(--blush);color:var(--brick);font-size:15px;padding:7px 13px}
 section{margin:20px 0;background:white;border:1px solid var(--edge);border-radius:18px;padding:18px}
 section h2{margin:0 0 6px;font-size:21px}p{margin:6px 0 14px}article{border-top:1px solid var(--edge);padding:14px 0}article p{margin:4px 0;color:var(--muted)}small{font-size:14px;color:#82512a}footer{padding:28px 0}
-.choice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px;margin:22px 0 26px}.choice a{font-size:15px;color:#fffaf0;text-decoration:none;background:var(--brand);padding:22px;border-radius:20px;box-shadow:0 4px #88230e;transition:transform .15s}.choice a+a{background:var(--ink);box-shadow:0 4px #22110c}.choice a:hover{transform:translateY(-3px)}.choice strong{display:block;font-size:28px;margin:5px 0}.choice small{color:var(--cream);letter-spacing:.08em}@media(max-width:600px){.choice a{padding:16px}.choice strong{font-size:24px;margin:0}nav{padding:8px 5%}h1{font-size:26px;margin-top:5px}}
-</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="46" height="44" src="${base}motorbang/mb.svg?v=cat1">摩托幫</a>${path?'<a class=go href="'+map+'">重機地圖</a>':''}</nav>
-<main id="top"><h1>${path?title:'機車停車地圖'}</h1><p>${desc}</p>
-${path?'':'<div class="choice"><a href="scooter/"><small>一般機車　／　SCOOTER</small><strong>白牌機車 ↗</strong>臺北路邊格・新北停車彎<br>雙北、臺中、臺南、高雄、宜蘭路外場</a><a href="motorbang/motorparkingv3.html"><small>大型重機　／　MOTORCYCLE</small><strong>紅黃牌機車 ↗</strong>專用格・試辦場站<br>收藏、導航與各縣市規則</a></div>'}
-${path?'<a href="'+base+'scooter/">白牌機車停車地圖</a>':'<h2 id="heavy">紅黃牌重機專區</h2>'}
-<div class="chips"><a href="${map}#rules">各縣市停車規則</a><a href="${base}taipei/">台北重機停車場</a><a href="${base}new-taipei/">新北重機停車場</a><a href="${base}#regional">台中、高雄試辦場</a><a href="${base}#rules">停車常見問題</a></div>
+@media(max-width:600px){nav{padding:8px 5%}h1{font-size:26px;margin-top:5px}}
+</style></head><body><nav><a class="brand" href="${base}"><img alt="" width="46" height="44" src="${base}motorbang/mb.svg?v=cat1">摩托幫</a><a class=go href="${map}">重機地圖</a></nav>
+<main id="top"><h1>${title}</h1><p>${desc}</p>
+<a href="${base}scooter/">白牌機車停車地圖</a>
+<div class="chips"><a href="${map}#rules">各縣市停車規則</a><a href="${base}taipei/">台北重機停車場</a><a href="${base}new-taipei/">新北重機停車場</a><a href="${base}guide/#regional">台中、高雄試辦場</a><a href="${base}guide/#rules">停車常見問題</a></div>
 ${body}
 <footer><a href="#top">回頁首 ↑</a>　<a href="${map}#near">定位找附近重機停車場 →</a></footer></main></body></html>\n`
- if(path)fs.mkdirSync(path,{recursive:true})
+ fs.mkdirSync(path,{recursive:true})
  fs.writeFileSync(path+'index.html',content)
 }
 function generate(d){
- page('','機車停車地圖｜一般機車與大型重機','找附近機車停車格與重機停車場，依車牌選擇地圖。格數為設置量，出發前請核對停車限制。',`
-<p><a class="go" href="${map}#near">◎ 找附近重機停車場</a>　<a href="report/">回報停車資訊</a></p>
+ homePage('機車停車地圖｜一般機車與大型重機','找附近機車停車格與重機停車場，依車牌選擇地圖。格數為設置量，出發前請核對停車限制。')
+ page('guide/','重機停車規則與試辦場站','查詢雙北重機停車場整理、台中與高雄試辦場站，以及全臺各縣市大型重機路邊停車規則。',`
+<p><a class="go" href="${map}#near">◎ 找附近重機停車場</a>　<a href="${base}report/">回報停車資訊</a></p>
 <section><h2>雙北重機停車場怎麼找？</h2>
 <p>臺北市停管處列有 ${d.cityCount} 處設置大型重機格的停車場。新北市交通局名單共 ${d.directory.length} 處，其中 ${d.rows.length-d.cityCount} 處成功比對地址與座標。每週一檢查圖資。臺北有 ${d.rows.filter(p=>p.gates?.length).length} 場附一般入口位置，請先查紅黃牌動線。格數代表場內設置量，並非即時空位。</p>
 <a href="${map}">在地圖上依距離或格種找車位 →</a></section>

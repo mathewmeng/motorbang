@@ -29,7 +29,7 @@ const combined=data.rows.concat(data.extra)
 assert.equal(new Set(combined.map(p=>p.id)).size,combined.length)
 assert.ok(data.extra.every(p=>p.nt&&p.url.startsWith('https://')&&(!p.commercial||p.kind==='待確認')))
 const readPage=path=>require('node:fs').readFileSync(path,'utf8')
-const dirs=['taipei/index.html','new-taipei/index.html'].map(readPage)
+const dirs=['taipei/index.html','new-taipei/index.html','guide/index.html'].map(readPage)
 for(const html of [...dirs,readPage('index.html'),readPage('motorbang/motorparkingv3.html')]){
  assert.equal((html.match(/<link rel="canonical"/g)||[]).length,1)
  assert.ok(html.includes('<meta name="description"'))
@@ -42,11 +42,11 @@ assert.equal(regional.length,19)
 assert.equal(regional.filter(p=>p.lat).length,15)
 assert.equal(new Set([...combined,...regional].map(p=>p.id)).size,combined.length+regional.length)
 for(const p of regional){
- assert.ok(readPage('index.html').includes(p.name))
+ assert.ok(dirs[2].includes(p.name))
  if(p.lat==null){assert.equal(p.lng,undefined);continue}
  const pos=locate(p.lat,p.lng)
  if(!pos.warning)assert.ok(pos.city===p.city&&p.addr.startsWith(pos.district))
- assert.ok(readPage('index.html').includes('#lot='+encodeURIComponent(p.id)))
+ assert.ok(dirs[2].includes('#lot='+encodeURIComponent(p.id)))
 }
 assert.equal(Object.keys(require('./rules.json')).length,22)
 assert.ok(!readPage('src/page.html').includes("removeItem('motorFav')"))
