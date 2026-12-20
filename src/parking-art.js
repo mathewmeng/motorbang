@@ -13,19 +13,25 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
   L.marker(pos,{icon,title,keyboard:true,riseOnHover:true}).on('click',click).addTo(layer)
  }
  const lotCells=new Map()
+ const lotCellW=zoom<=13?94:zoom===14?82:68,lotCellH=zoom<=13?76:zoom===14?68:60
  for(const lot of visible){
-  const {x,y}=project(lot.pos),k=zoom>=15?lot:Math.floor(x/68)+':'+Math.floor(y/60)
+  const {x,y}=project(lot.pos),k=zoom>=15?lot:Math.floor(x/lotCellW)+':'+Math.floor(y/lotCellH)
   if(!lotCells.has(k))lotCells.set(k,[])
   lotCells.get(k).push(lot)
  }
- for(const group of lotCells.values()){
+ const sortedGroups=[...lotCells.values()].sort((a,b)=>b.length-a.length)
+ for(const group of sortedGroups){
   const p=group[0],{x,y}=project(p.pos),many=group.length>1
   const st=!many&&p.liveStatus
   const cls='garage'+(st?' live-'+st.code:'')
   const html=many?'P '+group.length:st?(st.code==='full'?'滿':'P '+st.short):'P'
   const tip=many?group.length+' 處路外場':p.name+' · '+(st?st.label+'（總 '+p.num+' 格）':p.num+' 格')
   const w=many?52:st?(st.short.length>=3?54:46):30
-  reserve(x,y,Math.max(36,w),35)
+  if(zoom<=14){
+   if(!reserve(x,y,Math.max(38,w),34))continue
+  }else{
+   reserve(x,y,Math.max(36,w),35)
+  }
   badge(p.pos,cls,html,tip,()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),w,30)
  }
  if(zoom<17||overview){
