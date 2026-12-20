@@ -61,7 +61,7 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom){
   const st=!many&&p.liveStatus
   const cls='garage'+(st?' live-'+st.code:'')
   const html=many?'P '+group.length:st?(st.code==='full'?'滿':'P '+st.short):'P'
-  const tip=many?group.length+' 處路外場':p.name+' · '+(st?st.label+'（總 '+p.num+' 格）':p.num+' 格')
+  const tip=many?group.length+' 處路外場':p.name+' · '+(st?st.label+'（總 '+(p.liveTotal??p.num)+' 格）':p.num+' 格')
   const w=many?52:st?(st.short.length>=3?54:46):30
   if(zoom<=14){
    if(!reserve(x,y,Math.max(38,w),34))continue

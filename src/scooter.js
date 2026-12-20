@@ -50,6 +50,9 @@ document.addEventListener('keydown',e=>{
 })
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 const live=liveParking('motor',()=>{syncLiveLots();if(ready)draw()})
+const tainanLive=tainanLiveParking(tainanLiveCodes,()=>{if(ready)draw()})
+const tainanLotsByCode=new Map()
+let tainanPopup
 const heat=scooterHeatmap(map,live,()=>lots.filter(p=>!city.value||p.city===city.value))
 function syncLiveLots(){
  for(const p of lots){
@@ -58,8 +61,24 @@ function syncLiveLots(){
    p.liveStatus=live.status(p.liveAvail,p.num)
   }
  }
- const note=$('#liveNote')
- if(note&&live.ready)note.textContent='臺北路外場'+live.updatedLabel()+' · 路邊格非即時'
+}
+function syncTainanLots(active){
+ tainanLive.setActive(active)
+ let hasLive=false
+ for(const [code,lot] of tainanLotsByCode){
+  const current=active?tainanLive.get(code):null
+  lot.liveStatus=live.status(current?.available,current?.total)
+  lot.liveTotal=current?.total
+  lot.tainanTime=current?.label
+  if(current)hasLive=true
+ }
+ for(const node of panel.querySelectorAll('[data-tainan-live]')){
+  const lot=tainanLotsByCode.get(node.dataset.tainanLive)
+  node.firstChild.nodeValue=detail(lot)
+ }
+ if(tainanPopup)tainanPopup.details.textContent=detail(tainanPopup.lot)
+ const summary=active?(hasLive?'臺南部分路外場即時':''):live.ready?'臺北路外場'+live.updatedLabel():''
+ $('#liveNote').textContent=(summary?summary+' · ':'')+'路邊格非即時'
 }
 const label=p=>p.type+' · '+p.name
 const detail=p=>{
@@ -71,7 +90,8 @@ const detail=p=>{
  ].filter(Boolean).join(' · ')
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
  if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
- const liveText=p.liveStatus?p.liveStatus.label+'（總 '+p.num+' 格）':p.num+' 格'
+ const liveText=p.liveStatus?p.liveStatus.label+'（總 '+(p.liveTotal??p.num)+' 格）':p.num+' 格'
+ if(p.tainanTime)return p.city+' · '+liveText+' · 市府更新 '+p.tainanTime+' · '+p.addr
  return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
 }
 function openPoint(p){
@@ -86,15 +106,21 @@ function openPoint(p){
  report.href='../report/?'+new URLSearchParams({vehicle:'scooter',place})
  report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
  const extra=[]
- if(p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
+ if(p.city==='臺北市'&&p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
  const fc=p.city==='臺北市'&&p.id?live.getForecast(p.id):null
  if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
  if(p.type===tainanRoadType){
   if(p.motorFee&&p.fee!==p.motorFee)extra.push(document.createElement('br'),'官方路段費率原文 '+p.fee)
   extra.push(document.createElement('br'),'地圖標記為路段代表點')
  }
- el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
- L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
+ const details=document.createElement('span')
+ details.textContent=detail(p)
+ el.append(b,document.createElement('br'),details,...extra,document.createElement('br'),a,document.createElement('br'),report)
+ const popup=L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
+ if(p.tainanCode){
+  tainanPopup={lot:p,details}
+  popup.once('remove',()=>{tainanPopup=null})
+ }
 }
 function renderList(rows,title,zoomHint){
  statusText(warning+title,zoomHint)
@@ -114,7 +140,9 @@ function renderList(rows,title,zoomHint){
   for(;i<end;i++){
    const p=rows[i],isArcade=p.type==='騎樓'
    const btn=document.createElement(isArcade?'a':'button'),b=document.createElement('strong'),s=document.createElement('span')
-   b.textContent=label(p);s.textContent=detail(p)+(p.pos?' · 距圖心 '+Math.round(map.distance(map.getCenter(),p.pos))+' 公尺':' ↗')
+   b.textContent=label(p)
+   s.append(detail(p),p.pos?' · 距圖心 '+Math.round(map.distance(map.getCenter(),p.pos))+' 公尺':' ↗')
+   if(p.tainanCode)s.dataset.tainanLive=p.tainanCode
    if(isArcade){
     btn.className='arcade-result';btn.target='_blank';btn.rel='noopener'
     btn.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.city+p.district+p.lookup)
@@ -162,6 +190,7 @@ function draw(){
  if(!ready)return
  layer.clearLayers()
  const bounds=map.getBounds(),z=map.getZoom(),c=map.getCenter(),slots=[],clusters=new Map(),byRoad=new Map()
+ syncTainanLots((!city.value||city.value==='臺南市')&&(!kind.value||kind.value==='路外場')&&z>=13&&bounds.intersects(tainanBounds))
  const nearTaipei=taipeiEnabled()&&bounds.intersects(taipeiBounds)
  const nearTainan=tainanEnabled()&&z>=13&&bounds.intersects(tainanBounds)
  if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
@@ -352,7 +381,14 @@ async function init(){
   const data=await load('lots.json')
   for(const [city,rows] of Object.entries(data)){
    if(city==='停車彎')for(const [name,num] of rows)bays.push({city:'新北市',type:city,name,num,key:norm('新北市'+name)})
-   else for(const [name,addr,num,y,x,id] of rows)lots.push({city,name,addr,num,id:id||'',pos:[y,x],type:'路外場',key:norm(city+name+addr)})
+   else for(const [name,addr,num,y,x,id] of rows){
+    const lot={city,name,addr,num,id:city==='臺南市'?'':id||'',pos:[y,x],type:'路外場',key:norm(city+name+addr)}
+    if(city==='臺南市'&&tainanLiveCodes.includes(id)){
+     lot.tainanCode=id
+     tainanLotsByCode.set(id,lot)
+    }
+    lots.push(lot)
+   }
   }
  }catch{warning+='場站載入失敗，請重整。'}
  syncLiveLots()

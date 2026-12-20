@@ -72,6 +72,20 @@ for(const p of tainan){
  assert(!p.fee.includes('剩餘格位'))
 }
 console.log('Verified Tainan paid roadside segments',tainan.length)
+const parseTainanLive=require('./tainan-live.js')
+const liveCodes=new Set(require('./tainan-live-codes.json'))
+const tainanCodes=lots['臺南市'].map(row=>row[5]).filter(Boolean)
+assert.equal(new Set(tainanCodes).size,tainanCodes.length)
+assert(tainanCodes.every(code=>liveCodes.has(code)))
+const clock=Date.parse('2026-12-20T12:15:00Z')
+const sample={code:'A02271',typeId:'2',moto:'0',moto_total:45,update_time:'2026-12-20 20:14:00'}
+const [valid]=parseTainanLive({success:true,data:[sample]},liveCodes,clock).values()
+assert.deepEqual(valid,{available:0,total:45,updated:clock-60000,label:'20:14'})
+for(const bad of [{code:'A99999'},{typeId:4},{moto:null},{moto:-1},{moto:46},{moto_total:0},
+ {update_time:'2026-12-20 20:05:00'},{update_time:'2026-12-20 20:20:00'}]){
+ assert.equal(parseTainanLive({success:true,data:[{...sample,...bad}]},liveCodes,clock).size,0)
+}
+assert.equal(parseTainanLive({success:true,data:[sample,sample]},liveCodes,clock).size,0)
 const {roadSegments}=require('./street-segments.cjs')
 assert.deepEqual(roadSegments([[0,0],[0,10],[0,20],[0,100],[0,110]]),
  [[0,0,0,20],[0,100,0,110]])
