@@ -31,8 +31,8 @@ npx wrangler deploy
    ```
    *(若尚未部署前想在本機預覽，也可以在網址列加上 `?liveApi=https://你的worker網址` 測試。)*
 
-## 3. 日後開啟「時段與商圈預估」
-Worker 已經預留好 `/forecast` 介面與每小時排程收集邏輯（`scheduled`）：
-1. 在 Cloudflare 建立一個免費 KV Namespace（例如 `motorbang-forecast`）。
-2. 把 KV ID 填回 `worker/wrangler.toml` 並取消註解 `[triggers] crons = ["0 * * * *"]`。
-3. 重新部署後，Worker 會每小時自動依「平日／假日 × 台灣時間 0–23 時」累積各場站平均剩餘車位，前端 `src/live-parking.js` 讀取 `/forecast` 就能直接顯示該時段預估。
+## 3. 已啟用「時段與商圈預估」
+Worker 已綁定免費 KV Namespace `motorbang-forecast`（`PARKING_KV`）並啟用每小時排程 `[triggers] crons = ["0 * * * *"]`，持續依「平日／假日 × 台灣時間 0–23 時」累積臺北市路外機車與重機平均剩餘車位。
+
+- 離線校正腳本：`python3 scripts/build-taipei-heat-profile.py`，會整合 Worker `/forecast`、臺北捷運分時進出量 OD CSV，以及路邊潮汐權重，輸出 `scooter/taipei-heat-profile.json`（< 80 KB）。
+- **TDX 路邊停車降級說明**：若環境未設定 `TDX_CLIENT_ID` / `TDX_CLIENT_SECRET`，腳本會自動略過 `--tdx` 並改採臺北市路外停車場靜態費率與格數密度（`roadside_proxy`）作為區域潮汐權重。

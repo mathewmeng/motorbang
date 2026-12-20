@@ -40,6 +40,15 @@ jobs:
         if: inputs.taichung_only != true
       - run: node src/scooter-data.cjs
         if: inputs.taichung_only != true
+      - name: Refresh Taipei heat profile
+        id: heatprofile
+        continue-on-error: true
+        if: inputs.taichung_only != true
+        run: python3 scripts/build-taipei-heat-profile.py
+      - if: steps.heatprofile.outcome == 'failure'
+        run: |
+          git restore -- scooter/taipei-heat-profile.json || true
+          echo "::warning::Taipei heat profile refresh failed. Keeping previous snapshot."
       - if: inputs.taichung_only != true
         run: node src/build.cjs
       - if: inputs.taichung_only == true

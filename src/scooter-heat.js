@@ -1,8 +1,9 @@
 // Time-estimated availability heatmap for the white-plate scooter map.
 // Hybrid scoring:
-//   1. Real KV historical average for (dayType, hour) when samples >= 3
-//   2. Live Taipei off-street availability when viewing the current hour
-//   3. Transparent weekday/weekend x hour pressure estimate (labeled as estimated)
+//   1. Live Taipei off-street availability when viewing the current hour
+//   2. Real KV historical average for (dayType, hour) when samples >= 3
+//   3. Calibrated regional profile (scooter/taipei-heat-profile.json) from MRT OD + lots
+//   4. Default weekday/weekend x hour pressure curve (last-resort fallback)
 function scooterHeatmap(map, live, getLots){
  const pane = map.createPane('heatPane')
  pane.style.zIndex = 350
@@ -37,8 +38,36 @@ function scooterHeatmap(map, live, getLots){
   dayType: initTime.dayType,
   hour: initTime.hour,
   isNow: true,
-  mode: 'est', // 'kv' | 'live' | 'est'
+  mode: 'est', // 'kv' | 'live' | 'profile' | 'est'
  }
+ let heatProfile = null
+ function lookupProfile(pos){
+  if(!heatProfile?.cells || !heatProfile.step || !pos) return null
+  const step = heatProfile.step
+  const li = Math.round(pos[0] / step)
+  const gi = Math.round(pos[1] / step)
+  const dayKey = state.dayType === 'weekend' ? 'e' : 'w'
+  let cell = heatProfile.cells[li + ',' + gi]
+  if(!cell){
+   let bestD = Infinity
+   for(let dy = -1; dy <= 1; dy++){
+    for(let dx = -1; dx <= 1; dx++){
+     if(dy === 0 && dx === 0) continue
+     const c = heatProfile.cells[(li + dy) + ',' + (gi + dx)]
+     if(!c) continue
+     const d = Math.hypot(dy, dx)
+     if(d < bestD){ bestD = d; cell = c }
+    }
+   }
+  }
+  const arr = cell?.[dayKey]
+  const val = Array.isArray(arr) ? arr[state.hour] : null
+  return (typeof val === 'number' && val >= 0) ? Math.max(0, Math.min(1, val / 100)) : null
+ }
+ fetch('taipei-heat-profile.json',{credentials:'omit'})
+  .then(r => r.ok ? r.json() : null)
+  .then(d => { if(d?.cells){ heatProfile = d; draw() } })
+  .catch(() => {})
 
  const toggleBtn = document.querySelector('#heatToggle')
  const bar = document.querySelector('#heatBar')
@@ -63,18 +92,24 @@ function scooterHeatmap(map, live, getLots){
 
  function scoreLot(p){
   const total = Math.max(1, p.num || 0)
-  // 1. Real KV historical forecast when enough samples exist
+  // 1. Real-time availability when viewing current hour
+  if(isCurrentSlot() && p.liveAvail !== null && p.liveAvail !== undefined){
+   return { score: Math.max(0, Math.min(1, p.liveAvail / total)), kind: 'live' }
+  }
+  // 2. Real KV historical forecast when enough samples exist
   if(p.id){
    const fc = live.getForecastFor(p.id, state.dayType, state.hour)
    if(fc){
     return { score: Math.max(0, Math.min(1, fc.avgAvail / total)), kind: 'kv' }
    }
   }
-  // 2. Real-time availability when viewing current hour
-  if(isCurrentSlot() && p.liveAvail !== null && p.liveAvail !== undefined){
-   return { score: Math.max(0, Math.min(1, p.liveAvail / total)), kind: 'live' }
+  // 3. Calibrated regional profile (Taipei MRT OD + off-street lot proxy)
+  const prof = lookupProfile(p.pos)
+  if(prof !== null){
+   const capBonus = Math.min(0.10, Math.log10(total + 1) * 0.032)
+   return { score: Math.max(0.05, Math.min(0.95, 1 - prof + capBonus)), kind: 'profile' }
   }
-  // 3. Estimated availability based on weekday/weekend x hour pressure curve
+  // 4. Default weekday/weekend x hour pressure curve (fallback)
   const curve = state.dayType === 'weekend' ? WEEKEND_PRESSURE : WEEKDAY_PRESSURE
   const pressure = curve[state.hour] ?? 0.65
   const capBonus = Math.min(0.14, Math.log10(total + 1) * 0.045)
@@ -121,6 +156,7 @@ function scooterHeatmap(map, live, getLots){
    const labelMap = {
     kv: '歷史實測',
     live: '即時＋推估',
+    profile: '分區推估（捷運校正）',
     est: '時段推估（累積中）',
    }
    sourceBadge.textContent = labelMap[state.mode] || '時段推估'
@@ -155,7 +191,7 @@ function scooterHeatmap(map, live, getLots){
   const bounds = map.getBounds().pad(0.25)
   const lots = getLots()
   const liveScored = []
-  let countKV = 0, countLive = 0
+  let countKV = 0, countLive = 0, countProfile = 0
 
   // Lighter, softer colors when zoomed out so overlapping halos never look heavy or muddy
   const zoomFade = z <= 12 ? 0.34 : z === 13 ? 0.40 : z === 14 ? 0.48 : z === 15 ? 0.60 : z === 16 ? 0.85 : z === 17 ? 0.85 : 0.45
@@ -180,6 +216,7 @@ function scooterHeatmap(map, live, getLots){
    if(!bounds.contains(p.pos)) continue
    if(kind === 'kv') countKV++
    else if(kind === 'live') countLive++
+   else if(kind === 'profile') countProfile++
    const capScale = Math.max(0.75, Math.min(1.28, Math.sqrt((p.num || 40) / 120)))
    paintBlob(p.pos, score, baseRadius * capScale, (kind === 'est' ? 0.20 : 0.28) * zoomFade)
   }
@@ -199,14 +236,17 @@ function scooterHeatmap(map, live, getLots){
      sSum += lv.score * w
      hasReal = true
     }
-    const score = hasReal ? (sSum / wSum) * 0.65 + fallbackScore * 0.35 : fallbackScore
+    const prof = lookupProfile(sp.pos)
+    if(prof !== null) countProfile++
+    const baseScore = prof !== null ? Math.max(0.06, Math.min(0.94, 1 - prof)) : fallbackScore
+    const score = hasReal ? (sSum / wSum) * 0.65 + baseScore * 0.35 : baseScore
     if(hasReal && countLive === 0) countLive = 1
     const r = Math.min(baseRadius * 0.85, baseRadius * (0.55 + Math.min(0.28, Math.log10((sp.count || 10) + 1) * 0.12)))
     paintBlob(sp.pos, score, r, (hasReal ? 0.16 : 0.14) * zoomFade)
    }
   }
 
-  state.mode = countKV >= 5 ? 'kv' : countLive >= 1 ? 'live' : 'est'
+  state.mode = countKV >= 5 ? 'kv' : countLive >= 1 ? 'live' : countProfile >= 1 ? 'profile' : 'est'
   syncUI()
  }
 
