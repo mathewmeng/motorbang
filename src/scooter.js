@@ -73,8 +73,8 @@ function openPoint(p){
  el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
-function renderList(rows,title,hint){
- statusText(warning+title,hint)
+function renderList(rows,title,zoomHint){
+ statusText(warning+title,zoomHint)
  panel.replaceChildren()
  toggle.hidden=!!term&&!rows.length
  if(rows.some(p=>p.type==='騎樓')){
@@ -104,13 +104,14 @@ function renderList(rows,title,hint){
  if(!rows.length){
   const empty=document.createElement('div'),title=document.createElement('h2'),hint=document.createElement('p')
   empty.className='empty'
-  title.textContent=term?'找不到「'+query.value+'」':'這一帶沒有符合的資料'
-  hint.textContent=term?'試試較短的路名、行政區或停車場名稱。':'可放大搜尋範圍，或改查其他縣市。'
+  title.textContent=term?'找不到「'+query.value+'」':zoomHint?'放大看路邊格':'這一帶沒有符合的資料'
+  hint.textContent=term?'試試較短的路名、行政區或停車場名稱。':zoomHint?'也可以直接搜尋路名。':'可放大搜尋範圍，或改查其他縣市。'
   empty.append(title,hint)
   function action(text,fn,cls=''){
    const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;empty.append(b)
   }
-  action('← 回到地圖',()=>{if(nav.active())nav.close();else{show(false);map.zoomOut()}},'return')
+  if(zoomHint)action('放大地圖',()=>{show(false);map.setZoom(overviewZoom)},'return')
+  else action('← 回到地圖',()=>{if(nav.active())nav.close();else{show(false);map.zoomOut()}},'return')
   action('重新搜尋',()=>{query.focus();query.select()})
   if(city.value||kind.value)action('清除篩選',()=>{city.value=kind.value='';filter()})
   panel.append(empty)
