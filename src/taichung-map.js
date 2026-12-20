@@ -1,6 +1,6 @@
+const taichungStreetBounds=L.latLngBounds([24.06,120.54],[24.26,120.82])
 function taichungStreet(load, redraw){
  const root='taichung-street/'
- const boundsOfCity=L.latLngBounds([24.06,120.54],[24.26,120.82])
  const tiles=new Map()
  let manifest, pendingManifest, pendingRoads, viewport='', failed=false
  const point=(key,y,x)=>{
@@ -28,7 +28,7 @@ function taichungStreet(load, redraw){
  }
  function visible(bounds, zoom, enabled){
   const none={details:[], overview:[], message:''}
-  if(!enabled||zoom<12||!bounds.intersects(boundsOfCity))return none
+  if(!enabled||zoom<12||!bounds.intersects(taichungStreetBounds))return none
   const view=[zoom,bounds.toBBoxString()].join('/')
   if(view!==viewport){
    viewport=view;failed=false

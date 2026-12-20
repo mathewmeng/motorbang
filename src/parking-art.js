@@ -1,6 +1,40 @@
 // Use the same Leaflet projection for the street paint, markers and hit tests.
 const streetBandZoom=16
+const streetOverviewZoom=streetBandZoom-1
 const streetDetailZoom=17
+function streetOverview(map,layer,load,redraw){
+ const cache=new Map()
+ const renderer=L.canvas({tolerance:7})
+ function lines(bounds,regions){
+  const visible=[]
+  for(const city of regions){
+   if(!cache.has(city)){
+    const entry={lines:[]}
+    cache.set(city,entry)
+    load(city+'-street-segments.json').then(({origin,lines})=>{
+     entry.lines=lines.map(line=>{
+      const points=[]
+      let [y,x]=origin
+      for(let i=0;i<line.length;i+=2)points.push([(y+=line[i])/1e6,(x+=line[i+1])/1e6])
+      return {points,bounds:L.latLngBounds(points)}
+     })
+     redraw()
+    }).catch(()=>cache.delete(city))
+   }
+   for(const line of cache.get(city).lines)if(bounds.intersects(line.bounds))visible.push(line.points)
+  }
+  if(!visible.length)return false
+  const sketch=L.polyline(visible,{
+   renderer,color:'#a33b3a',weight:2.5,opacity:.9,smoothFactor:0,bubblingMouseEvents:false
+  }).addTo(layer)
+  sketch.on('click',({latlng,layerPoint})=>{
+   const nearest=sketch.closestLayerPoint(layerPoint)
+   map.setView(nearest?map.layerPointToLatLng(nearest):latlng,19,{animate:false})
+  })
+  return true
+ }
+ return lines
+}
 function parkingArt(map,layer,slots,visible,openPoint,zoom){
  const size=map.getSize(),corner=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const project=pos=>map.project(pos,zoom).subtract(corner)

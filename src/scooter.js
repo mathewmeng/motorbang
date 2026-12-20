@@ -21,6 +21,7 @@ function zoomToStreet(pos){
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const taichung=taichungStreet(load,draw)
+const drawStreetOverview=streetOverview(map,layer,load,draw)
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'基隆市':[25.129,121.744],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
 const arcades=keelungArcades.sections.map(([,district,name,addr,lookup])=>({
@@ -173,6 +174,12 @@ function draw(){
   if(!byRoad.has(roadId)||byRoad.get(roadId).d>d)byRoad.set(roadId,{...road,pos:[y,x],d})
  })
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
+ const overviewCities=[]
+ if(z===streetOverviewZoom&&!term){
+  if(nearTaipei)overviewCities.push('taipei')
+  if(taichungEnabled()&&bounds.intersects(taichungStreetBounds))overviewCities.push('taichung')
+ }
+ const outlined=drawStreetOverview(bounds,overviewCities)
  parkingArt(map,layer,slots,visible,openPoint,z)
  const heatStreets=[]
  if(z<=18){
@@ -197,7 +204,7 @@ function draw(){
  const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
  const streetCount=showDetail&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
  let hint
- if(!slots.length&&((!showStreets&&n)||(!term&&local.overview.length))){
+ if(!outlined&&!slots.length&&((!showStreets&&n)||(!term&&local.overview.length))){
   const spots=showDetail?local.overview:clusters.values()
   let closest=Infinity
   for(const {pos} of spots){

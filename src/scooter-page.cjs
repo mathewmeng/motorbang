@@ -1,6 +1,7 @@
 const fs=require('node:fs'),guide=require('./guide.cjs')
 const lots=require('../scooter/lots.json'),street=require('../scooter/street.json').taipei
 const taichung=require('../scooter/taichung-street/index.json')
+require('./street-segments.cjs').writeStreetSegments(street,taichung)
 const keelung=require('./keelung-arcades.json')
 const text=path=>fs.readFileSync(path,'utf8').replaceAll('\r\n','\n')
 const counts=Object.entries(lots).map(([key,rows])=>(key==='停車彎'?'新北停車彎':key+'路外場')+rows.length+' 筆').join('、')

@@ -60,6 +60,17 @@ assert.deepEqual(new Set(tcSearch.map(([name])=>name.split(' ')[0])),
  new Set(['中區','東區','西區','南區','北區','西屯區','南屯區','北屯區']))
 assert(tcSearch.some(([name])=>name.includes('福星路')))
 console.log('Verified Taichung street tiles',tcTotal)
+const {roadSegments}=require('./street-segments.cjs')
+assert.deepEqual(roadSegments([[0,0],[0,10],[0,20],[0,100],[0,110]]),
+ [[0,0,0,20],[0,100,0,110]])
+assert.deepEqual(roadSegments([[0,0],[0,10],[0,20],[35,0],[35,10],[35,20]]),
+ [[0,0,0,20],[35,0,35,20]])
+for(const city of ['taipei','taichung']){
+ const {origin,lines}=require('../scooter/'+city+'-street-segments.json')
+ assert.equal(origin.length,2)
+ assert(lines.length>1000)
+ assert(lines.every(line=>line.length>=4&&line.length%2===0&&line.every(Number.isInteger)))
+}
 const locate=require('./locate.cjs')(require('./borders.cjs'))
 for(const city of ['臺北市','新北市','臺中市','臺南市','高雄市','宜蘭縣','停車彎']){
  const rows=lots[city]
