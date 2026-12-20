@@ -12,6 +12,7 @@
 .arcade-note{margin:8px 0;color:var(--muted);font-size:13px}
 .arcade-result{display:block;margin-top:7px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:white;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 #status{overflow-wrap:anywhere}
+#status .zoom-hint{font-size:11px;color:var(--muted)}
 @media(max-width:740px){.tools:has(#returnMap:not([hidden])) #toggle{order:3}.tools:has(#returnMap:not([hidden])) #status{min-height:26px}.tools:has(#returnMap:not([hidden])) #status{flex-basis:50%;order:4}#returnMap{padding:7px 9px}#toggle{min-height:40px}.tools select{min-height:40px}}
 @media(max-width:359px){.tools{gap:4px}#returnMap{font-size:13px;padding:5px}.tools select{max-width:32%}}
 </style></head><body>
@@ -25,7 +26,7 @@
 </div></div></main>
 <footer><b>路邊格</b><b class="lot">路外場</b><span id="liveNote">路邊格非即時空位</span><a href="../report/?vehicle=scooter">回報停車資訊</a><button id="about">底圖說明</button></footer>
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
-<p>朱紅標籤代表畫面內分組的路邊格數，點按可放大。朱紅色帶標出停車區，繼續放大可查看市府圖資的格位輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
+<p>放大到街道尺度即可查看朱紅色停車帶，繼續放大可查看市府圖資的單格輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
 <p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，僅供繞路參考，路邊格目前無感測器即時資料。</p>
 <p><!--COUNTS--></p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>

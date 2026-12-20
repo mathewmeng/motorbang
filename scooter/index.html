@@ -708,7 +708,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #map .parking-badge.garage.live-full{background:#b42318;font-size:13px;padding:0 5px}
 #map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
 #map .parking-badge small{font-size:10px;letter-spacing:0}
-#map .parking-badge span{font-size:15px}
 #map .parking-badge:after{content:'';position:absolute;inset:-6px}
 #map .parking-badge:hover,#map .parking-badge:focus{outline:2px solid #efad46}
 footer b,.lot{white-space:nowrap}
@@ -747,6 +746,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 .arcade-note{margin:8px 0;color:var(--muted);font-size:13px}
 .arcade-result{display:block;margin-top:7px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:white;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 #status{overflow-wrap:anywhere}
+#status .zoom-hint{font-size:11px;color:var(--muted)}
 @media(max-width:740px){.tools:has(#returnMap:not([hidden])) #toggle{order:3}.tools:has(#returnMap:not([hidden])) #status{min-height:26px}.tools:has(#returnMap:not([hidden])) #status{flex-basis:50%;order:4}#returnMap{padding:7px 9px}#toggle{min-height:40px}.tools select{min-height:40px}}
 @media(max-width:359px){.tools{gap:4px}#returnMap{font-size:13px;padding:5px}.tools select{max-width:32%}}
 </style></head><body>
@@ -760,7 +760,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 </div></div></main>
 <footer><b>路邊格</b><b class="lot">路外場</b><span id="liveNote">路邊格非即時空位</span><a href="../report/?vehicle=scooter">回報停車資訊</a><button id="about">底圖說明</button></footer>
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
-<p>朱紅標籤代表畫面內分組的路邊格數，點按可放大。朱紅色帶標出停車區，繼續放大可查看市府圖資的格位輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
+<p>放大到街道尺度即可查看朱紅色停車帶，繼續放大可查看市府圖資的單格輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
 <p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，僅供繞路參考，路邊格目前無感測器即時資料。</p>
 <p>臺北路邊格 240,869 點（圖檔 20261002）。臺中路邊格 67,885 筆，涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>
@@ -1372,7 +1372,7 @@ function scooterHeatmap(map, live, getLots){
 }
 
 // Use the same Leaflet projection for the street paint, markers and hit tests.
-function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
+function parkingArt(map,layer,slots,visible,openPoint,zoom){
  const size=map.getSize(),corner=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const project=pos=>map.project(pos,zoom).subtract(corner)
  const occupied=[]
@@ -1406,15 +1406,6 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
    reserve(x,y,Math.max(36,w),35)
   }
   badge(p.pos,cls,html,tip,()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),w,30)
- }
- if(zoom<17||overview){
-  for(const {pos,x,y,cx,cy,n} of [...cells.values()].sort((a,b)=>b.n-a.n)){
-   const width=n>=10000?80:68
-   const spots=[[x,y],[cx,cy],[cx,cy+21],[cx,cy-21],[cx+22,cy],[cx-22,cy]]
-   const at=spots.find(([a,b])=>reserve(a,b,width,30))
-   if(at)badge(map.containerPointToLatLng(at),'area','<span>▥</span>'+n.toLocaleString(),n+' 格路邊格，點按放大',()=>map.setView(pos,Math.min(18,zoom+2),{animate:false}),width,30)
-  }
-  if(zoom<17)return
  }
  if(!slots.length)return
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -1459,7 +1450,7 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
  for(const b of unknown)node('path',{d:'M'+b.x+' '+(b.y-6)+'l6 6 -6 6 -6 -6Z',stroke:paper,fill:ink,'stroke-width':1.5})
  // Label only nearby, contiguous stalls on the same road, without covering the paint.
  if(zoom<=19){
-  const span=step*1.55
+  const span=step*1.55,cells=new Map()
   for(const b of slots){
    b.u=Math.floor(b.x/span);b.v=Math.floor(b.y/span)
    const k=b.u+':'+b.v
@@ -1588,7 +1579,17 @@ function taichungStreet(load, redraw){
 }
 
 const $=s=>document.querySelector(s),city=$('#city'),kind=$('#kind'),query=$('input'),panel=$('aside'),toggle=$('#toggle')
-const small=matchMedia('(max-width:740px)'),statusText=s=>$('#status').textContent=s
+const small=matchMedia('(max-width:740px)')
+function statusText(text,hint){
+ const status=$('#status')
+ status.textContent=text
+ if(hint){
+  const note=document.createElement('span')
+  note.className='zoom-hint'
+  note.textContent=hint
+  status.append(' · ',note)
+ }
+}
 const overviewZoom=17
 const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],overviewZoom)
 creamMap(map)($('#baseChoice'))
@@ -1652,8 +1653,8 @@ function openPoint(p){
  el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
-function renderList(rows,title){
- statusText(warning+title)
+function renderList(rows,title,hint){
+ statusText(warning+title,hint)
  panel.replaceChildren()
  toggle.hidden=!!term&&!rows.length
  if(rows.some(p=>p.type==='騎樓')){
@@ -1721,6 +1722,7 @@ function draw(){
  if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
+ const showStreets=z>=overviewZoom
  let n=0
  const local=taichung.visible(bounds,z,taichungEnabled())
  taichungDetails=local.details
@@ -1728,25 +1730,25 @@ function draw(){
    const px=map.project([y,x],z).subtract(originPx)
    const col=Math.floor(px.x/w),row=Math.floor(px.y/h),k=col*10000+row
    const cx=(col+.5)*w,cy=(row+.5)*h
-   if(!clusters.has(k))clusters.set(k,{cx,cy,dist:Infinity,n:0})
+   if(!clusters.has(k))clusters.set(k,{dist:Infinity,n:0})
    const cluster=clusters.get(k),delta=(cx-px.x)**2+(cy-px.y)**2
    cluster.n+=count
-   if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x],x:px.x,y:px.y})
+   if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x]})
  }
  if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
  streetPoints(bounds,(y,x,road,index)=>{
   n++
-  if(z>=17)slots.push({lat:y,lng:x,road,index})
-  else cluster(y,x,1)
+  if(!showStreets){cluster(y,x,1);return}
+  slots.push({lat:y,lng:x,road,index})
   const d=(y-c.lat)**2+((x-c.lng)*.91)**2
   const roadId=road.city+':'+road.name
   if(!byRoad.has(roadId)||byRoad.get(roadId).d>d)byRoad.set(roadId,{...road,pos:[y,x],d})
  })
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
- parkingArt(map,layer,slots,visible,openPoint,z,clusters,local.overview.length>0)
+ parkingArt(map,layer,slots,visible,openPoint,z)
  const heatStreets=[]
  if(z<=18){
-  if(z>=17){
+  if(showStreets){
    for(const r of byRoad.values())heatStreets.push({pos:r.pos,count:r.xy?r.xy.length/2:10})
   }else{
    for(const cl of clusters.values())if(cl.pos)heatStreets.push({pos:cl.pos,count:cl.n})
@@ -1764,14 +1766,14 @@ function draw(){
   renderList(list,'基隆公告開放騎樓 '+sections.length+' 處')
   return
  }
- const overview=!term&&local.overview.length
  const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
- const streetCount=overview?'臺中區域格數，點按放大':n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')
- renderList(list,streetCount+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote)
+ const streetCount=showStreets&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
+ const hint=((!showStreets&&n)||(!term&&local.overview.length))?'放大看路邊格':''
+ renderList(list,streetCount+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote,hint)
 }
 map.on('moveend',draw)
 map.on('click',e=>{
- if(kind.value==='騎樓')return
+ if(kind.value==='騎樓'||map.getZoom()<overviewZoom)return
  let best,d=Infinity
  streetPoints(e.latlng.toBounds(200),(y,x,road)=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}

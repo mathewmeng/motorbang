@@ -1,5 +1,15 @@
 const $=s=>document.querySelector(s),city=$('#city'),kind=$('#kind'),query=$('input'),panel=$('aside'),toggle=$('#toggle')
-const small=matchMedia('(max-width:740px)'),statusText=s=>$('#status').textContent=s
+const small=matchMedia('(max-width:740px)')
+function statusText(text,hint){
+ const status=$('#status')
+ status.textContent=text
+ if(hint){
+  const note=document.createElement('span')
+  note.className='zoom-hint'
+  note.textContent=hint
+  status.append(' · ',note)
+ }
+}
 const overviewZoom=17
 const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],overviewZoom)
 creamMap(map)($('#baseChoice'))
@@ -63,8 +73,8 @@ function openPoint(p){
  el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
-function renderList(rows,title){
- statusText(warning+title)
+function renderList(rows,title,hint){
+ statusText(warning+title,hint)
  panel.replaceChildren()
  toggle.hidden=!!term&&!rows.length
  if(rows.some(p=>p.type==='騎樓')){
@@ -132,6 +142,7 @@ function draw(){
  if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
+ const showStreets=z>=overviewZoom
  let n=0
  const local=taichung.visible(bounds,z,taichungEnabled())
  taichungDetails=local.details
@@ -139,25 +150,25 @@ function draw(){
    const px=map.project([y,x],z).subtract(originPx)
    const col=Math.floor(px.x/w),row=Math.floor(px.y/h),k=col*10000+row
    const cx=(col+.5)*w,cy=(row+.5)*h
-   if(!clusters.has(k))clusters.set(k,{cx,cy,dist:Infinity,n:0})
+   if(!clusters.has(k))clusters.set(k,{dist:Infinity,n:0})
    const cluster=clusters.get(k),delta=(cx-px.x)**2+(cy-px.y)**2
    cluster.n+=count
-   if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x],x:px.x,y:px.y})
+   if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x]})
  }
  if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
  streetPoints(bounds,(y,x,road,index)=>{
   n++
-  if(z>=17)slots.push({lat:y,lng:x,road,index})
-  else cluster(y,x,1)
+  if(!showStreets){cluster(y,x,1);return}
+  slots.push({lat:y,lng:x,road,index})
   const d=(y-c.lat)**2+((x-c.lng)*.91)**2
   const roadId=road.city+':'+road.name
   if(!byRoad.has(roadId)||byRoad.get(roadId).d>d)byRoad.set(roadId,{...road,pos:[y,x],d})
  })
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
- parkingArt(map,layer,slots,visible,openPoint,z,clusters,local.overview.length>0)
+ parkingArt(map,layer,slots,visible,openPoint,z)
  const heatStreets=[]
  if(z<=18){
-  if(z>=17){
+  if(showStreets){
    for(const r of byRoad.values())heatStreets.push({pos:r.pos,count:r.xy?r.xy.length/2:10})
   }else{
    for(const cl of clusters.values())if(cl.pos)heatStreets.push({pos:cl.pos,count:cl.n})
@@ -175,14 +186,14 @@ function draw(){
   renderList(list,'基隆公告開放騎樓 '+sections.length+' 處')
   return
  }
- const overview=!term&&local.overview.length
  const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
- const streetCount=overview?'臺中區域格數，點按放大':n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')
- renderList(list,streetCount+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote)
+ const streetCount=showStreets&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
+ const hint=((!showStreets&&n)||(!term&&local.overview.length))?'放大看路邊格':''
+ renderList(list,streetCount+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote,hint)
 }
 map.on('moveend',draw)
 map.on('click',e=>{
- if(kind.value==='騎樓')return
+ if(kind.value==='騎樓'||map.getZoom()<overviewZoom)return
  let best,d=Infinity
  streetPoints(e.latlng.toBounds(200),(y,x,road)=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}
