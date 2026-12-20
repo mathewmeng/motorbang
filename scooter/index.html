@@ -707,7 +707,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #map .parking-badge.garage.live-low{background:#c26d0b;font-size:13px;padding:0 5px}
 #map .parking-badge.garage.live-full{background:#b42318;font-size:13px;padding:0 5px}
 #map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
-#map .parking-badge.paid-road{background:#fffaf0;color:#a33b3a;border:1.5px solid #a33b3a;border-radius:8px;font-size:12px}
 #map .parking-badge small{font-size:10px;letter-spacing:0}
 #map .parking-badge:after{content:'';position:absolute;inset:-6px}
 #map .parking-badge:hover,#map .parking-badge:focus{outline:2px solid #efad46}
@@ -748,6 +747,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 .arcade-result{display:block;margin-top:7px;padding:10px;border:1px solid var(--edge);border-radius:12px;background:white;color:inherit;text-decoration:none;overflow-wrap:anywhere}
 #status{overflow-wrap:anywhere}
 #status .zoom-hint{min-height:24px;padding:0 2px;border:0;background:transparent;font-size:11px;color:var(--brick);text-decoration:underline;text-underline-offset:2px}
+#gpsNote{margin:0;padding:0 14px 7px;font-size:12px;color:var(--muted)}
 @media(max-width:740px){.tools:has(#returnMap:not([hidden])) #toggle{order:3}.tools:has(#returnMap:not([hidden])) #status{min-height:26px}.tools:has(#returnMap:not([hidden])) #status{flex-basis:50%;order:4}#returnMap{padding:7px 9px}#toggle{min-height:40px}.tools select{min-height:40px}}
 @media(max-width:359px){.tools{gap:4px}#returnMap{font-size:13px;padding:5px}.tools select{max-width:32%}}
 </style></head><body>
@@ -755,6 +755,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 <form><input type="search" aria-label="搜尋路名、區域或停車場" placeholder="路名、行政區或停車場"><button>搜尋</button><button type="button" id="gps">◎ 定位</button></form>
 <div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>基隆市</option><option>臺中市</option><option>臺南市</option><option>高雄市</option><option>宜蘭縣</option></select>
 <select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option value="路邊路段">收費路段（臺南）</option><option>路外場</option><option>停車彎</option><option value="騎樓">騎樓（基隆）</option></select><button id="heatToggle" type="button" class="on" aria-pressed="true">熱區</button><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
+<p id="gpsNote" role="status" hidden></p>
 <main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"><div id="heatBar" role="region" aria-label="時段推估熱區">
 <div class="heat-row"><div class="heat-days"><button type="button" data-day="weekday" class="on" aria-pressed="true">平日</button><button type="button" data-day="weekend" aria-pressed="false">假日</button></div><strong id="heatTime">現在</strong><button type="button" id="heatNow" hidden>回現在</button><span id="heatSource" data-mode="est">時段推估</span></div>
 <div class="heat-slider"><input id="heatHour" type="range" min="0" max="23" step="1" aria-label="選擇推估小時"><div class="heat-legend"><i class="ok"></i>易有位 <i class="mid"></i>普通 <i class="full"></i>易滿</div></div>
@@ -765,7 +766,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 <p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，並結合臺北捷運分時人潮與路外場歷史資料校正，僅供繞路參考，路邊格目前無感測器即時資料。</p>
 <p>臺北路邊格圖檔日期 20261002。臺中路邊格涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>
-<p>臺南「路」標記是市府收費路段的代表點，僅收費路段、非即時空位。機車費率或收費時段未明列時請查看現場公告。</p>
+<p>臺南磚紅虛線標出可能有機車格的收費路段，非即時空位。範圍依市府公告與 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap（ODbL）</a> 路線估繪，請依現場標線及費率公告。無法核對範圍的路段可從清單查詢。</p>
 <p>臺南部分路外停車場顯示市府回傳的一般機車空位與更新時間。資料超過 10 分鐘或暫時無法取得時，顯示登記格數。</p>
 <button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=5a911ea5-1694-4301-808e-e1780d971611">臺北路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c">臺北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68">新北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/125781">新北停車彎 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-316447.html">基隆騎樓完整路段 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-321390.html">基隆騎樓增補與更正 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/84296">臺中路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/83931">臺中路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102770">臺南收費路段 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102773">臺南路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102772">臺南路外即時 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/46944">高雄 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/85833">宜蘭 ↗</a></dialog>
 <script>/*BSD 2-Clause License
@@ -803,10 +804,17 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 </script><script>const keelungArcades={"date":"2026-08-25","sources":["https://www.klcg.gov.tw/tw/tourism/2624-316447.html","https://www.klcg.gov.tw/tw/tourism/2624-321390.html"],"sections":[[1,"仁愛區","孝四路","孝四路1號至30號","孝四路1號"],[2,"仁愛區","港西街","港西街13號至43號","港西街13號"],[3,"仁愛區","忠一路","忠一路7號至20號","忠一路7號"],[4,"仁愛區","忠二路","忠二路1號至65號","忠二路1號"],[5,"仁愛區","忠二路","忠二路2號至66號","忠二路2號"],[6,"仁愛區","忠四路","忠四路32號至44號","忠四路32號"],[7,"仁愛區","孝二路","孝二路21號至107號","孝二路21號"],[8,"仁愛區","孝二路","孝二路42號至76號","孝二路42號"],[9,"仁愛區","孝三路","孝三路13號至109號","孝三路13號"],[10,"仁愛區","孝三路","孝三路14號至96號","孝三路14號"],[11,"仁愛區","仁一路","仁一路187號至299號","仁一路187號"],[12,"仁愛區","仁二路","仁二路1號至127號單號側","仁二路1號"],[13,"仁愛區","仁五路","仁五路1號至61號","仁五路1號"],[14,"仁愛區","愛二路","愛二路3號至65號","愛二路3號"],[15,"仁愛區","愛二路","愛二路24號至74號","愛二路24號"],[16,"中正區","義一路","義一路1號至111號","義一路1號"],[17,"中正區","義一路","義一路2號至148號","義一路2號"],[18,"中正區","義二路","義二路1號至215號","義二路1號"],[19,"中正區","義二路","義二路2號至258號","義二路2號"],[20,"中正區","信一路","信一路154號至177號","信一路154號"],[21,"中正區","信二路","信二路272號至298號","信二路272號"],[22,"中正區","信三路","信三路3號至36號","信三路3號"],[23,"中正區","信三路","信三路4號至43號","信三路4號"],[24,"中正區","信四路","信四路2號至24號","信四路2號"],[25,"中正區","信四路","信四路5號至31號","信四路5號"],[26,"中正區","信五路","信五路1號至59號","信五路1號"],[27,"中正區","信五路","信五路2號至30號","信五路2號"],[28,"中正區","信六路","信六路3號至33號","信六路3號"],[29,"中正區","信六路","信六路4號至38號","信六路4號"],[30,"中正區","信七路","信七路1號至19號","信七路1號"],[31,"中正區","信七路","信七路2號至22號","信七路2號"],[32,"中正區","正義路","正義路1號至73號","正義路1號"],[33,"中正區","正義路","正義路2號至88號","正義路2號"],[34,"中正區","中正路","中正路2號至164號","中正路2號"],[35,"中正區","中正路","中正路341號至623號","中正路341號"],[36,"中正區","中正路","中正路482號至822號","中正路482號"],[37,"中正區","武昌街","武昌街1號至23號","武昌街1號"],[38,"中正區","武昌街","武昌街2號至140號","武昌街2號"],[39,"中正區","祥豐街","祥豐街711號至853號","祥豐街711號"],[40,"中正區","中正路","中正路97號至339號","中正路97號"],[41,"中正區","中正路","中正路186號至478號","中正路186號"],[42,"中正區","祥豐街","祥豐街1號至565號","祥豐街1號"],[43,"中正區","祥豐街","祥豐街2號至216號","祥豐街2號"],[44,"信義區","信一路","信一路1號至150號","信一路1號"],[45,"信義區","信二路","信二路1號至281號","信二路1號"],[46,"信義區","信二路","信二路2號至16號","信二路2號"],[47,"信義區","義四路","義四路1號至27號","義四路1號"],[48,"信義區","義四路","義四路2號至26號","義四路2號"],[49,"信義區","深溪路","深溪路沿線兩側騎樓","深溪路"],[50,"信義區","深澳坑路","深澳坑路166號（凱撒社區前騎樓）","深澳坑路166號"],[51,"信義區","東信路","東信路40號至162號","東信路40號"],[52,"信義區","東信路","東信路5號至81之2號","東信路5號"],[53,"信義區","東信路","東信路37號至45號","東信路37號"],[54,"七堵區","福一街","福一街53號至99號","福一街53號"],[55,"七堵區","福一街","福一街58號至110號","福一街58號"],[56,"七堵區","福二街","福二街25號至107號","福二街25號"],[57,"七堵區","福二街","福二街82號至100號","福二街82號"],[58,"七堵區","百一街","百一街161號至173號","百一街161號"],[59,"暖暖區","源遠路","源遠路296號至300號","源遠路296號"],[60,"暖暖區","源遠路","源遠路341號至349號","源遠路341號"],[61,"暖暖區","暖暖街","暖暖街102號至108號","暖暖街102號"],[62,"暖暖區","暖暖街","暖暖街190號至194號","暖暖街190號"],[63,"暖暖區","東勢街","東勢街6至6之31號","東勢街6號"],[64,"安樂區","麥金路","麥金路2號至66號","麥金路2號"],[65,"安樂區","麥金路","麥金路160號至220號","麥金路160號"],[66,"安樂區","樂利三街","樂利三街32巷37至47號","樂利三街32巷37號"],[67,"安樂區","安樂路一段","安樂路一段137號至177號","安樂路一段137號"],[68,"安樂區","安一路","安一路250號至260號","安一路250號"],[69,"安樂區","安樂路二段","安樂路二段82號至132號","安樂路二段82號"],[70,"安樂區","安樂路二段","安樂路二段131號至235號","安樂路二段131號"],[71,"安樂區","安樂路一段","安樂路一段260號至278號","安樂路一段260號"],[72,"中山區","成功二路","成功二路43號至63號","成功二路43號"],[73,"中山區","復興路","復興路317號至323號","復興路317號"],[74,"中山區","安一路","安一路18號至42號","安一路18號"],[75,"中山區","安一路","安一路71號至87號","安一路71號"],[76,"中山區","西定路","西定路28號至40號","西定路28號"],[77,"信義區","深澳坑路","深澳坑路8之41號至8之50號、10之6號、10之7號","深澳坑路8之41號"],[78,"中山區","中和路","中和路164巷13至19號、16至26號、中和路168巷13弄1至37號、中和路167至198號之4","中和路164巷13號"],[79,"中山區","德安路","德安路2-2號、2-3號、2-5號、2-6號、2-10號、2-11號、2-12號、2-14號、2-15號","德安路2-2號"],[80,"中山區","中和路","中和路164巷1號、中和路166號、中和路166-1至166-6號","中和路164巷1號"],[81,"中山區","成功二路","成功二路65號","成功二路65號"],[82,"信義區","義六路","義六路15號、17號","義六路15號"],[83,"安樂區","安樂路二段","安樂路二段162號","安樂路二段162號"],[84,"仁愛區","南榮路","南榮路20號、22號、24號、26號、28號","南榮路20號"],[85,"中正區","調和街","調和街4號","調和街4號"],[86,"中山區","安一路","安一路1號至31號單號側（15號除外）","安一路1號"],[87,"中山區","安一路","安一路2號至16號雙號側","安一路2號"]]}
 const tainanLiveCodes=["A01131","A01911","A02221","A02271","A02281","A02291","B00082","B00093"]
-// Open on the rider's neighbourhood. Explicit requests use a fresh, closer fix.
+function riderPositionMessage(reason){
+ if(reason==='denied')return '請允許網站使用位置，並確認手機的定位服務已開啟。若從 LINE 開啟，可用選單改在 Safari 或 Chrome 開啟。'
+ if(reason==='unsupported')return '目前的瀏覽器無法取得位置，請用 Safari 或 Chrome 開啟地圖。'
+ if(reason==='timeout')return '定位逾時。可到訊號較好的地方再試，或直接搜尋路名。'
+ return '手機暫時無法提供位置。請確認定位服務已開啟，或直接搜尋路名。'
+}
+
+// Prefer a quick network or cached fix and retry with GPS when that fails.
 // Never override a destination selected while the browser was locating the rider.
-function riderPosition(map,button,overview,detail,onFix,onFailure){
- let ticket=0,pending=false,dot
+function riderPosition(map,button,overview,detail,onFix,onFailure,onStart){
+ let ticket=0,pending=false,dot,range
  const pane=map.createPane('rider')
  pane.style.zIndex=625
  pane.style.pointerEvents='none'
@@ -831,28 +839,43 @@ function riderPosition(map,button,overview,detail,onFix,onFailure){
  function locate(manual=true){
   const id=++ticket
   pending=true
+  onStart?.(manual)
   button.textContent='定位中…'
   button.setAttribute('aria-busy','true')
-  const fail=()=>{
+  const fail=reason=>{
    if(ticket!==id)return
    cancel()
-   onFailure(manual)
+   onFailure(manual,reason)
   }
-  if(!navigator.geolocation)return fail()
-  try{
-   navigator.geolocation.getCurrentPosition(({coords})=>{
+  if(window.isSecureContext===false||!navigator.geolocation)return fail('unsupported')
+  function request(precise){
+   const retry=reason=>{
     if(ticket!==id)return
-    const {latitude,longitude,accuracy}=coords
-    if(!Number.isFinite(latitude)||!Number.isFinite(longitude))return fail()
-    cancel()
-    const pos=[latitude,longitude]
-    const zoom=manual?Math.max(map.getZoom(),detail):overview
-    onFix(pos,zoom,accuracy,manual)
-    dot?.remove()
-    dot=L.circleMarker(pos,{pane:'rider',radius:8,weight:3,color:'white',fillColor:'#1263dc',fillOpacity:1,interactive:false}).addTo(map)
-    around.hidden=!manual
-   },fail,{enableHighAccuracy:true,maximumAge:manual?0:30000,timeout:manual?12000:9000})
-  }catch{fail()}
+    if(manual&&!precise&&reason!=='denied')request(true)
+    else fail(reason)
+   }
+   try{
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+     if(ticket!==id)return
+     const {latitude,longitude,accuracy}=coords
+     if(!Number.isFinite(latitude)||!Number.isFinite(longitude))return retry('unavailable')
+     cancel()
+     const pos=[latitude,longitude]
+     const coarseZoom=accuracy>500?14:accuracy>100?16:Infinity
+     const zoom=Math.min(manual?Math.max(map.getZoom(),detail):overview,coarseZoom)
+     onFix(pos,zoom,accuracy,manual)
+     dot?.remove();range?.remove()
+     if(Number.isFinite(accuracy)&&accuracy>0)range=L.circle(pos,{
+      radius:accuracy,pane:'rider',weight:1,color:'#1263dc',fillOpacity:.1,interactive:false
+     }).addTo(map)
+     dot=L.circleMarker(pos,{pane:'rider',radius:8,weight:3,color:'white',fillColor:'#1263dc',fillOpacity:1,interactive:false}).addTo(map)
+     around.hidden=!manual||zoom<=overview
+    },error=>retry(error?.code===1?'denied':error?.code===3?'timeout':'unavailable'),{
+     enableHighAccuracy:precise,maximumAge:precise?0:manual?30000:60000,timeout:precise?15000:6500
+    })
+   }catch{retry('unavailable')}
+  }
+  request(false)
  }
  button.onclick=()=>locate()
  return locate
@@ -1772,6 +1795,7 @@ function zoomToStreet(pos){
 }
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
+const tainanRoadRenderer=L.canvas({tolerance:6})
 const taichung=taichungStreet(load,draw)
 const drawStreetOverview=streetOverview(map,layer,load,draw)
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'基隆市':[25.129,121.744],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
@@ -1837,7 +1861,7 @@ const detail=p=>{
  if(p.type===tainanRoadType)return [
   p.city+p.district,p.addr,'一般機車 '+p.motor+' 格／身障機車 '+p.accessible+' 格',
   p.motorFee?'費率 '+p.motorFee:'機車費率未明列'+(p.fee?'（路段費率原文 '+p.fee+'）':''),
-  '收費時段 '+(p.time||'來源未提供'),tainanRoadNote
+  '收費時段 '+(p.time||'來源未提供'),tainanRoadNote,p.lineBounds?'':'範圍待核對'
  ].filter(Boolean).join(' · ')
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
  if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
@@ -1845,15 +1869,19 @@ const detail=p=>{
  if(p.tainanTime)return p.city+' · '+liveText+' · 市府更新 '+p.tainanTime+' · '+p.addr
  return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
 }
-function openPoint(p){
+function openPoint(p,clickedPos){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
- map.setView(p.pos,Math.max(map.getZoom(),p.type==='路邊格'?20:17),{animate:false})
+ const pos=clickedPos?[clickedPos.lat,clickedPos.lng]:p.pos
+ if(!clickedPos){
+  if(p.lineBounds)map.fitBounds(p.lineBounds,{maxZoom:17,padding:[30,45],animate:false})
+  else map.setView(pos,Math.max(map.getZoom(),p.type==='路邊格'?20:17),{animate:false})
+ }
  const el=document.createElement('div'),b=document.createElement('b'),a=document.createElement('a')
  b.textContent=label(p);a.textContent='用 Google 地圖開啟 ↗';a.target='_blank';a.rel='noopener'
- a.href='https://www.google.com/maps/search/?api=1&query='+p.pos.join(',')
+ a.href='https://www.google.com/maps/search/?api=1&query='+pos.join(',')
  const report=document.createElement('a')
- const place=[p.city,p.name,p.addr,p.pos.join(', ')].filter(Boolean).join('｜')
+ const place=[p.city,p.name,p.addr,pos.join(', ')].filter(Boolean).join('｜')
  report.href='../report/?'+new URLSearchParams({vehicle:'scooter',place})
  report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
  const extra=[]
@@ -1862,12 +1890,12 @@ function openPoint(p){
  if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
  if(p.type===tainanRoadType){
   if(p.motorFee&&p.fee!==p.motorFee)extra.push(document.createElement('br'),'官方路段費率原文 '+p.fee)
-  extra.push(document.createElement('br'),'地圖標記為路段代表點')
+  extra.push(document.createElement('br'),p.lineBounds?'虛線是可能有格位的路段，請以現場標線為準。':'此路段可依公告地址查找，地圖沒有可核對的範圍。')
  }
  const details=document.createElement('span')
  details.textContent=detail(p)
  el.append(b,document.createElement('br'),details,...extra,document.createElement('br'),a,document.createElement('br'),report)
- const popup=L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
+ const popup=L.popup({maxWidth:240}).setLatLng(pos).setContent(el).openOn(map)
  if(p.tainanCode){
   tainanPopup={lot:p,details}
   popup.once('remove',()=>{tainanPopup=null})
@@ -1890,13 +1918,14 @@ function renderList(rows,title,zoomHint){
   const end=Math.min(i+35,rows.length)
   for(;i<end;i++){
    const p=rows[i],isArcade=p.type==='騎樓'
-   const btn=document.createElement(isArcade?'a':'button'),b=document.createElement('strong'),s=document.createElement('span')
+   const listOnly=p.type===tainanRoadType&&!p.lineBounds
+   const btn=document.createElement(isArcade||listOnly?'a':'button'),b=document.createElement('strong'),s=document.createElement('span')
    b.textContent=label(p)
    s.append(detail(p),p.pos?' · 距圖心 '+Math.round(map.distance(map.getCenter(),p.pos))+' 公尺':' ↗')
    if(p.tainanCode)s.dataset.tainanLive=p.tainanCode
-   if(isArcade){
+   if(isArcade||listOnly){
     btn.className='arcade-result';btn.target='_blank';btn.rel='noopener'
-    btn.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.city+p.district+p.lookup)
+    btn.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.city+p.district+(p.lookup||p.name.replace(/\(.*?\)/g,'')))
    }else btn.onclick=()=>openPoint(p)
    btn.append(b,s);panel.append(btn)
   }
@@ -1979,10 +2008,16 @@ function draw(){
  }
  const outlined=drawStreetOverview(bounds,overviewCities)
  parkingArt(map,layer,slots,visible,openPoint,z)
- const paidRoads=nearTainan?tainanRoads.filter(p=>matches(p)&&bounds.contains(p.pos)):[]
+ const paidRoads=nearTainan?tainanRoads.filter(p=>matches(p)&&(p.lineBounds?bounds.intersects(p.lineBounds):bounds.contains(p.sourcePos))):[]
  if(z>=14)for(const p of paidRoads){
-  const icon=L.divIcon({className:'parking-badge paid-road',html:'路',iconSize:[26,26]})
-  L.marker(p.pos,{icon,title:'收費路段 · '+p.name,zIndexOffset:-100}).on('click',()=>openPoint(p)).addTo(layer)
+  if(!p.lines.length)continue
+  const line=L.polyline(p.lines,{renderer:tainanRoadRenderer,color:'#a33b3a',weight:z>=17?5:3.5,
+   opacity:.9,dashArray:'7 5',bubblingMouseEvents:false,
+   attribution:'臺南路段 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(layer)
+  line.on('click',e=>{
+   const nearest=line.closestLayerPoint(e.layerPoint)
+   openPoint(p,nearest?map.layerPointToLatLng(nearest):e.latlng)
+  })
  }
  const heatStreets=[]
  if(z<=18){
@@ -2087,23 +2122,42 @@ city.onchange=()=>{
  filter()
 };kind.onchange=filter
 let startupNote=''
-const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom)=>{
+const gpsNote=$('#gpsNote')
+function showGpsNote(text){
+ gpsNote.textContent=text
+ gpsNote.hidden=!text
+}
+const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom,accuracy,manual)=>{
  startupNote=''
  nav.close()
  city.value=kind.value=query.value=term=''
  map.closePopup()
  map.setView(pos,zoom,{animate:false,reset:true})
  show(false);draw()
-},manual=>{
- startupNote=manual?'無法定位，請搜尋路名或選擇縣市。':'未取得定位，先顯示忠孝復興周邊。'
- statusText(startupNote)
-})
+ showGpsNote(manual&&accuracy>100?'目前是約略位置，藍圈顯示定位範圍。':'')
+},(manual,reason)=>{
+ if(manual)showGpsNote(riderPositionMessage(reason))
+ else{
+  startupNote='未取得定位，先顯示忠孝復興周邊。'
+  statusText(startupNote)
+ }
+},()=>showGpsNote(''))
 async function load(file){const r=await fetch(file);if(!r.ok)throw Error(file);return r.json()}
 function loadTainan(){
- tainanRequest ||= load('tainan-roadside.json').then(({segments})=>{
-  tainanRoads=segments.map(p=>({...p,city:'臺南市',type:tainanRoadType,addr:p.address,pos:[p.lat,p.lng],
-   motorFee:p.fee.match(/(?:^|[、，；。])\s*(機車[^、，；。]*?\d+\s*元[^、，；。]*)/)?.[1],
-   key:norm('臺南市'+p.district+p.name+p.address+'收費機車路段')}))
+ tainanRequest ||= Promise.all([load('tainan-roadside.json'),load('tainan-road-lines.json').catch(()=>({roads:{}}))]).then(([{segments},{roads:shapes}])=>{
+  tainanRoads=segments.map(p=>{
+   const shape=shapes[p.id]
+   const lines=shape?.name===p.name&&shape.address===p.address?shape.lines:[]
+   const lineBounds=lines.length?L.latLngBounds(lines.flat()):null
+   const path=lines[0]
+   const half=path?(path.length-1)/2:0
+   const left=path?.[Math.floor(half)],right=path?.[Math.ceil(half)]
+   const pos=left?[(left[0]+right[0])/2,(left[1]+right[1])/2]:null
+   return {...p,city:'臺南市',type:tainanRoadType,addr:p.address,lines,lineBounds,
+    pos,sourcePos:[p.lat,p.lng],
+    motorFee:p.fee.match(/(?:^|[、，；。])\s*(機車[^、，；。]*?\d+\s*元[^、，；。]*)/)?.[1],
+    key:norm('臺南市'+p.district+p.name+p.address+'收費機車路段')}
+  })
   tainanFailed=false
  }).catch(error=>{tainanRequest=null;tainanFailed=true;throw error})
  return tainanRequest

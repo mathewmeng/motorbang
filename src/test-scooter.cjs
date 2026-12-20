@@ -72,6 +72,14 @@ for(const p of tainan){
  assert(!p.fee.includes('剩餘格位'))
 }
 console.log('Verified Tainan paid roadside segments',tainan.length)
+const tainanRoadLines=require('../scooter/tainan-road-lines.json').roads
+assert(tainanRoadLines['144'].lines[0].length>=2)
+assert.equal(tainanRoadLines['453'].lines.length,2)
+assert.equal(tainanRoadLines['369'],undefined)
+for(const {lines} of Object.values(tainanRoadLines)){
+ assert(lines.length&&lines.every(line=>line.length>=2&&
+  line.every(([lat,lng])=>lat>22.8&&lat<23.5&&lng>120&&lng<120.7)))
+}
 const parseTainanLive=require('./tainan-live.js')
 const liveCodes=new Set(require('./tainan-live-codes.json'))
 const tainanCodes=lots['臺南市'].map(row=>row[5]).filter(Boolean)

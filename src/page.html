@@ -280,8 +280,8 @@ const gps=riderPosition(map,$('loc'),overviewZoom,17,(pos,zoom,accuracy)=>{
  if(box.open)box.close()
  if(document.querySelector('.stage.aim'))$('here').click()
  center(pos,'你的位置',accuracy,zoom)
-},manual=>{
- $('status').textContent=manual?'無法定位，請允許位置權限，或移動地圖後查這一帶。':'未取得定位，先顯示信義商圈周邊。'
+},(manual,reason)=>{
+ $('status').textContent=manual?riderPositionMessage(reason):'未取得定位，先顯示信義商圈周邊。'
 })
 function sharedLot(){
  const id=new URLSearchParams(location.hash.slice(1)).get('lot')
