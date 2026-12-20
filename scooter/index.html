@@ -762,7 +762,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
 <p>磚紅短線標示圖資收錄的路段，點按可放大看單格。放大到街道尺度會顯示朱紅色停車帶。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
 <p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，並結合臺北捷運分時人潮與路外場歷史資料校正，僅供繞路參考，路邊格目前無感測器即時資料。</p>
-<p>臺北路邊格 240,869 點（圖檔 20261002）。臺中路邊格 67,885 筆，涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
+<p>臺北路邊格圖檔日期 20261002。臺中路邊格涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>
 <button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=5a911ea5-1694-4301-808e-e1780d971611">臺北路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c">臺北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68">新北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/125781">新北停車彎 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-316447.html">基隆騎樓完整路段 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-321390.html">基隆騎樓增補與更正 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/84296">臺中路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/83931">臺中路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102773">臺南 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/46944">高雄 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/85833">宜蘭 ↗</a></dialog>
 <script>/*BSD 2-Clause License
@@ -1677,7 +1677,8 @@ function statusText(text,hint){
   note.className='zoom-hint'
   note.textContent='附近有路邊格 · 放大看'
   note.onclick=()=>zoomToStreet(hint)
-  status.append(' · ',note)
+  if(text)status.append(' · ')
+  status.append(note)
  }
 }
 const overviewZoom=streetDetailZoom
@@ -1819,7 +1820,7 @@ function draw(){
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
  const showStreets=z>=streetBandZoom,showDetail=z>=streetDetailZoom
- let n=0
+ let hasStreets=false
  const local=taichung.visible(bounds,z,taichungEnabled())
  taichungDetails=local.details
  function cluster(y,x,count){
@@ -1833,7 +1834,7 @@ function draw(){
  }
  if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
  streetPoints(bounds,(y,x,road,index)=>{
-  n++
+  hasStreets=true
   if(!showDetail)cluster(y,x,1)
   if(!showStreets)return
   slots.push({lat:y,lng:x,road,index})
@@ -1869,10 +1870,14 @@ function draw(){
   renderList(list,'基隆公告開放騎樓 '+sections.length+' 處')
   return
  }
- const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
- const streetCount=showDetail&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
+ const summary=[
+  visible.length||kind.value==='路外場'?visible.length+' 處路外場':'',
+  list.length>visible.length+byRoad.size?addresses.length+' 筆地址':'',
+  local.message,
+  nearTaipei&&!taipeiLoaded?(taipeiFailed?'臺北圖資載入失敗，請重整。':'正在讀取臺北圖資…'):''
+ ].filter(Boolean).join(' · ')
  let hint
- if(!outlined&&!slots.length&&((!showStreets&&n)||(!term&&local.overview.length))){
+ if(!outlined&&!slots.length&&((!showStreets&&hasStreets)||(!term&&local.overview.length))){
   const spots=showDetail?local.overview:clusters.values()
   let closest=Infinity
   for(const {pos} of spots){
@@ -1880,7 +1885,7 @@ function draw(){
    if(distance<closest){closest=distance;hint=pos}
   }
  }
- renderList(list,streetCount+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote,hint)
+ renderList(list,summary,hint)
 }
 map.on('moveend',draw)
 map.on('click',e=>{

@@ -9,7 +9,8 @@ function statusText(text,hint){
   note.className='zoom-hint'
   note.textContent='附近有路邊格 · 放大看'
   note.onclick=()=>zoomToStreet(hint)
-  status.append(' · ',note)
+  if(text)status.append(' · ')
+  status.append(note)
  }
 }
 const overviewZoom=streetDetailZoom
@@ -151,7 +152,7 @@ function draw(){
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
  const showStreets=z>=streetBandZoom,showDetail=z>=streetDetailZoom
- let n=0
+ let hasStreets=false
  const local=taichung.visible(bounds,z,taichungEnabled())
  taichungDetails=local.details
  function cluster(y,x,count){
@@ -165,7 +166,7 @@ function draw(){
  }
  if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
  streetPoints(bounds,(y,x,road,index)=>{
-  n++
+  hasStreets=true
   if(!showDetail)cluster(y,x,1)
   if(!showStreets)return
   slots.push({lat:y,lng:x,road,index})
@@ -201,10 +202,14 @@ function draw(){
   renderList(list,'基隆公告開放騎樓 '+sections.length+' 處')
   return
  }
- const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
- const streetCount=showDetail&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
+ const summary=[
+  visible.length||kind.value==='路外場'?visible.length+' 處路外場':'',
+  list.length>visible.length+byRoad.size?addresses.length+' 筆地址':'',
+  local.message,
+  nearTaipei&&!taipeiLoaded?(taipeiFailed?'臺北圖資載入失敗，請重整。':'正在讀取臺北圖資…'):''
+ ].filter(Boolean).join(' · ')
  let hint
- if(!outlined&&!slots.length&&((!showStreets&&n)||(!term&&local.overview.length))){
+ if(!outlined&&!slots.length&&((!showStreets&&hasStreets)||(!term&&local.overview.length))){
   const spots=showDetail?local.overview:clusters.values()
   let closest=Infinity
   for(const {pos} of spots){
@@ -212,7 +217,7 @@ function draw(){
    if(distance<closest){closest=distance;hint=pos}
   }
  }
- renderList(list,streetCount+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote,hint)
+ renderList(list,summary,hint)
 }
 map.on('moveend',draw)
 map.on('click',e=>{
