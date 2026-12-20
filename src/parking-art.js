@@ -1,4 +1,6 @@
 // Use the same Leaflet projection for the street paint, markers and hit tests.
+const streetBandZoom=16
+const streetDetailZoom=17
 function parkingArt(map,layer,slots,visible,openPoint,zoom){
  const size=map.getSize(),corner=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const project=pos=>map.project(pos,zoom).subtract(corner)
@@ -43,6 +45,18 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom){
   const el=document.createElementNS(svg.namespaceURI,type)
   for(const [key,value] of Object.entries(props))el.setAttribute(key,value)
   svg.append(el);return el
+ }
+ if(zoom<streetDetailZoom){
+  // Merge sub-pixel stalls into one light layer at the neighborhood scale.
+  const strokes=new Set()
+  for(const {lat,lng} of slots){
+   const {x,y}=project([lat,lng])
+   strokes.add('M'+Math.round(x)+' '+Math.round(y)+'h.1')
+  }
+  node('path',{class:'street-preview',d:[...strokes].join(''),fill:'none',stroke:'#ad3f2a',
+   'stroke-width':2.25,'stroke-linecap':'round','stroke-opacity':.85})
+  L.svgOverlay(svg,map.getBounds(),{interactive:false}).addTo(layer)
+  return
  }
  const step=256*2**zoom/40075016.686/Math.cos(map.getCenter().lat*Math.PI/180)
  const geo=[],unknown=[]

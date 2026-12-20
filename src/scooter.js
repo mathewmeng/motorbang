@@ -4,14 +4,20 @@ function statusText(text,hint){
  const status=$('#status')
  status.textContent=text
  if(hint){
-  const note=document.createElement('span')
+  const note=document.createElement('button')
+  note.type='button'
   note.className='zoom-hint'
-  note.textContent=hint
+  note.textContent='附近有路邊格 · 放大看'
+  note.onclick=()=>zoomToStreet(hint)
   status.append(' · ',note)
  }
 }
-const overviewZoom=17
+const overviewZoom=streetDetailZoom
 const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],overviewZoom)
+function zoomToStreet(pos){
+ show(false)
+ map.setView(pos,Math.max(streetBandZoom,map.getZoom()+1),{animate:false})
+}
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const taichung=taichungStreet(load,draw)
@@ -110,7 +116,7 @@ function renderList(rows,title,zoomHint){
   function action(text,fn,cls=''){
    const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.className=cls;empty.append(b)
   }
-  if(zoomHint)action('放大地圖',()=>{show(false);map.setZoom(overviewZoom)},'return')
+  if(zoomHint)action('放大地圖',()=>zoomToStreet(zoomHint),'return')
   else action('← 回到地圖',()=>{if(nav.active())nav.close();else{show(false);map.zoomOut()}},'return')
   action('重新搜尋',()=>{query.focus();query.select()})
   if(city.value||kind.value)action('清除篩選',()=>{city.value=kind.value='';filter()})
@@ -143,7 +149,7 @@ function draw(){
  if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
- const showStreets=z>=overviewZoom
+ const showStreets=z>=streetBandZoom,showDetail=z>=streetDetailZoom
  let n=0
  const local=taichung.visible(bounds,z,taichungEnabled())
  taichungDetails=local.details
@@ -159,7 +165,8 @@ function draw(){
  if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
  streetPoints(bounds,(y,x,road,index)=>{
   n++
-  if(!showStreets){cluster(y,x,1);return}
+  if(!showDetail)cluster(y,x,1)
+  if(!showStreets)return
   slots.push({lat:y,lng:x,road,index})
   const d=(y-c.lat)**2+((x-c.lng)*.91)**2
   const roadId=road.city+':'+road.name
@@ -169,7 +176,7 @@ function draw(){
  parkingArt(map,layer,slots,visible,openPoint,z)
  const heatStreets=[]
  if(z<=18){
-  if(showStreets){
+  if(showDetail){
    for(const r of byRoad.values())heatStreets.push({pos:r.pos,count:r.xy?r.xy.length/2:10})
   }else{
    for(const cl of clusters.values())if(cl.pos)heatStreets.push({pos:cl.pos,count:cl.n})
@@ -188,13 +195,21 @@ function draw(){
   return
  }
  const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
- const streetCount=showStreets&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
- const hint=((!showStreets&&n)||(!term&&local.overview.length))?'放大看路邊格':''
+ const streetCount=showDetail&&n?'路邊圖資 '+n.toLocaleString('zh-TW')+' 格 · ':''
+ let hint
+ if(!slots.length&&((!showStreets&&n)||(!term&&local.overview.length))){
+  const spots=showDetail?local.overview:clusters.values()
+  let closest=Infinity
+  for(const {pos} of spots){
+   const distance=dist(c,{pos})
+   if(distance<closest){closest=distance;hint=pos}
+  }
+ }
  renderList(list,streetCount+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote,hint)
 }
 map.on('moveend',draw)
 map.on('click',e=>{
- if(kind.value==='騎樓'||map.getZoom()<overviewZoom)return
+ if(kind.value==='騎樓'||map.getZoom()<streetBandZoom)return
  let best,d=Infinity
  streetPoints(e.latlng.toBounds(200),(y,x,road)=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}
