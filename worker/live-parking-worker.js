@@ -10,7 +10,9 @@
  *   so district & time-of-day predictions build automatically over time.
  */
 
-const TAIPEI_LIVE_URL = 'https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.json';
+// Taipei PMA's TCMSV_allavailable.json has been frozen since 2026-10-19 10:26 CST;
+// TCMSV_allavailable.xml is actively updated every minute.
+const TAIPEI_LIVE_URL = 'https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_allavailable.xml';
 const CACHE_TTL_SECONDS = 60;
 
 const ALLOWED_ORIGINS = new Set([
@@ -42,32 +44,40 @@ function jsonResponse(data, request, cacheSeconds = CACHE_TTL_SECONDS, status = 
   });
 }
 
-async function fetchTaipeiLive() {
-  const res = await fetch(TAIPEI_LIVE_URL, {
-    cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
-  });
-  if (!res.ok) {
-    throw new Error(`Taipei PMA upstream error: HTTP ${res.status}`);
-  }
-  const raw = await res.json();
-  const data = raw?.data || {};
-  const parks = Array.isArray(data.park) ? data.park : [];
+function xmlTag(block, tag) {
+  const m = block.match(new RegExp(`<${tag}>\\s*([^<]*?)\\s*</${tag}>`));
+  return m ? m[1] : '';
+}
 
+function parseTaipeiXml(xml) {
+  const updatedAt = xmlTag(xml, 'UPDATETIME') || null;
   const motor = {};
   const heavy = {};
+  const parkRe = /<PARK>([\s\S]*?)<\/PARK>/g;
+  let parkCount = 0;
+  let match;
 
-  for (const p of parks) {
-    if (!p?.id) continue;
-    const id = String(p.id);
-    const m = Number(p.availablemotor);
-    const h = Number(p.availableheavymotor);
+  while ((match = parkRe.exec(xml)) !== null) {
+    parkCount++;
+    const block = match[1];
+    const id = xmlTag(block, 'ID');
+    if (!id) continue;
+
+    const mRaw = xmlTag(block, 'AVAILABLEMOTOR');
+    const hRaw = xmlTag(block, 'AVAILABLEHEAVYMOTOR');
+    const m = mRaw === '' ? NaN : Number(mRaw);
+    const h = hRaw === '' ? NaN : Number(hRaw);
     if (Number.isFinite(m) && m >= 0) motor[id] = Math.trunc(m);
     if (Number.isFinite(h) && h >= 0) heavy[id] = Math.trunc(h);
   }
 
+  if (parkCount === 0) {
+    throw new Error('Taipei PMA XML contained no PARK entries');
+  }
+
   return {
-    source: 'taipei_pma',
-    updatedAt: data.UPDATETIME || null,
+    source: 'taipei_pma_xml',
+    updatedAt,
     fetchedAt: new Date().toISOString(),
     counts: {
       motor: Object.keys(motor).length,
@@ -76,6 +86,17 @@ async function fetchTaipeiLive() {
     motor,
     heavy,
   };
+}
+
+async function fetchTaipeiLive() {
+  const res = await fetch(TAIPEI_LIVE_URL, {
+    cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
+  });
+  if (!res.ok) {
+    throw new Error(`Taipei PMA upstream error: HTTP ${res.status}`);
+  }
+  const xml = await res.text();
+  return parseTaipeiXml(xml);
 }
 
 function taiwanTimeBucket(date = new Date()) {
