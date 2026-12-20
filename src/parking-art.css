@@ -1,6 +1,9 @@
 .stall-art{pointer-events:none;overflow:visible}
 #map .parking-badge{display:flex;align-items:center;justify-content:center;gap:3px;font:800 14px/1 system-ui,sans-serif;letter-spacing:0;color:white;background:#ad2e17;border:2px solid #fffaf0;border-radius:20px;box-shadow:0 2px 4px #59301740;white-space:nowrap}
 #map .parking-badge.garage{border-radius:10px;background:#006960;font:bold 17px/1 Arial}
+#map .parking-badge.garage.live-open{background:#0b7a53;font-size:13px;padding:0 5px}
+#map .parking-badge.garage.live-low{background:#c26d0b;font-size:13px;padding:0 5px}
+#map .parking-badge.garage.live-full{background:#b42318;font-size:13px;padding:0 5px}
 #map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
 #map .parking-badge small{font-size:10px;letter-spacing:0}
 #map .parking-badge span{font-size:15px}

@@ -21,8 +21,24 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('dialog').open&&small.matches&&!panel.hidden)show(false)
 })
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
+const live=liveParking('motor',()=>{syncLiveLots();if(ready)draw()})
+function syncLiveLots(){
+ for(const p of lots){
+  if(p.city==='臺北市'&&p.id){
+   p.liveAvail=live.getAvailable(p.id)
+   p.liveStatus=live.status(p.liveAvail,p.num)
+  }
+ }
+ const note=$('#liveNote')
+ if(note&&live.ready)note.textContent='臺北路外場'+live.updatedLabel()+' · 路邊格非即時'
+}
 const label=p=>p.type+' · '+p.name
-const detail=p=>p.type==='路邊格'?p.city+'路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
+const detail=p=>{
+ if(p.type==='路邊格')return p.city+'路邊機車格（格位中心）'
+ if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
+ const liveText=p.liveStatus?p.liveStatus.label+'（總 '+p.num+' 格）':p.num+' 格'
+ return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
+}
 function openPoint(p){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
@@ -34,7 +50,11 @@ function openPoint(p){
  const place=[p.city,p.name,p.addr,p.pos.join(', ')].filter(Boolean).join('｜')
  report.href='../report/?'+new URLSearchParams({vehicle:'scooter',place})
  report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
- el.append(b,document.createElement('br'),detail(p),document.createElement('br'),a,document.createElement('br'),report)
+ const extra=[]
+ if(p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
+ const fc=p.id?live.getForecast(p.id):null
+ if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
+ el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
 function renderList(rows,title){
@@ -217,9 +237,10 @@ async function init(){
   const data=await load('lots.json')
   for(const [city,rows] of Object.entries(data)){
    if(city==='停車彎')for(const [name,num] of rows)bays.push({city:'新北市',type:city,name,num,key:norm('新北市'+name)})
-   else for(const [name,addr,num,y,x] of rows)lots.push({city,name,addr,num,pos:[y,x],type:'路外場',key:norm(city+name+addr)})
+   else for(const [name,addr,num,y,x,id] of rows)lots.push({city,name,addr,num,id:id||'',pos:[y,x],type:'路外場',key:norm(city+name+addr)})
   }
  }catch{warning+='場站載入失敗，請重整。'}
+ syncLiveLots()
  ready=true
  if(query.value)search();else if(city.value||kind.value)filter();else draw()
  if(startupNote&&!query.value&&!city.value&&!kind.value)statusText(startupNote)

@@ -63,14 +63,14 @@ function streets(){
  return {date,groups,count:seen.size,outline}
 }
 const text=s=>String(s??'').trim()
-const fmt=(n,a,num,x,y)=>[text(n),text(a),Number(num),+x,+y]
-function tw(n,a,num,x,y){
+const fmt=(n,a,num,x,y,id)=>id?[text(n),text(a),Number(num),+x,+y,text(id)]:[text(n),text(a),Number(num),+x,+y]
+function tw(n,a,num,x,y,id){
  if(!(num>0&&x>0&&y>0))return []
  const [lng,lat]=proj.forward([+x,+y])
- return fmt(n,a,num,lat,lng)
+ return fmt(n,a,num,lat,lng,id)
 }
 const sources={
- 臺北市:()=>json('https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_alldesc.json').data.park.map(r=>tw(r.name,r.area+r.address,r.totalmotor,r.tw97x,r.tw97y)),
+ 臺北市:()=>json('https://tcgbusfs.blob.core.windows.net/blobtcmsv/TCMSV_alldesc.json').data.park.map(r=>tw(r.name,r.area+r.address,r.totalmotor,r.tw97x,r.tw97y,r.id)),
  新北市:()=>pages('b1464ef0-9c7c-4a6f-abf7-6bdf32847e68').map(r=>tw(r.NAME,r.ADDRESS,r.TOTALMOTOR,r.TW97X,r.TW97Y)),
  臺中市:()=>json('https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=4f9c4d26-d826-4277-8f8a-6d2469fe9653').map(r=>fmt(r.Position,r.KeyWord,r.TotalMotor,r.Lat,r.Lng)),
  臺南市:()=>json('https://soa.tainan.gov.tw/Api/Service/Get/24b8d897-7971-45f9-8489-b4918ee41ed7').data.map(r=>fmt(r.停車場名稱,r.停車場地址,r.一般機車數量,...text(r.經緯度).split(/[,，]/))),
@@ -85,12 +85,14 @@ const sources={
 }
 function lots(city){
  const m=new Map()
- for(const [name,addr,num,y,x] of sources[city]()){
+ for(const [name,addr,num,y,x,id] of sources[city]()){
   if(!name||name==='-'||/拖吊|保管場/.test(name))continue
   if(city==='停車彎'){
    if(Number.isInteger(addr)&&addr>0&&name.length>4)m.set(name,[name,addr])
   }else if(Number.isInteger(num)&&num>0&&y>21&&y<26&&x>119&&x<123&&locate(y,x).city===city){
-   m.set(name+'|'+addr,[name,addr,num,+y.toFixed(6),+x.toFixed(6)])
+   const row=[name,addr,num,+y.toFixed(6),+x.toFixed(6)]
+   if(id)row.push(id)
+   m.set(name+'|'+addr,row)
   }
  }
  return [...m.values()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)

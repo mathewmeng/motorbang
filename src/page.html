@@ -39,6 +39,10 @@ nav#filters{gap:4px;flex-wrap:wrap}nav#filters button{padding:7px 9px}
 #returnMap{white-space:nowrap;background:var(--brand);color:white;padding:9px;font-size:14px;min-height:40px}
 #returnMap[hidden]{display:none}.line input#q{min-width:0;flex:1}
 #list .retry{margin:5px 5px 6px 0;min-height:42px}
+.live-pill{font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.live-open{background:#e4f6ee;color:#0b6b49}
+.live-low{background:#fff0db;color:#9a5204}
+.live-full{background:#fde8e8;color:#b42318}
 @media(max-width:380px){header button#info{font-size:13px;padding:7px 6px}}
 </style>
 <link rel="icon" href="mb.svg?v=cat1">
@@ -83,13 +87,15 @@ function render(fit=false,search=false){
   card.append(badge(p),el('strong',p.name),el('p',p.city+p.addr),link('座標待查 · 查看公告 ↗',p.url))
   list.append(card)
  }
- $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序 · 格數非空位'
+ const liveNote=typeof live!=='undefined'&&live.ready?' · 臺北'+live.updatedLabel():' · 格數非空位'
+ $('status').textContent=rows.length+' 筆 · 依距'+label+'直線距離排序'+liveNote
  if(rows.length&&dist(rows[0])>15000)$('status').textContent='最近相符場站超過 15 公里，請確認距離。';if(pending.length)$('status').textContent=rows.length+' 個地圖點 · '+pending.length+' 場僅列地址';if(!rows.length&&!pending.length)list.append(el('p',filter===4?'尚無符合的收藏，點場名即可收藏。':'找不到相符地點。試試路名，或移動地圖後按「查這一帶」。'),...(term?[btn('← 回到地圖',()=>searchNav.close(),'retry dark'),btn('重新搜尋',()=>{q.focus();q.select()},'retry')]:[]),btn('顯示全部',()=>{searchNav.close();q.value=term=$('bay').value='';filter=0;render(true)},'retry'))
  let i=0
  function next(){
  for(const p of rows.slice(i,i+30)){
  const card=btn('',()=>openLot(p),'card'),line=el('div','','line'),m=dist(p)
- line.append(badge(p),el('span',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+'  ›','push km'))
+ const st=p.n&&typeof live!=='undefined'?live.status(live.getAvailable(p.id),p.n):null
+ line.append(badge(p),...(st?[el('span',st.label,'live-pill live-'+st.code)]:[]),el('span',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+'  ›','push km'))
  card.append(line,el('strong',(fav.includes(p.id)?'★ ':'')+p.name),el('small',p.addr));list.append(card)
  }
  i+=30;if(i<rows.length){let b=btn('顯示更多',()=>{b.remove();next()});b.id='more';list.append(b)}
@@ -150,8 +156,14 @@ $('suggest').onclick=()=>{
 }
 function openLot(p){
  map.setView(p,17,{animate:false});show(badge(p),p.name)
- if(p.n){box.append(el('p',p.addr),el('p','營業時間　'+(p.hours==='00:00:00-23:59:59'?'24 小時':p.hours||'未提供')),el('small','臺北市停管處 '+D.date+'｜總格數，非即時剩位。重機收費請洽場方。'))
- if(p.tel)box.append(el('p','場方電話　'+p.tel))}
+ if(p.n){
+  const st=typeof live!=='undefined'?live.status(live.getAvailable(p.id),p.n):null
+  const fc=typeof live!=='undefined'?live.getForecast(p.id):null
+  if(st)box.append(el('p',st.label+(live.updatedLabel()?'（臺北市停管處'+live.updatedLabel()+'）':''),'live-pill live-'+st.code))
+  if(fc&&fc.type==='lot')box.append(el('small','此時段歷史平均約 '+fc.avgAvail+' 格'))
+  box.append(el('p',p.addr),el('p','營業時間　'+(p.hours==='00:00:00-23:59:59'?'24 小時':p.hours||'未提供')),el('small','臺北市停管處 '+D.date+(st?'｜上方為即時剩位，總格數 '+p.n+' 格。':'｜總格數，非即時剩位。')+'重機收費請洽場方。'))
+  if(p.tel)box.append(el('p','場方電話　'+p.tel))
+ }
  if(p.commercial){
   box.append(el('p',p.addr),el('div','紅黃牌能否入場、可停汽車格或一般機車格，均待確認。新北費率表僅列「重型機車」，請勿依費率或路邊規則推定。','rules'),link('場方網站 ↗',p.url),el('p','場方電話　'+(p.tel||'未提供')))
  }else if(p.city){
@@ -285,6 +297,7 @@ function sharedLot(){
  if(p)openLot(p)
  else $('status').textContent='查無分享的場站，可能已下架。'
 }
+const live=liveParking('heavy',()=>render())
 window.addEventListener('hashchange',sharedLot)
 render()
 sharedLot()

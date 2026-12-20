@@ -1,0 +1,10 @@
+name = "motorbang-live"
+main = "live-parking-worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "PARKING_KV"
+id = "521a6cfe2f03494ebd8b5186c62e23b2"
+
+[triggers]
+crons = ["0 * * * *"]

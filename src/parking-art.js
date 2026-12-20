@@ -20,9 +20,13 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
  }
  for(const group of lotCells.values()){
   const p=group[0],{x,y}=project(p.pos),many=group.length>1
-  reserve(x,y,36,35)
-  badge(p.pos,'garage',many?'P '+group.length:'P',many?group.length+' 處路外場':p.name+' · '+p.num+' 格',
-   ()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),many?52:30,30)
+  const st=!many&&p.liveStatus
+  const cls='garage'+(st?' live-'+st.code:'')
+  const html=many?'P '+group.length:st?(st.code==='full'?'滿':'P '+st.short):'P'
+  const tip=many?group.length+' 處路外場':p.name+' · '+(st?st.label+'（總 '+p.num+' 格）':p.num+' 格')
+  const w=many?52:st?(st.short.length>=3?54:46):30
+  reserve(x,y,Math.max(36,w),35)
+  badge(p.pos,cls,html,tip,()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),w,30)
  }
  if(zoom<17||overview){
   for(const {pos,x,y,cx,cy,n} of [...cells.values()].sort((a,b)=>b.n-a.n)){

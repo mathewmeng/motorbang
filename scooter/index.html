@@ -703,6 +703,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .stall-art{pointer-events:none;overflow:visible}
 #map .parking-badge{display:flex;align-items:center;justify-content:center;gap:3px;font:800 14px/1 system-ui,sans-serif;letter-spacing:0;color:white;background:#ad2e17;border:2px solid #fffaf0;border-radius:20px;box-shadow:0 2px 4px #59301740;white-space:nowrap}
 #map .parking-badge.garage{border-radius:10px;background:#006960;font:bold 17px/1 Arial}
+#map .parking-badge.garage.live-open{background:#0b7a53;font-size:13px;padding:0 5px}
+#map .parking-badge.garage.live-low{background:#c26d0b;font-size:13px;padding:0 5px}
+#map .parking-badge.garage.live-full{background:#b42318;font-size:13px;padding:0 5px}
 #map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
 #map .parking-badge small{font-size:10px;letter-spacing:0}
 #map .parking-badge span{font-size:15px}
@@ -732,7 +735,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 <div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>臺中市</option><option>臺南市</option><option>高雄市</option><option>宜蘭縣</option></select>
 <select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option>路外場</option><option>停車彎</option></select><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
 <main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"></div></main>
-<footer><b>路邊格</b><b class="lot">路外場</b>非即時空位<a href="../report/?vehicle=scooter">回報停車資訊</a><button id="about">底圖說明</button></footer>
+<footer><b>路邊格</b><b class="lot">路外場</b><span id="liveNote">路邊格非即時空位</span><a href="../report/?vehicle=scooter">回報停車資訊</a><button id="about">底圖說明</button></footer>
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
 <p>朱紅標籤代表畫面內分組的路邊格數，點按可放大。朱紅色帶標出停車區，繼續放大可查看市府圖資的格位輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
 <p>臺北路邊格 240,869 點（圖檔 20261002）。臺中路邊格 67,885 筆，涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
@@ -962,6 +965,109 @@ function searchNavigation(map,input,back,capture,restore){
  return {begin,close,active:()=>!!before}
 }
 
+// Shared live availability & future time-of-day/district forecast client.
+// Used by both scooter/index.html (vehicle='motor') and motorbang/motorparkingv3.html (vehicle='heavy').
+function liveParking(vehicle, onUpdate){
+ // Deploy worker/live-parking-worker.js on Cloudflare Workers and paste your Worker URL below.
+ const LIVE_API_BASE='https://motorbang-live.mathew0504.workers.dev'
+ const override=new URLSearchParams(location.search).get('liveApi')
+ const base=(override||window.MOTORBANG_LIVE_API||LIVE_API_BASE||'').replace(/\/+$/,'')
+ const state={
+  enabled:Boolean(base),
+  ready:false,
+  map:{},
+  forecastReady:false,
+  forecastLots:{},
+  forecastDistricts:{},
+  updatedAt:'',
+  fetchedAt:0,
+  timer:null
+ }
+ function parseHHMM(isoOrText){
+  if(!isoOrText)return ''
+  const m=String(isoOrText).match(/(\d{2}:\d{2})/)
+  if(m)return m[1]
+  const d=new Date(isoOrText)
+  if(Number.isNaN(d.getTime()))return ''
+  return d.toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})
+ }
+ async function refresh(){
+  if(!base)return
+  try{
+   const r=await fetch(base+'/live',{credentials:'omit'})
+   if(!r.ok)return
+   const d=await r.json()
+   const bucket=d?.[vehicle]
+   if(bucket&&typeof bucket==='object'){
+    state.map=bucket
+    state.ready=true
+    state.updatedAt=d.updatedAt||d.fetchedAt||''
+    state.fetchedAt=Date.now()
+    onUpdate?.()
+   }
+  }catch{}
+ }
+ async function loadForecast(){
+  if(!base)return
+  try{
+   const r=await fetch(base+'/forecast',{credentials:'omit'})
+   if(!r.ok)return
+   const d=await r.json()
+   if(d?.ready){
+    state.forecastReady=true
+    state.forecastLots=d.lots||{}
+    state.forecastDistricts=d.districts||{}
+    onUpdate?.()
+   }
+  }catch{}
+ }
+ function start(){
+  if(!base)return
+  refresh()
+  loadForecast()
+  state.timer=setInterval(()=>{if(!document.hidden)refresh()},60000)
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&Date.now()-state.fetchedAt>60000)refresh()
+  })
+ }
+ function getAvailable(id){
+  if(!state.ready||!id)return null
+  const v=state.map[String(id)]
+  return typeof v==='number'&&v>=0?v:null
+ }
+ function status(avail,total){
+  if(avail===null||avail===undefined)return null
+  if(avail===0)return {code:'full',label:'即時已滿',short:'滿'}
+  const low=avail<=5||(total>0&&avail/total<=0.15)
+  return {code:low?'low':'open',label:'即時剩 '+avail+' 格',short:String(avail)}
+ }
+ function getForecast(id,district){
+  if(!state.forecastReady)return null
+  if(id){
+   const lot=state.forecastLots[vehicle+':'+String(id)]
+   if(lot&&lot.samples>=3)return {type:'lot',avgAvail:lot.avgAvail,samples:lot.samples}
+  }
+  if(district&&state.forecastDistricts[district]){
+   return {type:'district',...state.forecastDistricts[district]}
+  }
+  return null
+ }
+ function updatedLabel(){
+  const hhmm=parseHHMM(state.updatedAt)
+  return hhmm?'即時 '+hhmm:''
+ }
+ start()
+ return {
+  get enabled(){return state.enabled},
+  get ready(){return state.ready},
+  getAvailable,
+  status,
+  getForecast,
+  updatedLabel,
+  refresh
+ }
+}
+
 // Use the same Leaflet projection for the street paint, markers and hit tests.
 function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
  const size=map.getSize(),corner=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
@@ -984,9 +1090,13 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
  }
  for(const group of lotCells.values()){
   const p=group[0],{x,y}=project(p.pos),many=group.length>1
-  reserve(x,y,36,35)
-  badge(p.pos,'garage',many?'P '+group.length:'P',many?group.length+' 處路外場':p.name+' · '+p.num+' 格',
-   ()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),many?52:30,30)
+  const st=!many&&p.liveStatus
+  const cls='garage'+(st?' live-'+st.code:'')
+  const html=many?'P '+group.length:st?(st.code==='full'?'滿':'P '+st.short):'P'
+  const tip=many?group.length+' 處路外場':p.name+' · '+(st?st.label+'（總 '+p.num+' 格）':p.num+' 格')
+  const w=many?52:st?(st.short.length>=3?54:46):30
+  reserve(x,y,Math.max(36,w),35)
+  badge(p.pos,cls,html,tip,()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),w,30)
  }
  if(zoom<17||overview){
   for(const {pos,x,y,cx,cy,n} of [...cells.values()].sort((a,b)=>b.n-a.n)){
@@ -1191,8 +1301,24 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('dialog').open&&small.matches&&!panel.hidden)show(false)
 })
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
+const live=liveParking('motor',()=>{syncLiveLots();if(ready)draw()})
+function syncLiveLots(){
+ for(const p of lots){
+  if(p.city==='臺北市'&&p.id){
+   p.liveAvail=live.getAvailable(p.id)
+   p.liveStatus=live.status(p.liveAvail,p.num)
+  }
+ }
+ const note=$('#liveNote')
+ if(note&&live.ready)note.textContent='臺北路外場'+live.updatedLabel()+' · 路邊格非即時'
+}
 const label=p=>p.type+' · '+p.name
-const detail=p=>p.type==='路邊格'?p.city+'路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
+const detail=p=>{
+ if(p.type==='路邊格')return p.city+'路邊機車格（格位中心）'
+ if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
+ const liveText=p.liveStatus?p.liveStatus.label+'（總 '+p.num+' 格）':p.num+' 格'
+ return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
+}
 function openPoint(p){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
@@ -1204,7 +1330,11 @@ function openPoint(p){
  const place=[p.city,p.name,p.addr,p.pos.join(', ')].filter(Boolean).join('｜')
  report.href='../report/?'+new URLSearchParams({vehicle:'scooter',place})
  report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
- el.append(b,document.createElement('br'),detail(p),document.createElement('br'),a,document.createElement('br'),report)
+ const extra=[]
+ if(p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
+ const fc=p.id?live.getForecast(p.id):null
+ if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
+ el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
 function renderList(rows,title){
@@ -1387,9 +1517,10 @@ async function init(){
   const data=await load('lots.json')
   for(const [city,rows] of Object.entries(data)){
    if(city==='停車彎')for(const [name,num] of rows)bays.push({city:'新北市',type:city,name,num,key:norm('新北市'+name)})
-   else for(const [name,addr,num,y,x] of rows)lots.push({city,name,addr,num,pos:[y,x],type:'路外場',key:norm(city+name+addr)})
+   else for(const [name,addr,num,y,x,id] of rows)lots.push({city,name,addr,num,id:id||'',pos:[y,x],type:'路外場',key:norm(city+name+addr)})
   }
  }catch{warning+='場站載入失敗，請重整。'}
+ syncLiveLots()
  ready=true
  if(query.value)search();else if(city.value||kind.value)filter();else draw()
  if(startupNote&&!query.value&&!city.value&&!kind.value)statusText(startupNote)
