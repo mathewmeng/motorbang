@@ -5,7 +5,8 @@ const {execFileSync} = require('node:child_process')
 const {createHash} = require('node:crypto')
 const proj = require('proj4')
 
-const indexUrl = 'https://newdatacenter.taichung.gov.tw/api/v1/no-auth/resource.download?rid=cccb8eb9-ad58-4e30-b078-cac890e7c56b'
+// The city's catalog CSV points here. Use the public folder directly so the
+// scheduled import does not depend on the catalog server being reachable.
 const sourceFolder = '19a4333ZTnE61Yv9OaYwCaqjiSeQDiRwf'
 const output = 'scooter/taichung-street'
 const districts = new Set(['中區', '東區', '西區', '南區', '北區', '西屯區', '南屯區', '北屯區'])
@@ -23,10 +24,6 @@ function download(dir) {
   '--retry-max-time', '420', '--connect-timeout', '15', '--max-time', String(seconds),
   '--output', file, url
  ], {stdio: 'inherit'})
- const indexFile = path.join(dir, 'index.csv')
- curl(indexUrl, indexFile)
- check(fs.readFileSync(indexFile, 'utf8').includes('drive.google.com/drive/folders/' + sourceFolder),
-  'The city changed the published folder. Verify the new link before refreshing.')
  const listing = path.join(dir, 'folder.html')
  curl('https://drive.google.com/drive/folders/' + sourceFolder, listing)
  const html = fs.readFileSync(listing, 'utf8')
