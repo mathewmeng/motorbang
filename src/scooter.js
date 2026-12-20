@@ -22,6 +22,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 const live=liveParking('motor',()=>{syncLiveLots();if(ready)draw()})
+const heat=scooterHeatmap(map,live,()=>lots.filter(p=>!city.value||p.city===city.value))
 function syncLiveLots(){
  for(const p of lots){
   if(p.city==='臺北市'&&p.id){
@@ -136,6 +137,15 @@ function draw(){
  })
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
  parkingArt(map,layer,slots,visible,openPoint,z,clusters,local.overview.length>0)
+ const heatStreets=[]
+ if(z<=18){
+  if(z>=17){
+   for(const r of byRoad.values())heatStreets.push({pos:r.pos,count:r.xy?r.xy.length/2:10})
+  }else{
+   for(const cl of clusters.values())if(cl.pos)heatStreets.push({pos:cl.pos,count:cl.n})
+  }
+ }
+ heat.draw(heatStreets)
  // Keep the full results and scroll position while inspecting a point.
  if(resultsOnMap)return
  const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))

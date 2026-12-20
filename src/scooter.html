@@ -16,11 +16,15 @@
 <header><a href="../" aria-label="摩托幫首頁"><img src="../motorbang/mb.svg?v=cat1" alt=""></a><div><small>摩托幫 MOTOR BANG</small><h1>白牌機車停車地圖</h1></div><a href="../motorbang/motorparkingv3.html">大型重機 ↗</a></header>
 <form><input type="search" aria-label="搜尋路名、區域或停車場" placeholder="路名、行政區或停車場"><button>搜尋</button><button type="button" id="gps">◎ 定位</button></form>
 <div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>臺中市</option><option>臺南市</option><option>高雄市</option><option>宜蘭縣</option></select>
-<select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option>路外場</option><option>停車彎</option></select><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
-<main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"></div></main>
+<select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option>路外場</option><option>停車彎</option></select><button id="heatToggle" type="button" class="on" aria-pressed="true">熱區</button><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
+<main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"><div id="heatBar" role="region" aria-label="時段推估熱區">
+<div class="heat-row"><div class="heat-days"><button type="button" data-day="weekday" class="on" aria-pressed="true">平日</button><button type="button" data-day="weekend" aria-pressed="false">假日</button></div><strong id="heatTime">現在</strong><button type="button" id="heatNow" hidden>回現在</button><span id="heatSource" data-mode="est">時段推估</span></div>
+<div class="heat-slider"><input id="heatHour" type="range" min="0" max="23" step="1" aria-label="選擇推估小時"><div class="heat-legend"><i class="ok"></i>易有位 <i class="mid"></i>普通 <i class="full"></i>易滿</div></div>
+</div></div></main>
 <footer><b>路邊格</b><b class="lot">路外場</b><span id="liveNote">路邊格非即時空位</span><a href="../report/?vehicle=scooter">回報停車資訊</a><button id="about">底圖說明</button></footer>
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
 <p>朱紅標籤代表畫面內分組的路邊格數，點按可放大。朱紅色帶標出停車區，繼續放大可查看市府圖資的格位輪廓。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
+<p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，僅供繞路參考，路邊格目前無感測器即時資料。</p>
 <p><!--COUNTS--></p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><!--LINKS--></dialog>
 <script>/*LIB*/

@@ -132,7 +132,13 @@ export default {
     }
 
     if (path === '/forecast' || path === '/api/forecast') {
-      const bucket = taiwanTimeBucket();
+      const current = taiwanTimeBucket();
+      const qDay = url.searchParams.get('dayType');
+      const qHourRaw = url.searchParams.get('hour');
+      const qHour = qHourRaw !== null && /^\d{1,2}$/.test(qHourRaw) ? Number(qHourRaw) : null;
+      const dayType = qDay === 'weekday' || qDay === 'weekend' ? qDay : current.dayType;
+      const hour = qHour !== null && qHour >= 0 && qHour <= 23 ? qHour : current.hour;
+      const bucket = { dayType, hour, key: `${dayType}_${String(hour).padStart(2, '0')}` };
       if (!env.PARKING_KV) {
         return jsonResponse(
           {

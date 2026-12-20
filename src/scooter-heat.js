@@ -1,0 +1,240 @@
+// Time-estimated availability heatmap for the white-plate scooter map.
+// Hybrid scoring:
+//   1. Real KV historical average for (dayType, hour) when samples >= 3
+//   2. Live Taipei off-street availability when viewing the current hour
+//   3. Transparent weekday/weekend x hour pressure estimate (labeled as estimated)
+function scooterHeatmap(map, live, getLots){
+ const pane = map.createPane('heatPane')
+ pane.style.zIndex = 350
+ pane.style.pointerEvents = 'none'
+ const canvas = document.createElement('canvas')
+ canvas.className = 'heat-canvas'
+ pane.append(canvas)
+ const ctx = canvas.getContext('2d')
+
+ // Taiwan current local time (UTC+8, no DST)
+ function nowTW(){
+  const d = new Date(Date.now() + 8 * 3600 * 1000)
+  const dow = d.getUTCDay()
+  return { dayType: (dow === 0 || dow === 6) ? 'weekend' : 'weekday', hour: d.getUTCHours() }
+ }
+
+ // Hourly pressure factor: higher = tighter / fuller (0..1)
+ const WEEKDAY_PRESSURE = [
+  0.22,0.18,0.16,0.16,0.18,0.25,0.38,0.55,
+  0.70,0.78,0.75,0.72,0.76,0.74,0.70,0.68,
+  0.72,0.80,0.88,0.86,0.78,0.64,0.48,0.32
+ ]
+ const WEEKEND_PRESSURE = [
+  0.28,0.22,0.18,0.16,0.16,0.18,0.24,0.32,
+  0.42,0.52,0.64,0.74,0.80,0.86,0.90,0.90,
+  0.86,0.84,0.88,0.86,0.76,0.62,0.46,0.34
+ ]
+
+ const initTime = nowTW()
+ const state = {
+  enabled: true,
+  dayType: initTime.dayType,
+  hour: initTime.hour,
+  isNow: true,
+  mode: 'est', // 'kv' | 'live' | 'est'
+ }
+
+ const toggleBtn = document.querySelector('#heatToggle')
+ const bar = document.querySelector('#heatBar')
+ const dayBtns = bar ? [...bar.querySelectorAll('[data-day]')] : []
+ const slider = document.querySelector('#heatHour')
+ const hourLabel = document.querySelector('#heatTime')
+ const sourceBadge = document.querySelector('#heatSource')
+ const nowBtn = document.querySelector('#heatNow')
+
+ function isCurrentSlot(){
+  const cur = nowTW()
+  return state.dayType === cur.dayType && state.hour === cur.hour
+ }
+
+ function scoreLot(p){
+  const total = Math.max(1, p.num || 0)
+  // 1. Real KV historical forecast when enough samples exist
+  if(p.id){
+   const fc = live.getForecastFor(p.id, state.dayType, state.hour)
+   if(fc){
+    return { score: Math.max(0, Math.min(1, fc.avgAvail / total)), kind: 'kv' }
+   }
+  }
+  // 2. Real-time availability when viewing current hour
+  if(isCurrentSlot() && p.liveAvail !== null && p.liveAvail !== undefined){
+   return { score: Math.max(0, Math.min(1, p.liveAvail / total)), kind: 'live' }
+  }
+  // 3. Estimated availability based on weekday/weekend x hour pressure curve
+  const curve = state.dayType === 'weekend' ? WEEKEND_PRESSURE : WEEKDAY_PRESSURE
+  const pressure = curve[state.hour] ?? 0.65
+  // Larger lots generally retain a slightly higher buffer probability
+  const capBonus = Math.min(0.14, Math.log10(total + 1) * 0.045)
+  const est = Math.max(0.05, Math.min(0.95, 1 - pressure + capBonus))
+  return { score: est, kind: 'est' }
+ }
+
+ // Color ramp: red (0, 易滿) -> amber (0.5, 普通) -> green (1, 易有位)
+ function colorRGBA(score, alpha){
+  let r, g, b
+  if(score < 0.5){
+   const t = score * 2
+   r = Math.round(214 + (234 - 214) * t)
+   g = Math.round(52 + (179 - 52) * t)
+   b = Math.round(40 + (34 - 40) * t)
+  }else{
+   const t = (score - 0.5) * 2
+   r = Math.round(234 + (16 - 234) * t)
+   g = Math.round(179 + (163 - 179) * t)
+   b = Math.round(34 + (107 - 34) * t)
+  }
+  return `rgba(${r},${g},${b},${alpha})`
+ }
+
+ function syncUI(){
+  state.isNow = isCurrentSlot()
+  if(toggleBtn){
+   toggleBtn.setAttribute('aria-pressed', String(state.enabled))
+   toggleBtn.classList.toggle('on', state.enabled)
+  }
+  if(bar) bar.hidden = !state.enabled
+  if(slider) slider.value = String(state.hour)
+  for(const btn of dayBtns){
+   const active = btn.dataset.day === state.dayType
+   btn.classList.toggle('on', active)
+   btn.setAttribute('aria-pressed', String(active))
+  }
+  if(hourLabel){
+   const hh = String(state.hour).padStart(2, '0') + ':00'
+   hourLabel.textContent = (state.dayType === 'weekend' ? '假日 ' : '平日 ') + hh + (state.isNow ? '（現在）' : '')
+  }
+  if(nowBtn) nowBtn.hidden = state.isNow
+  if(sourceBadge){
+   const labelMap = {
+    kv: '歷史實測',
+    live: '即時＋推估',
+    est: '時段推估（累積中）',
+   }
+   sourceBadge.textContent = labelMap[state.mode] || '時段推估'
+   sourceBadge.dataset.mode = state.mode
+  }
+ }
+
+ let lastStreetPoints = []
+ function draw(streetPointsList){
+  if(Array.isArray(streetPointsList)) lastStreetPoints = streetPointsList
+  else streetPointsList = lastStreetPoints
+  const size = map.getSize()
+  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  const z = map.getZoom()
+  const topLeft = map.containerPointToLayerPoint([0, 0])
+  L.DomUtil.setPosition(canvas, topLeft)
+  if(canvas.width !== Math.round(size.x * dpr) || canvas.height !== Math.round(size.y * dpr)){
+   canvas.width = Math.round(size.x * dpr)
+   canvas.height = Math.round(size.y * dpr)
+   canvas.style.width = size.x + 'px'
+   canvas.style.height = size.y + 'px'
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, size.x, size.y)
+
+  if(!state.enabled || z >= 19){
+   syncUI()
+   return
+  }
+
+  const bounds = map.getBounds().pad(0.25)
+  const lots = getLots()
+  const liveScored = []
+  let countKV = 0, countLive = 0
+  // Fade softly at zoom 18 so individual stall outlines stay super readable
+  const zoomFade = z <= 16 ? 1 : z === 17 ? 0.85 : 0.45
+  const baseRadius = z <= 12 ? 32 : z <= 14 ? 48 : z <= 16 ? 68 : z === 17 ? 84 : 72
+
+  function paintBlob(pos, score, r, alpha){
+   const pt = map.latLngToContainerPoint(pos)
+   const grad = ctx.createRadialGradient(pt.x, pt.y, r * 0.08, pt.x, pt.y, r)
+   grad.addColorStop(0, colorRGBA(score, alpha))
+   grad.addColorStop(0.55, colorRGBA(score, alpha * 0.48))
+   grad.addColorStop(1, colorRGBA(score, 0))
+   ctx.fillStyle = grad
+   ctx.beginPath()
+   ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2)
+   ctx.fill()
+  }
+
+  for(const p of lots){
+   if(!p.pos) continue
+   const { score, kind } = scoreLot(p)
+   if(kind === 'kv' || kind === 'live') liveScored.push({ pos: p.pos, score, kind })
+   if(!bounds.contains(p.pos)) continue
+   if(kind === 'kv') countKV++
+   else if(kind === 'live') countLive++
+   // Weight radius gently by lot capacity
+   const capScale = Math.max(0.78, Math.min(1.38, Math.sqrt((p.num || 40) / 120)))
+   paintBlob(p.pos, score, baseRadius * capScale, (kind === 'est' ? 0.24 : 0.34) * zoomFade)
+  }
+
+  // Also paint gentle heat halos around roadside parking streets/clusters
+  // using nearby live/KV lot availability as a surrounding-pressure proxy (or curve).
+  if(Array.isArray(streetPointsList) && streetPointsList.length){
+   const curve = state.dayType === 'weekend' ? WEEKEND_PRESSURE : WEEKDAY_PRESSURE
+   const fallbackScore = Math.max(0.08, Math.min(0.92, 1 - (curve[state.hour] ?? 0.65)))
+   const maxDistDeg = 0.015 // ~1.5 km proxy radius
+   for(const sp of streetPointsList){
+    if(!sp.pos || !bounds.contains(sp.pos)) continue
+    let wSum = 0, sSum = 0, hasReal = false
+    for(const lv of liveScored){
+     const d = Math.hypot(sp.pos[0] - lv.pos[0], sp.pos[1] - lv.pos[1])
+     if(d > maxDistDeg) continue
+     const w = 1 / (d + 0.002)
+     wSum += w
+     sSum += lv.score * w
+     hasReal = true
+    }
+    const score = hasReal ? (sSum / wSum) * 0.65 + fallbackScore * 0.35 : fallbackScore
+    if(hasReal && countLive === 0) countLive = 1
+    const r = Math.min(baseRadius * 0.9, baseRadius * (0.58 + Math.min(0.32, Math.log10((sp.count || 10) + 1) * 0.14)))
+    paintBlob(sp.pos, score, r, (hasReal ? 0.20 : 0.17) * zoomFade)
+   }
+  }
+
+  state.mode = countKV >= 5 ? 'kv' : countLive >= 1 ? 'live' : 'est'
+  syncUI()
+ }
+
+ if(toggleBtn){
+  toggleBtn.onclick = () => {
+   state.enabled = !state.enabled
+   draw()
+  }
+ }
+ for(const btn of dayBtns){
+  btn.onclick = () => {
+   state.dayType = btn.dataset.day
+   live.loadForecastFor(state.dayType, state.hour)
+   draw()
+  }
+ }
+ if(slider){
+  slider.oninput = () => {
+   state.hour = Number(slider.value)
+   live.loadForecastFor(state.dayType, state.hour)
+   draw()
+  }
+ }
+ if(nowBtn){
+  nowBtn.onclick = () => {
+   const cur = nowTW()
+   state.dayType = cur.dayType
+   state.hour = cur.hour
+   draw()
+  }
+ }
+
+ map.on('moveend zoomend resize', draw)
+ live.loadForecastFor(state.dayType, state.hour)
+ syncUI()
+ return { draw }
+}

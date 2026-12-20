@@ -12,6 +12,8 @@ function liveParking(vehicle, onUpdate){
   forecastReady:false,
   forecastLots:{},
   forecastDistricts:{},
+  forecastCache:{},
+  forecastPending:{},
   updatedAt:'',
   fetchedAt:0,
   timer:null
@@ -46,6 +48,7 @@ function liveParking(vehicle, onUpdate){
    const r=await fetch(base+'/forecast',{credentials:'omit'})
    if(!r.ok)return
    const d=await r.json()
+   if(d?.bucket)state.forecastCache[d.bucket]=d
    if(d?.ready){
     state.forecastReady=true
     state.forecastLots=d.lots||{}
@@ -53,6 +56,19 @@ function liveParking(vehicle, onUpdate){
     onUpdate?.()
    }
   }catch{}
+ }
+ async function loadForecastFor(dayType,hour){
+  if(!base)return
+  const key=dayType+'_'+String(hour).padStart(2,'0')
+  if(state.forecastCache[key]||state.forecastPending[key])return
+  state.forecastPending[key]=true
+  try{
+   const r=await fetch(base+'/forecast?dayType='+encodeURIComponent(dayType)+'&hour='+encodeURIComponent(hour),{credentials:'omit'})
+   if(!r.ok)return
+   const d=await r.json()
+   state.forecastCache[key]=d
+   if(d?.ready)onUpdate?.()
+  }catch{}finally{delete state.forecastPending[key]}
  }
  function start(){
   if(!base)return
@@ -85,6 +101,14 @@ function liveParking(vehicle, onUpdate){
   }
   return null
  }
+ function getForecastFor(id,dayType,hour){
+  const key=dayType+'_'+String(hour).padStart(2,'0')
+  const cached=state.forecastCache[key]
+  if(!cached?.ready||!id)return null
+  const lot=cached.lots?.[vehicle+':'+String(id)]
+  if(lot&&lot.samples>=3)return {type:'lot',avgAvail:lot.avgAvail,samples:lot.samples}
+  return null
+ }
  function updatedLabel(){
   const hhmm=parseHHMM(state.updatedAt)
   return hhmm?'即時 '+hhmm:''
@@ -96,6 +120,8 @@ function liveParking(vehicle, onUpdate){
   getAvailable,
   status,
   getForecast,
+  getForecastFor,
+  loadForecastFor,
   updatedLabel,
   refresh
  }
