@@ -29,11 +29,17 @@ const arcades=keelungArcades.sections.map(([,district,name,addr,lookup])=>({
  city:'基隆市',type:'騎樓',district,name,addr,lookup,
  key:norm('基隆市'+district+addr+'騎樓')
 }))
-const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
+const tainanRoadType='路邊路段'
+const tainanRoadNote='僅收費路段、非即時空位'
+const tainanBounds=L.latLngBounds([22.8,120],[23.5,120.7])
+const matches=p=>(!city.value||p.city===city.value)&&
+ (!kind.value||p.type===kind.value||kind.value==='路邊格'&&p.type===tainanRoadType)&&(!term||p.key.includes(term))
 let resultsOnMap=false,term='',warning='',ready=false,searchRequest=0,taichungDetails=[]
 let taipeiRequest,taipeiLoaded=false,taipeiFailed=false
+let tainanRequest,tainanRoads=[],tainanFailed=false
 const taipeiBounds=L.latLngBounds([24.94,121.44],[25.18,121.73])
 const taipeiEnabled=()=> (!city.value||city.value==='臺北市')&&(!kind.value||kind.value==='路邊格')
+const tainanEnabled=()=> (!city.value||city.value==='臺南市')&&(!kind.value||['路邊格',tainanRoadType].includes(kind.value))
 function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.hidden?(resultsOnMap?'回結果':'看清單'):'看地圖';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
 const nav=searchNavigation(map,query,$('#returnMap'),()=>[city.value,kind.value],([region,type])=>{
  searchRequest++;city.value=region;kind.value=type;resultsOnMap=false;term='';show(false);draw()
@@ -58,6 +64,11 @@ function syncLiveLots(){
 const label=p=>p.type+' · '+p.name
 const detail=p=>{
  if(p.type==='路邊格')return p.city+'路邊機車格（格位中心）'
+ if(p.type===tainanRoadType)return [
+  p.city+p.district,p.addr,'一般機車 '+p.motor+' 格／身障機車 '+p.accessible+' 格',
+  p.motorFee?'費率 '+p.motorFee:'機車費率未明列'+(p.fee?'（路段費率原文 '+p.fee+'）':''),
+  '收費時段 '+(p.time||'來源未提供'),tainanRoadNote
+ ].filter(Boolean).join(' · ')
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
  if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
  const liveText=p.liveStatus?p.liveStatus.label+'（總 '+p.num+' 格）':p.num+' 格'
@@ -76,8 +87,12 @@ function openPoint(p){
  report.textContent='回報此停車點 ↗';report.target='_blank';report.rel='noopener'
  const extra=[]
  if(p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
- const fc=p.id?live.getForecast(p.id):null
+ const fc=p.city==='臺北市'&&p.id?live.getForecast(p.id):null
  if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
+ if(p.type===tainanRoadType){
+  if(p.motorFee&&p.fee!==p.motorFee)extra.push(document.createElement('br'),'官方路段費率原文 '+p.fee)
+  extra.push(document.createElement('br'),'地圖標記為路段代表點')
+ }
  el.append(b,document.createElement('br'),detail(p),...extra,document.createElement('br'),a,document.createElement('br'),report)
  L.popup({maxWidth:240}).setLatLng(p.pos).setContent(el).openOn(map)
 }
@@ -148,7 +163,9 @@ function draw(){
  layer.clearLayers()
  const bounds=map.getBounds(),z=map.getZoom(),c=map.getCenter(),slots=[],clusters=new Map(),byRoad=new Map()
  const nearTaipei=taipeiEnabled()&&bounds.intersects(taipeiBounds)
+ const nearTainan=tainanEnabled()&&z>=13&&bounds.intersects(tainanBounds)
  if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
+ if(nearTainan&&!tainanRequest&&!tainanFailed)loadTainan().catch(()=>{}).finally(draw)
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
  const showStreets=z>=streetBandZoom,showDetail=z>=streetDetailZoom
@@ -182,6 +199,11 @@ function draw(){
  }
  const outlined=drawStreetOverview(bounds,overviewCities)
  parkingArt(map,layer,slots,visible,openPoint,z)
+ const paidRoads=nearTainan?tainanRoads.filter(p=>matches(p)&&bounds.contains(p.pos)):[]
+ if(z>=14)for(const p of paidRoads){
+  const icon=L.divIcon({className:'parking-badge paid-road',html:'路',iconSize:[26,26]})
+  L.marker(p.pos,{icon,title:'收費路段 · '+p.name,zIndexOffset:-100}).on('click',()=>openPoint(p)).addTo(layer)
+ }
  const heatStreets=[]
  if(z<=18){
   if(showDetail){
@@ -193,9 +215,9 @@ function draw(){
  heat.draw(heatStreets)
  // Keep the full results and scroll position while inspecting a point.
  if(resultsOnMap)return
- const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))
- const addresses=bays.filter(matches)
- if(kind.value==='停車彎'||term||city.value==='新北市')list.push(...addresses)
+ const list=[...visible,...byRoad.values(),...paidRoads].sort((a,b)=>dist(c,a)-dist(c,b))
+ const addresses=kind.value==='停車彎'||term||city.value==='新北市'?bays.filter(matches):[]
+ list.push(...addresses)
  const sections=city.value==='基隆市'?arcades.filter(matches):[]
  list.push(...sections)
  if(kind.value==='騎樓'||city.value==='基隆市'&&!kind.value){
@@ -204,7 +226,9 @@ function draw(){
  }
  const summary=[
   visible.length||kind.value==='路外場'?visible.length+' 處路外場':'',
-  list.length>visible.length+byRoad.size?addresses.length+' 筆地址':'',
+  addresses.length?addresses.length+' 筆地址':'',
+  paidRoads.length?tainanRoadNote:'',
+  nearTainan&&tainanFailed?'臺南收費路段暫時無法載入。':'',
   local.message,
   nearTaipei&&!taipeiLoaded?(taipeiFailed?'臺北圖資載入失敗，請重整。':'正在讀取臺北圖資…'):''
  ].filter(Boolean).join(' · ')
@@ -221,7 +245,7 @@ function draw(){
 }
 map.on('moveend',draw)
 map.on('click',e=>{
- if(kind.value==='騎樓'||map.getZoom()<streetBandZoom)return
+ if(kind.value==='騎樓'||kind.value===tainanRoadType||city.value==='臺南市'||map.getZoom()<streetBandZoom)return
  let best,d=Infinity
  streetPoints(e.latlng.toBounds(200),(y,x,road)=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}
@@ -238,10 +262,13 @@ async function search(){
  const id=++searchRequest
  const c=map.getCenter()
  statusText('搜尋路段中…')
- const [tpe,tc]=await Promise.allSettled([taipeiEnabled()?loadTaipei():null,taichungEnabled()?taichung.search():null])
+ const [tpe,tc,tn]=await Promise.allSettled([
+  taipeiEnabled()?loadTaipei():null,taichungEnabled()?taichung.search():null,tainanEnabled()?loadTainan():null
+ ])
  if(id!==searchRequest||term!==norm(query.value))return
- const found=[...lots,...roads,...bays,...(tc.value||[]),...arcades].filter(matches)
- const searchNote=(tpe.status==='rejected'?' · 臺北路名暫時無法搜尋':'')+(tc.status==='rejected'?' · 臺中路名暫時無法搜尋':'')
+ const found=[...lots,...roads,...bays,...(tc.value||[]),...tainanRoads,...arcades].filter(matches)
+ const searchNote=(tpe.status==='rejected'?' · 臺北路名暫時無法搜尋':'')+(tc.status==='rejected'?' · 臺中路名暫時無法搜尋':'')+
+  (tn.status==='rejected'?' · 臺南收費路段暫時無法搜尋':'')
  if(!found.length){draw();resultsOnMap=true;renderList([],'查無結果'+searchNote);show(true);return}
  const result=found.map(p=>{
   if(!p.xy)return p
@@ -260,20 +287,22 @@ $('form').onsubmit=e=>{e.preventDefault();search()}
 query.oninput=()=>{if(!query.value&&nav.active())nav.close()}
 function filter(){
  map.closePopup()
- if(kind.value==='路邊格'&&city.value!=='臺北市'&&city.value!=='臺中市')city.value=''
+ if(kind.value==='路邊格'&&!['臺北市','臺中市','臺南市'].includes(city.value))city.value=''
+ if(kind.value===tainanRoadType)city.value='臺南市'
  if(kind.value==='停車彎')city.value='新北市'
  if(kind.value==='騎樓')city.value='基隆市'
  if(query.value){search();return}
  term=''
  if(city.value){
   const roadside=kind.value!=='路外場'
-  const zoom=city.value==='臺北市'&&roadside?17:city.value==='臺中市'&&roadside?16:14
+  const zoom=city.value==='臺北市'&&roadside?17:city.value==='臺中市'&&roadside?16:city.value==='臺南市'&&roadside?15:14
   map.setView(centers[city.value],zoom,{animate:false})
  }
  draw();show(kind.value==='停車彎'||city.value==='基隆市'&&(!kind.value||kind.value==='騎樓'))
 }
 city.onchange=()=>{
- if(kind.value==='停車彎'&&city.value!=='新北市'||kind.value==='路邊格'&&city.value&&!['臺北市','臺中市'].includes(city.value))kind.value=''
+ if(kind.value==='停車彎'&&city.value!=='新北市'||kind.value==='路邊格'&&city.value&&!['臺北市','臺中市','臺南市'].includes(city.value))kind.value=''
+ if(kind.value===tainanRoadType&&city.value!=='臺南市')kind.value=''
  if(kind.value==='騎樓'&&city.value!=='基隆市')kind.value=''
  filter()
 };kind.onchange=filter
@@ -290,6 +319,15 @@ const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom)=>{
  statusText(startupNote)
 })
 async function load(file){const r=await fetch(file);if(!r.ok)throw Error(file);return r.json()}
+function loadTainan(){
+ tainanRequest ||= load('tainan-roadside.json').then(({segments})=>{
+  tainanRoads=segments.map(p=>({...p,city:'臺南市',type:tainanRoadType,addr:p.address,pos:[p.lat,p.lng],
+   motorFee:p.fee.match(/(?:^|[、，；。])\s*(機車[^、，；。]*?\d+\s*元[^、，；。]*)/)?.[1],
+   key:norm('臺南市'+p.district+p.name+p.address+'收費機車路段')}))
+  tainanFailed=false
+ }).catch(error=>{tainanRequest=null;tainanFailed=true;throw error})
+ return tainanRequest
+}
 function loadTaipei(){
  taipeiRequest ||= load('street.json').then(({taipei})=>{
   for(const [name,xy] of Object.entries(taipei.groups)){

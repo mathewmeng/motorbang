@@ -60,6 +60,18 @@ assert.deepEqual(new Set(tcSearch.map(([name])=>name.split(' ')[0])),
  new Set(['中區','東區','西區','南區','北區','西屯區','南屯區','北屯區']))
 assert(tcSearch.some(([name])=>name.includes('福星路')))
 console.log('Verified Taichung street tiles',tcTotal)
+const {segments:tainan}=require('../scooter/tainan-roadside.json')
+assert(tainan.length>=10)
+assert.equal(new Set(tainan.map(p=>p.id)).size,tainan.length)
+for(const p of tainan){
+ assert(p.id&&p.name&&Number.isInteger(p.motor)&&p.motor>0)
+ assert(Number.isInteger(p.accessible)&&p.accessible>=0)
+ assert(p.lat>22.8&&p.lat<23.5&&p.lng>120&&p.lng<120.7)
+ assert.equal(typeof p.time,'string')
+ assert.equal(typeof p.fee,'string')
+ assert(!p.fee.includes('剩餘格位'))
+}
+console.log('Verified Tainan paid roadside segments',tainan.length)
 const {roadSegments}=require('./street-segments.cjs')
 assert.deepEqual(roadSegments([[0,0],[0,10],[0,20],[0,100],[0,110]]),
  [[0,0,0,20],[0,100,0,110]])

@@ -5,6 +5,7 @@
 #map .parking-badge.garage.live-low{background:#c26d0b;font-size:13px;padding:0 5px}
 #map .parking-badge.garage.live-full{background:#b42318;font-size:13px;padding:0 5px}
 #map .parking-badge.row-count{background:#fffbef;color:#a12b16;border:1.5px solid #bb4229;font-size:13px;gap:2px}
+#map .parking-badge.paid-road{background:#fffaf0;color:#a33b3a;border:1.5px solid #a33b3a;border-radius:8px;font-size:12px}
 #map .parking-badge small{font-size:10px;letter-spacing:0}
 #map .parking-badge:after{content:'';position:absolute;inset:-6px}
 #map .parking-badge:hover,#map .parking-badge:focus{outline:2px solid #efad46}

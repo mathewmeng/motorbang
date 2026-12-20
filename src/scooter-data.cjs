@@ -97,11 +97,11 @@ function lots(city){
  }
  return [...m.values()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)
 }
-function update(file,key,build,min){
+function update(file,key,build,min,minFraction=.95){
  const prev=fs.existsSync(file)?JSON.parse(fs.readFileSync(file))[key]:null
  try{
   const next=build(),n=next.count??next.length
-  if(n<min||n<(prev?.count??prev?.length??0)*.95||next.date<prev?.date)throw Error('review count/date '+n)
+  if(n<min||n<(prev?.count??prev?.length??0)*minFraction||next.date<prev?.date)throw Error('review count/date '+n)
   console.log(key,n)
   return next
  }catch(e){
@@ -110,10 +110,43 @@ function update(file,key,build,min){
   return prev
  }
 }
+function tainanRoadside(){
+ const response=json('https://soa.tainan.gov.tw/Api/Service/Get/7e2b9b87-6d0a-472b-8de2-d3db3c60177f')
+ const columns=['id','name','zone','address','moto','motoDis','chargeTime','chargeFee','lnglat']
+ if(response.success!==true||!Array.isArray(response.data)||
+    response.data.some(row=>!row||!columns.every(column=>Object.hasOwn(row,column))))throw Error('Tainan roadside schema changed')
+ const segments=[]
+ for(const row of response.data){
+  const motor=Number(row.moto),accessible=Number(row.motoDis)
+  if(!Number.isInteger(motor)||motor<=0)continue
+  const coords=text(row.lnglat).split(/[,，]/)
+  const [lat,lng]=coords.map(Number)
+  if(coords.length!==2||!(lat>22.8&&lat<23.5&&lng>120&&lng<120.7)||!text(row.name))continue
+  if(!Number.isInteger(accessible)||accessible<0)throw Error('Invalid accessible stall count')
+  // Some publisher fee strings append a vacancy count. Keep only the rate.
+  const fee=text(row.chargeFee).replace(/\s*☆?\s*剩餘格位\s*[:：].*$/s,'').trim()
+  segments.push({id:text(row.id),name:text(row.name),district:text(row.zone),address:text(row.address),
+   motor,accessible,time:text(row.chargeTime),fee,lat,lng})
+ }
+ if(segments.some(p=>!p.id)||new Set(segments.map(p=>p.id)).size!==segments.length)throw Error('Missing or duplicate Tainan roadside ID')
+ return segments.sort((a,b)=>Number(a.id)-Number(b.id))
+}
 try{
- const file=out+'lots.json',data={}
- for(const [i,key] of Object.keys(sources).entries())data[key]=update(file,key,()=>lots(key),[100,100,100,50,50,30,1800][i])
- const street=update(out+'street.json','taipei',streets,200000)
- fs.writeFileSync(file,JSON.stringify(data))
- fs.writeFileSync(out+'street.json',JSON.stringify({taipei:street}))
+ const tainanFile=out+'tainan-roadside.json'
+ const segments=update(tainanFile,'segments',tainanRoadside,10,.8)
+ const snapshot=JSON.stringify({segments})+'\n'
+ if(!fs.existsSync(tainanFile)||fs.readFileSync(tainanFile,'utf8').replaceAll('\r\n','\n')!==snapshot){
+  const staged=tainanFile+'.'+process.pid+'.tmp'
+  try{
+   fs.writeFileSync(staged,snapshot)
+   fs.renameSync(staged,tainanFile)
+  }finally{fs.rmSync(staged,{force:true})}
+ }
+ if(!process.argv.includes('--tainan-roadside-only')){
+  const file=out+'lots.json',data={}
+  for(const [i,key] of Object.keys(sources).entries())data[key]=update(file,key,()=>lots(key),[100,100,100,50,50,30,1800][i])
+  const street=update(out+'street.json','taipei',streets,200000)
+  fs.writeFileSync(file,JSON.stringify(data))
+  fs.writeFileSync(out+'street.json',JSON.stringify({taipei:street}))
+ }
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}
