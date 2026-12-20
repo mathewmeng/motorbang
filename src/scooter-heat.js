@@ -42,6 +42,14 @@ function scooterHeatmap(map, live, getLots){
 
  const toggleBtn = document.querySelector('#heatToggle')
  const bar = document.querySelector('#heatBar')
+ if(bar){
+  L.DomEvent.disableClickPropagation(bar)
+  L.DomEvent.disableScrollPropagation(bar)
+  // Prevent Leaflet from stealing touch/pointer drags on the slider on mobile Safari
+  for(const ev of ['touchstart','touchmove','pointerdown','pointermove','mousedown']){
+   bar.addEventListener(ev, e => e.stopPropagation(), { passive: true })
+  }
+ }
  const dayBtns = bar ? [...bar.querySelectorAll('[data-day]')] : []
  const slider = document.querySelector('#heatHour')
  const hourLabel = document.querySelector('#heatTime')
@@ -216,11 +224,15 @@ function scooterHeatmap(map, live, getLots){
   }
  }
  if(slider){
-  slider.oninput = () => {
-   state.hour = Number(slider.value)
+  const onSlide = () => {
+   const v = Number(slider.value)
+   if(v === state.hour) return
+   state.hour = v
    live.loadForecastFor(state.dayType, state.hour)
    draw()
   }
+  slider.oninput = onSlide
+  slider.onchange = onSlide
  }
  if(nowBtn){
   nowBtn.onclick = () => {
