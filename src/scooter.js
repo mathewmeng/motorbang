@@ -4,13 +4,17 @@ const overviewZoom=17
 const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417,121.5436],overviewZoom)
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
+const taichung=taichungStreet(load,draw)
 const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
 const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
-let resultsOnMap=false,term='',warning='',ready=false
+let resultsOnMap=false,term='',warning='',ready=false,searchRequest=0,taichungDetails=[]
+let taipeiRequest,taipeiLoaded=false,taipeiFailed=false
+const taipeiBounds=L.latLngBounds([24.94,121.44],[25.18,121.73])
+const taipeiEnabled=()=> (!city.value||city.value==='臺北市')&&(!kind.value||kind.value==='路邊格')
 function show(list){panel.hidden=small.matches&&!list;toggle.textContent=panel.hidden?(resultsOnMap?'回結果':'看清單'):'看地圖';toggle.setAttribute('aria-expanded',String(!panel.hidden))}
 const nav=searchNavigation(map,query,$('#returnMap'),()=>[city.value,kind.value],([region,type])=>{
- city.value=region;kind.value=type;resultsOnMap=false;term='';show(false);draw()
+ searchRequest++;city.value=region;kind.value=type;resultsOnMap=false;term='';show(false);draw()
 })
 show(false);small.onchange=()=>show(nav.active());toggle.onclick=()=>show(panel.hidden)
 document.addEventListener('keydown',e=>{
@@ -18,7 +22,7 @@ document.addEventListener('keydown',e=>{
 })
 $('#about').onclick=()=>$('dialog').showModal();$('#close').onclick=()=>$('dialog').close()
 const label=p=>p.type+' · '+p.name
-const detail=p=>p.type==='路邊格'?'臺北市路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
+const detail=p=>p.type==='路邊格'?p.city+'路邊機車格（格位中心）':p.type==='停車彎'?'新北市 · '+p.num+' 格 · 僅地址':p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+p.num+' 格 '+p.addr
 function openPoint(p){
  if(!p.pos){window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('新北市'+p.name),'_blank','noopener');return}
  show(false)
@@ -65,8 +69,8 @@ function renderList(rows,title){
  panel.scrollTop=0
 }
 const dist=(c,p)=>(p.pos[0]-c.lat)**2+((p.pos[1]-c.lng)*.91)**2
-function streetPoints(bounds,visit){
- if((city.value&&city.value!=='臺北市')||(kind.value&&kind.value!=='路邊格'))return
+function taipeiPoints(bounds,visit){
+ if(!taipeiEnabled())return
  for(const [k,bucket] of grid){
   const y=Math.floor(k/100000)/100,x=(k%100000)/100
   if(y>bounds.getNorth()||y+.01<bounds.getSouth()||x>bounds.getEast()||x+.01<bounds.getWest())continue
@@ -76,37 +80,51 @@ function streetPoints(bounds,visit){
   }
  }
 }
+function streetPoints(bounds,visit){
+ taipeiPoints(bounds,visit)
+ taichung.visit(taichungDetails,bounds,term,visit)
+}
+const taichungEnabled=()=> (!city.value||city.value==='臺中市')&&(!kind.value||kind.value==='路邊格')
 function draw(){
  if(!ready)return
  layer.clearLayers()
  const bounds=map.getBounds(),z=map.getZoom(),c=map.getCenter(),slots=[],clusters=new Map(),byRoad=new Map()
+ const nearTaipei=taipeiEnabled()&&bounds.intersects(taipeiBounds)
+ if(nearTaipei&&!taipeiRequest&&!taipeiFailed)loadTaipei().catch(()=>{}).finally(draw)
  const size=map.getSize(),originPx=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const w=size.x/Math.max(1,Math.floor(size.x/101)),h=size.y/Math.max(1,Math.floor(size.y/84))
  let n=0
- streetPoints(bounds,(y,x,road,index)=>{
-  n++
-  if(z>=17)slots.push({lat:y,lng:x,road,index})
-  else{
-   // Aggregate during the spatial query instead of allocating 240k marker objects.
+ const local=taichung.visible(bounds,z,taichungEnabled())
+ taichungDetails=local.details
+ function cluster(y,x,count){
    const px=map.project([y,x],z).subtract(originPx)
    const col=Math.floor(px.x/w),row=Math.floor(px.y/h),k=col*10000+row
    const cx=(col+.5)*w,cy=(row+.5)*h
    if(!clusters.has(k))clusters.set(k,{cx,cy,dist:Infinity,n:0})
    const cluster=clusters.get(k),delta=(cx-px.x)**2+(cy-px.y)**2
-   cluster.n++
+   cluster.n+=count
    if(delta<cluster.dist)Object.assign(cluster,{dist:delta,pos:[y,x],x:px.x,y:px.y})
-  }
+ }
+ if(!term)for(const {pos,count} of local.overview)cluster(...pos,count)
+ streetPoints(bounds,(y,x,road,index)=>{
+  n++
+  if(z>=17)slots.push({lat:y,lng:x,road,index})
+  else cluster(y,x,1)
   const d=(y-c.lat)**2+((x-c.lng)*.91)**2
-  if(!byRoad.has(road)||byRoad.get(road).d>d)byRoad.set(road,{...road,pos:[y,x],d})
+  const roadId=road.city+':'+road.name
+  if(!byRoad.has(roadId)||byRoad.get(roadId).d>d)byRoad.set(roadId,{...road,pos:[y,x],d})
  })
  const visible=lots.filter(p=>matches(p)&&bounds.contains(p.pos))
- parkingArt(map,layer,slots,visible,openPoint,z,clusters)
+ parkingArt(map,layer,slots,visible,openPoint,z,clusters,local.overview.length>0)
  // Keep the full results and scroll position while inspecting a point.
  if(resultsOnMap)return
  const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))
  const addresses=bays.filter(matches)
  if(kind.value==='停車彎'||term||city.value==='新北市')list.push(...addresses)
- renderList(list,n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':''))
+ const overview=!term&&local.overview.length
+ const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
+ const streetCount=overview?'臺中區域格數，點按放大':n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')
+ renderList(list,streetCount+' · '+visible.length+' 場'+(list.length>visible.length+byRoad.size?' · '+addresses.length+' 筆地址':'')+streetNote)
 }
 map.on('moveend',draw)
 map.on('click',e=>{
@@ -117,14 +135,20 @@ map.on('click',e=>{
  if(best&&d<100)openPoint(best)
  else statusText('點選處 100 公尺內無符合的路邊格，請點綠色 P 查路外場。')
 })
-function search(){
+async function search(){
  query.blur()
  if(!norm(query.value)){if(nav.active())nav.close();else{draw();show(true)}return}
  if(!ready){statusText('圖資讀取中，載入後會自動搜尋。');return}
  nav.begin()
  resultsOnMap=false;term=norm(query.value);map.closePopup()
- const c=map.getCenter(),found=[...lots,...roads,...bays].filter(matches)
- if(!found.length){draw();resultsOnMap=true;renderList([],'查無結果');show(true);return}
+ const id=++searchRequest
+ const c=map.getCenter()
+ statusText('搜尋路段中…')
+ const [tpe,tc]=await Promise.allSettled([taipeiEnabled()?loadTaipei():null,taichungEnabled()?taichung.search():null])
+ if(id!==searchRequest||term!==norm(query.value))return
+ const found=[...lots,...roads,...bays,...(tc.value||[])].filter(matches)
+ const searchNote=(tpe.status==='rejected'?' · 臺北路名暫時無法搜尋':'')+(tc.status==='rejected'?' · 臺中路名暫時無法搜尋':'')
+ if(!found.length){draw();resultsOnMap=true;renderList([],'查無結果'+searchNote);show(true);return}
  const result=found.map(p=>{
   if(!p.xy)return p
   let best,d=Infinity
@@ -135,20 +159,27 @@ function search(){
   return {...p,pos:best}
  }).sort((a,b)=>(a.pos?dist(c,a):Infinity)-(b.pos?dist(c,b):Infinity))
  if(result[0].pos)map.setView(result[0].pos,17,{animate:false})
- draw();resultsOnMap=true;renderList(result,'符合 '+result.length+' 筆 · 路邊格依路名分組');show(true)
+ draw();resultsOnMap=true;renderList(result,'符合 '+result.length+' 筆 · 路邊格依路段分組'+searchNote);show(true)
 }
 $('form').onsubmit=e=>{e.preventDefault();search()}
 query.oninput=()=>{if(!query.value&&nav.active())nav.close()}
 function filter(){
  map.closePopup()
- if(kind.value==='路邊格')city.value='臺北市'
+ if(kind.value==='路邊格'&&city.value!=='臺北市'&&city.value!=='臺中市')city.value=''
  if(kind.value==='停車彎')city.value='新北市'
  if(query.value){search();return}
  term=''
- if(city.value)map.setView(centers[city.value],city.value==='臺北市'&&kind.value!=='路外場'?17:14,{animate:false})
+ if(city.value){
+  const roadside=kind.value!=='路外場'
+  const zoom=city.value==='臺北市'&&roadside?17:city.value==='臺中市'&&roadside?16:14
+  map.setView(centers[city.value],zoom,{animate:false})
+ }
  draw();show(kind.value==='停車彎')
 }
-city.onchange=()=>{if(kind.value!=='路外場')kind.value='';filter()};kind.onchange=filter
+city.onchange=()=>{
+ if(kind.value==='停車彎'&&city.value!=='新北市'||kind.value==='路邊格'&&city.value&&!['臺北市','臺中市'].includes(city.value))kind.value=''
+ filter()
+};kind.onchange=filter
 let startupNote=''
 const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom)=>{
  startupNote=''
@@ -162,25 +193,33 @@ const gps=riderPosition(map,$('#gps'),overviewZoom,20,(pos,zoom)=>{
  statusText(startupNote)
 })
 async function load(file){const r=await fetch(file);if(!r.ok)throw Error(file);return r.json()}
-async function init(){
- const [a,b]=await Promise.allSettled([load('lots.json'),load('street.json')])
- if(a.value)for(const [city,rows] of Object.entries(a.value)){
-  if(city==='停車彎')for(const [name,num] of rows)bays.push({city:'新北市',type:city,name,num,key:norm('新北市'+name)})
-  else for(const [name,addr,num,y,x] of rows)lots.push({city,name,addr,num,pos:[y,x],type:'路外場',key:norm(city+name+addr)})
- }else warning+='場站載入失敗，請重整。'
- if(b.value)for(const [name,xy] of Object.entries(b.value.taipei.groups)){
-  const road={city:'臺北市',type:'路邊格',key:norm('臺北市'+name),name,xy}
-  roads.push(road)
-  const packed=b.value.taipei.outline?.[name]
-  if(packed)road.ring=Int8Array.from(atob(packed),c=>c.charCodeAt(0))
-  let offset=0
-  for(let i=0;i<xy.length;i+=2){
-   const y=25+xy[i]/1e6,x=121.5+xy[i+1]/1e6,k=Math.floor(y*100)*100000+Math.floor(x*100)
-   if(!grid.has(k))grid.set(k,[])
-   grid.get(k).push(y,x,road,offset)
-   if(road.ring)offset+=1+Math.abs(road.ring[offset])*2
+function loadTaipei(){
+ taipeiRequest ||= load('street.json').then(({taipei})=>{
+  for(const [name,xy] of Object.entries(taipei.groups)){
+   const road={city:'臺北市',type:'路邊格',key:norm('臺北市'+name),name,xy}
+   roads.push(road)
+   const packed=taipei.outline?.[name]
+   if(packed)road.ring=Int8Array.from(atob(packed),c=>c.charCodeAt(0))
+   let offset=0
+   for(let i=0;i<xy.length;i+=2){
+    const y=25+xy[i]/1e6,x=121.5+xy[i+1]/1e6,k=Math.floor(y*100)*100000+Math.floor(x*100)
+    if(!grid.has(k))grid.set(k,[])
+    grid.get(k).push(y,x,road,offset)
+    if(road.ring)offset+=1+Math.abs(road.ring[offset])*2
+   }
   }
- }else warning+='路邊格載入失敗，請重整。'
+  taipeiLoaded=true
+ }).catch(error=>{taipeiFailed=true;taipeiRequest=null;throw error})
+ return taipeiRequest
+}
+async function init(){
+ try{
+  const data=await load('lots.json')
+  for(const [city,rows] of Object.entries(data)){
+   if(city==='停車彎')for(const [name,num] of rows)bays.push({city:'新北市',type:city,name,num,key:norm('新北市'+name)})
+   else for(const [name,addr,num,y,x] of rows)lots.push({city,name,addr,num,pos:[y,x],type:'路外場',key:norm(city+name+addr)})
+  }
+ }catch{warning+='場站載入失敗，請重整。'}
  ready=true
  if(query.value)search();else if(city.value||kind.value)filter();else draw()
  if(startupNote&&!query.value&&!city.value&&!kind.value)statusText(startupNote)

@@ -1,5 +1,5 @@
 // Coordinates stay in the browser. Decode the shared TopoJSON arcs once.
-function makeLocator([transform,arcs,towns]){
+function makeLocator([transform,arcs,towns],buffer=60){
  const paths=arcs.map(a=>{
   let x=0,y=0
   return a.map(([dx,dy])=>[(x+=dx)*transform.scale[0]+transform.translate[0],(y+=dy)*transform.scale[1]+transform.translate[1]])
@@ -22,6 +22,7 @@ function makeLocator([transform,arcs,towns]){
     let [a,b]=ring[ring.length-1]
     for(const [x,y] of ring){
      if((y>lat)!==(b>lat)&&lng<(a-x)*(lat-y)/(b-y)+x)inside=!inside
+     if(!buffer){a=x;b=y;continue}
      const u=(x-lng)*mx,v=(y-lat)*110574,dx=(a-x)*mx,dy=(b-y)*110574
      const t=Math.min(1,Math.max(0,-(u*dx+v*dy)/(dx*dx+dy*dy||1)))
      nearest=Math.min(nearest,(u+t*dx)**2+(v+t*dy)**2)
@@ -29,7 +30,7 @@ function makeLocator([transform,arcs,towns]){
     }
    }
    if(!inside)continue
-   if(nearest<(accuracy+60)**2)return {warning:'接近行政界線或海岸，請核對所在區與現場標示。'}
+   if(nearest<(accuracy+buffer)**2)return {warning:'接近行政界線或海岸，請核對所在區與現場標示。'}
    const {city,district}=s
    const note={
     臺北市:'公有路邊收費機車格可斜停兩格，免費格未納入。',

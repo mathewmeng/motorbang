@@ -25,6 +25,41 @@ assert(polygons>taipei.count*.999)
 console.log('Verified official outlines',polygons)
 assert.equal(seen.size,taipei.count)
 assert(seen.size>200000&&/^\d{8}$/.test(taipei.date))
+const taichung=require('../scooter/taichung-street/index.json')
+const tcDir='scooter/taichung-street/'
+const tcRoads=new Set()
+let tcTotal=0
+assert.match(taichung.version,/^[a-f0-9]{16}$/)
+for(const [tile,[count,y,x]] of Object.entries(taichung.tiles)){
+ assert.match(tile,/^24\d\d-120\d\d$/)
+ assert([y,x].every(v=>Number.isInteger(v)&&v>=0&&v<10000))
+ let tileTotal=0
+ const raw=fs.readFileSync(tcDir+tile+'.json','utf8')
+ assert(Buffer.byteLength(raw)<250001)
+ for(const [road,xy,packed] of JSON.parse(raw)){
+  tcRoads.add(road)
+  assert.equal(xy.length%2,0)
+  assert(xy.every(v=>Number.isInteger(v)&&v>=0&&v<10000))
+  const ring=Buffer.from(packed,'base64')
+  let offset=0
+  for(let i=0;i<xy.length;i+=2){
+   const n=Math.abs(ring.readInt8(offset))
+   assert(n>=3&&n<=32)
+   offset+=1+n*2
+   tileTotal++
+  }
+  assert.equal(offset,ring.length)
+ }
+ assert.equal(tileTotal,count)
+ tcTotal+=tileTotal
+}
+assert.equal(tcTotal,taichung.count)
+const tcSearch=require('../scooter/taichung-street/roads.json')
+assert.deepEqual(new Set(tcSearch.map(([name])=>name)),tcRoads)
+assert.deepEqual(new Set(tcSearch.map(([name])=>name.split(' ')[0])),
+ new Set(['中區','東區','西區','南區','北區','西屯區','南屯區','北屯區']))
+assert(tcSearch.some(([name])=>name.includes('福星路')))
+console.log('Verified Taichung street tiles',tcTotal)
 const locate=require('./locate.cjs')(require('./borders.cjs'))
 for(const city of ['臺北市','新北市','臺中市','臺南市','高雄市','宜蘭縣','停車彎']){
  const rows=lots[city]

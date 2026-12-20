@@ -1,5 +1,5 @@
 // Use the same Leaflet projection for the street paint, markers and hit tests.
-function parkingArt(map,layer,slots,visible,openPoint,zoom,cells){
+function parkingArt(map,layer,slots,visible,openPoint,zoom,cells,overview){
  const size=map.getSize(),corner=map.containerPointToLayerPoint([0,0]).add(map.getPixelOrigin())
  const project=pos=>map.project(pos,zoom).subtract(corner)
  const occupied=[]
@@ -24,14 +24,14 @@ function parkingArt(map,layer,slots,visible,openPoint,zoom,cells){
   badge(p.pos,'garage',many?'P '+group.length:'P',many?group.length+' 處路外場':p.name+' · '+p.num+' 格',
    ()=>many?map.fitBounds(group.map(g=>g.pos),{maxZoom:17}):openPoint(p),many?52:30,30)
  }
- if(zoom<17){
+ if(zoom<17||overview){
   for(const {pos,x,y,cx,cy,n} of [...cells.values()].sort((a,b)=>b.n-a.n)){
    const width=n>=10000?80:68
    const spots=[[x,y],[cx,cy],[cx,cy+21],[cx,cy-21],[cx+22,cy],[cx-22,cy]]
    const at=spots.find(([a,b])=>reserve(a,b,width,30))
    if(at)badge(map.containerPointToLatLng(at),'area','<span>▥</span>'+n.toLocaleString(),n+' 格路邊格，點按放大',()=>map.setView(pos,Math.min(18,zoom+2),{animate:false}),width,30)
   }
-  return
+  if(zoom<17)return
  }
  if(!slots.length)return
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
