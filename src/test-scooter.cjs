@@ -73,6 +73,12 @@ for(const city of ['臺北市','新北市','臺中市','臺南市','高雄市','
  }
 }
 const home=fs.readFileSync('index.html','utf8'),page=fs.readFileSync('scooter/index.html','utf8')
+const arcades=require('./keelung-arcades.json')
+assert.deepEqual(arcades.sections.map(([id])=>id),Array.from({length:87},(_,i)=>i+1))
+assert.equal(new Set(arcades.sections.map(([,district])=>district)).size,7)
+assert.match(arcades.sections.find(([id])=>id===12)[3],/仁二路1號至127號單號側/)
+assert.match(arcades.sections.find(([id])=>id===86)[3],/15號除外/)
+assert(page.includes('騎樓（基隆）')&&arcades.sources.every(url=>page.includes(url)))
 for(const url of ['scooter/','motorbang/motorparkingv3.html'])assert(home.includes('href="'+url+'"'))
 assert(page.includes('rel="canonical" href="https://soulmeng.com/motorbang/scooter/"'))
 assert.equal(JSON.parse(page.match(/<script type="application\/ld\+json">([^<]+)/)[1]).url,'https://soulmeng.com/motorbang/scooter/')

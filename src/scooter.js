@@ -5,8 +5,12 @@ const map=L.map('map',{preferCanvas:true,minZoom:8,maxZoom:22}).setView([25.0417
 creamMap(map)($('#baseChoice'))
 const layer=L.layerGroup().addTo(map),lots=[],roads=[],bays=[],grid=new Map()
 const taichung=taichungStreet(load,draw)
-const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
+const centers={'臺北市':[25.0417,121.5436],'新北市':[25.014,121.464],'基隆市':[25.129,121.744],'臺中市':[24.144,120.678],'臺南市':[22.994,120.204],'高雄市':[22.631,120.302],'宜蘭縣':[24.754,121.758]}
 const norm=s=>s.replace(/台/g,'臺').replace(/\s/g,'').replace(/[一二三四五六七八九](?=段)/g,c=>'一二三四五六七八九'.indexOf(c)+1).toLowerCase()
+const arcades=keelungArcades.sections.map(([,district,name,addr,lookup])=>({
+ city:'基隆市',type:'騎樓',district,name,addr,lookup,
+ key:norm('基隆市'+district+addr+'騎樓')
+}))
 const matches=p=>(!city.value||p.city===city.value)&&(!kind.value||p.type===kind.value)&&(!term||p.key.includes(term))
 let resultsOnMap=false,term='',warning='',ready=false,searchRequest=0,taichungDetails=[]
 let taipeiRequest,taipeiLoaded=false,taipeiFailed=false
@@ -37,6 +41,7 @@ const label=p=>p.type+' · '+p.name
 const detail=p=>{
  if(p.type==='路邊格')return p.city+'路邊機車格（格位中心）'
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
+ if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
  const liveText=p.liveStatus?p.liveStatus.label+'（總 '+p.num+' 格）':p.num+' 格'
  return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
 }
@@ -62,13 +67,26 @@ function renderList(rows,title){
  statusText(warning+title)
  panel.replaceChildren()
  toggle.hidden=!!term&&!rows.length
+ if(rows.some(p=>p.type==='騎樓')){
+  const note=document.createElement('p'),source=document.createElement('a')
+  note.className='arcade-note'
+  note.textContent='基隆騎樓開放範圍以公告門牌及現場標示為準。查地址會開啟路段參考位置。'
+  source.textContent='市府公告 ↗';source.href=keelungArcades.sources[1];source.target='_blank';source.rel='noopener'
+  note.append(' ',source)
+  panel.append(note)
+ }
  let i=0
  function more(){
   const end=Math.min(i+35,rows.length)
   for(;i<end;i++){
-   const p=rows[i],btn=document.createElement('button'),b=document.createElement('strong'),s=document.createElement('span')
+   const p=rows[i],isArcade=p.type==='騎樓'
+   const btn=document.createElement(isArcade?'a':'button'),b=document.createElement('strong'),s=document.createElement('span')
    b.textContent=label(p);s.textContent=detail(p)+(p.pos?' · 距圖心 '+Math.round(map.distance(map.getCenter(),p.pos))+' 公尺':' ↗')
-   btn.append(b,s);btn.onclick=()=>openPoint(p);panel.append(btn)
+   if(isArcade){
+    btn.className='arcade-result';btn.target='_blank';btn.rel='noopener'
+    btn.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.city+p.district+p.lookup)
+   }else btn.onclick=()=>openPoint(p)
+   btn.append(b,s);panel.append(btn)
   }
   if(i<rows.length){const btn=document.createElement('button');btn.textContent='顯示更多';btn.onclick=()=>{btn.remove();more()};panel.append(btn)}
  }
@@ -151,6 +169,12 @@ function draw(){
  const list=[...visible,...byRoad.values()].sort((a,b)=>dist(c,a)-dist(c,b))
  const addresses=bays.filter(matches)
  if(kind.value==='停車彎'||term||city.value==='新北市')list.push(...addresses)
+ const sections=city.value==='基隆市'?arcades.filter(matches):[]
+ list.push(...sections)
+ if(kind.value==='騎樓'||city.value==='基隆市'&&!kind.value){
+  renderList(list,'基隆公告開放騎樓 '+sections.length+' 處')
+  return
+ }
  const overview=!term&&local.overview.length
  const streetNote=(local.message?' · '+local.message:'')+(nearTaipei&&!taipeiLoaded?(taipeiFailed?' · 臺北圖資載入失敗，請重整。':' · 正在讀取臺北圖資…'):'')
  const streetCount=overview?'臺中區域格數，點按放大':n+' 格'+(n?(z<19?'（點格數放大）':'（單格）'):'')
@@ -158,6 +182,7 @@ function draw(){
 }
 map.on('moveend',draw)
 map.on('click',e=>{
+ if(kind.value==='騎樓')return
  let best,d=Infinity
  streetPoints(e.latlng.toBounds(200),(y,x,road)=>{
   const m=map.distance(e.latlng,[y,x]);if(m<d){best={...road,pos:[y,x]};d=m}
@@ -176,7 +201,7 @@ async function search(){
  statusText('搜尋路段中…')
  const [tpe,tc]=await Promise.allSettled([taipeiEnabled()?loadTaipei():null,taichungEnabled()?taichung.search():null])
  if(id!==searchRequest||term!==norm(query.value))return
- const found=[...lots,...roads,...bays,...(tc.value||[])].filter(matches)
+ const found=[...lots,...roads,...bays,...(tc.value||[]),...arcades].filter(matches)
  const searchNote=(tpe.status==='rejected'?' · 臺北路名暫時無法搜尋':'')+(tc.status==='rejected'?' · 臺中路名暫時無法搜尋':'')
  if(!found.length){draw();resultsOnMap=true;renderList([],'查無結果'+searchNote);show(true);return}
  const result=found.map(p=>{
@@ -189,7 +214,8 @@ async function search(){
   return {...p,pos:best}
  }).sort((a,b)=>(a.pos?dist(c,a):Infinity)-(b.pos?dist(c,b):Infinity))
  if(result[0].pos)map.setView(result[0].pos,17,{animate:false})
- draw();resultsOnMap=true;renderList(result,'符合 '+result.length+' 筆 · 路邊格依路段分組'+searchNote);show(true)
+ const grouped=result.some(p=>p.type==='路邊格')?' · 路邊格依路段分組':''
+ draw();resultsOnMap=true;renderList(result,'符合 '+result.length+' 筆'+grouped+searchNote);show(true)
 }
 $('form').onsubmit=e=>{e.preventDefault();search()}
 query.oninput=()=>{if(!query.value&&nav.active())nav.close()}
@@ -197,6 +223,7 @@ function filter(){
  map.closePopup()
  if(kind.value==='路邊格'&&city.value!=='臺北市'&&city.value!=='臺中市')city.value=''
  if(kind.value==='停車彎')city.value='新北市'
+ if(kind.value==='騎樓')city.value='基隆市'
  if(query.value){search();return}
  term=''
  if(city.value){
@@ -204,10 +231,11 @@ function filter(){
   const zoom=city.value==='臺北市'&&roadside?17:city.value==='臺中市'&&roadside?16:14
   map.setView(centers[city.value],zoom,{animate:false})
  }
- draw();show(kind.value==='停車彎')
+ draw();show(kind.value==='停車彎'||city.value==='基隆市'&&(!kind.value||kind.value==='騎樓'))
 }
 city.onchange=()=>{
  if(kind.value==='停車彎'&&city.value!=='新北市'||kind.value==='路邊格'&&city.value&&!['臺北市','臺中市'].includes(city.value))kind.value=''
+ if(kind.value==='騎樓'&&city.value!=='基隆市')kind.value=''
  filter()
 };kind.onchange=filter
 let startupNote=''
@@ -252,10 +280,20 @@ async function init(){
  }catch{warning+='場站載入失敗，請重整。'}
  syncLiveLots()
  ready=true
- if(query.value)search();else if(city.value||kind.value)filter();else draw()
+ if(location.hash==='#keelung')showKeelung()
+ else if(query.value)search();else if(city.value||kind.value)filter();else draw()
  if(startupNote&&!query.value&&!city.value&&!kind.value)statusText(startupNote)
 }
 init()
 if(!query.value&&!location.hash)gps(false)
 if(location.hash==='#near')gps()
-window.addEventListener('hashchange',()=>{if(location.hash==='#near')gps()})
+function showKeelung(){
+ nav.close()
+ query.value=''
+ city.value='基隆市';kind.value='騎樓'
+ filter()
+}
+window.addEventListener('hashchange',()=>{
+ if(location.hash==='#near')gps()
+ if(location.hash==='#keelung'&&ready)showKeelung()
+})
