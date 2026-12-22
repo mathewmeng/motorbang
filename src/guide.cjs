@@ -17,7 +17,8 @@ function meta(title, desc, url, type='WebPage'){
 <meta property="og:image" content="${image}">
 <meta property="og:image:alt" content="摩托幫 Motor Bang 安全帽貓標誌">
 <meta name="twitter:card" content="summary">
-<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>`
+<script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ea096c21e082446a86738b4922bc11c0"}'></script>`
 }
 const mapMeta=meta('重機停車地圖｜雙北、台中、高雄｜找附近紅黃牌停車場與格位｜摩托幫','搜尋台北、新北、台中及高雄大型重機停車場，依距離、格種或收藏查找，開啟導航並核對各縣市路邊機車格規定。',map)
 function homePage(title,desc){
