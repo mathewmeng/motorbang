@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="摩托幫免費路邊停車費查詢：支援全台 21 縣市（六都快速查詢），可把常用車牌記在自己手機瀏覽器，下次一鍵查詢，免登入免金流。">
+  <link rel="canonical" href="https://soulmeng.com/motorbang/parkingfee/">
+  <meta property="og:title" content="路邊停車費查詢｜摩托幫">
+  <meta property="og:description" content="免登入、免金流，查全台 21 縣市路邊停車待繳單，常用車牌只存在你的手機瀏覽器。">
+  <meta property="og:image" content="https://soulmeng.com/motorbang/motorbang/motorbang.png?v=cat1">
+  <meta property="og:image:alt" content="摩托幫 Motor Bang 安全帽貓標誌">
+  <link rel="icon" href="../motorbang/mb.svg?v=cat1">
+  <title>路邊停車費查詢｜摩托幫</title>
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ea096c21e082446a86738b4922bc11c0"}'></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #392922; background: #fffaf0; font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    header { border-bottom: 1px solid #e8d9c6; background: #fffaf0; }
+    nav, main { width: min(100% - 2rem, 42rem); margin-inline: auto; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: .75rem 0; }
+    a { color: #922410; text-underline-offset: .2em; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #922410; outline-offset: .15em; }
+    .brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; font-weight: 750; text-decoration: none; }
+    .brand img { display: block; width: 2.5rem; height: 2.4rem; }
+    main { padding: 1.5rem 0 2.75rem; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 6vw, 2.35rem); line-height: 1.22; }
+    .lead { margin: .55rem 0 1.2rem; color: #6e584c; font-size: .95rem; }
+    .card { padding: 1.2rem; border: 1px solid #e8d9c6; border-radius: 1.1rem; background: #fffdf9; box-shadow: 0 10px 26px -20px rgba(57,41,34,.35); }
+    .card + .card { margin-top: 1rem; }
+    .field { margin-bottom: 1rem; }
+    .field:last-child { margin-bottom: 0; }
+    .label { display: block; font-size: .92rem; font-weight: 750; color: #392922; margin-bottom: .4rem; }
+    .opt { font-size: .8rem; font-weight: 500; color: #8c7467; margin-left: .35rem; }
+    .plate-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: .55rem; }
+    input[type="text"], select {
+      width: 100%; border: 1px solid #d9c6b0; border-radius: .75rem; background: #fff; color: #392922;
+      padding: .68rem .85rem; font: inherit; font-size: 1rem;
+    }
+    #plateInput { text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+    .pills { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .chip { appearance: none; border: 1px solid #dccab5; background: #fff; color: #4b382f; padding: .42rem .82rem; border-radius: 999px; font: inherit; font-size: .88rem; cursor: pointer; transition: all .15s ease; }
+    .chip:hover { border-color: #922410; }
+    .chip[aria-pressed="true"] { background: #922410; border-color: #922410; color: #fffaf0; font-weight: 650; }
+    .saved-wrap { margin-bottom: 1rem; padding: .85rem .9rem; border-radius: .9rem; background: #f9f1e4; border: 1px solid #eadbc7; }
+    .saved-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; font-size: .86rem; font-weight: 750; color: #5c4338; }
+    .saved-list { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .saved-chip { display: inline-flex; align-items: center; border: 1px solid #d5bfa6; border-radius: 999px; background: #fff; overflow: hidden; }
+    .saved-chip button { appearance: none; border: 0; background: transparent; color: #392922; font: inherit; font-size: .86rem; cursor: pointer; }
+    .saved-chip .saved-go { padding: .36rem .55rem .36rem .8rem; font-weight: 650; }
+    .saved-chip .saved-go:hover { background: #fef4e6; }
+    .saved-chip .saved-del { padding: .36rem .65rem .36rem .3rem; color: #9c7d6d; font-size: .9rem; line-height: 1; }
+    .saved-chip .saved-del:hover { color: #b42318; background: #fee4e2; }
+    .check-row { display: flex; align-items: center; gap: .45rem; font-size: .88rem; color: #5c4338; cursor: pointer; user-select: none; }
+    .check-row input { width: 1.05rem; height: 1.05rem; accent-color: #922410; }
+    .submit-btn {
+      width: 100%; appearance: none; border: 0; border-radius: 999px; background: #922410; color: #fffaf0;
+      padding: .85rem 1.2rem; font: inherit; font-size: 1rem; font-weight: 750; cursor: pointer;
+      transition: background .15s ease;
+    }
+    .submit-btn:hover { background: #7b1d0c; }
+    .submit-btn:disabled { opacity: .62; cursor: wait; }
+    .err { margin: .5rem 0 0; font-size: .88rem; color: #b42318; font-weight: 600; min-height: 1.2em; }
+    .privacy { margin: .65rem 0 0; font-size: .82rem; color: #7e675b; text-align: center; }
+    .hidden { display: none !important; }
+    .result-banner { padding: 1rem 1.1rem; border-radius: .95rem; margin-bottom: .9rem; border: 1px solid transparent; }
+    .result-banner h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
+    .result-banner p { margin: 0; font-size: .9rem; }
+    .banner-ok { background: #ecfdf3; border-color: #abefc6; color: #065f46; }
+    .banner-due { background: #fef3f2; border-color: #fecdca; color: #912018; }
+    .banner-warn { background: #fffaeb; border-color: #fedf89; color: #854d0e; margin-top: .8rem; }
+    .city-card { border: 1px solid #e8d9c6; border-radius: .9rem; padding: .9rem .95rem; background: #fff; margin-top: .75rem; }
+    .city-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .5rem; }
+    .city-head strong { font-size: 1rem; }
+    .city-sum { font-weight: 750; color: #922410; }
+    .bill-list { list-style: none; margin: 0 0 .7rem; padding: 0; border-top: 1px dashed #e8d9c6; }
+    .bill-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .7rem; padding: .48rem 0; border-bottom: 1px dashed #f0e6d8; font-size: .9rem; }
+    .bill-meta { color: #6e584c; font-size: .84rem; width: 100%; }
+    .btn-pay { display: inline-flex; align-items: center; justify-content: center; padding: .48rem .95rem; border-radius: 999px; background: #922410; color: #fffaf0; text-decoration: none; font-size: .86rem; font-weight: 700; }
+    .btn-pay:hover { background: #7b1d0c; }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; padding: .45rem .85rem; border-radius: 999px; border: 1px solid #dccab5; background: #fff; color: #392922; text-decoration: none; font-size: .84rem; font-weight: 650; }
+    .tips { margin: .9rem 0 0; padding: .8rem .9rem; border-radius: .85rem; background: #f9f1e4; font-size: .86rem; color: #5c4338; }
+    .tips ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+    details.all-cities { margin-top: .9rem; font-size: .88rem; color: #5c4338; }
+    details.all-cities summary { cursor: pointer; font-weight: 700; }
+    .status-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .4rem; margin-top: .6rem; }
+    .status-pill { padding: .35rem .55rem; border-radius: .6rem; border: 1px solid #e8d9c6; background: #fff; font-size: .82rem; display: flex; justify-content: space-between; gap: .3rem; }
+    .status-pill a { text-decoration: none; color: inherit; }
+    .tag-ok { color: #067647; font-weight: 700; }
+    .tag-due { color: #922410; font-weight: 700; }
+    .tag-err { color: #b54708; font-weight: 700; }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.4rem; }
+    @media (max-width: 520px) {
+      main { width: calc(100% - 1.25rem); }
+      .card { padding: 1.05rem .95rem; }
+      .plate-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav aria-label="摩托幫導覽">
+      <a class="brand" href="../"><img src="../motorbang/mb.svg?v=cat1" alt="">摩托幫</a>
+      <a href="../scooter/">白牌地圖</a>
+      <a href="../motorbang/motorparkingv3.html">紅黃牌地圖</a>
+      <a href="../report/">狀況回報</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>路邊停車費查詢</h1>
+    <p class="lead">串接全台 21 縣市官方公開資料，免登入、免金流；常用車牌只存在你的手機瀏覽器，下次一鍵就能查。</p>
+
+    <section class="card">
+      <div id="savedWrap" class="saved-wrap hidden">
+        <div class="saved-head">
+          <span>我的常用車牌（點一下直接查詢）</span>
+        </div>
+        <div id="savedList" class="saved-list"></div>
+      </div>
+
+      <form id="feeForm" novalidate>
+        <div class="field">
+          <label class="label" for="plateInput">車牌號碼</label>
+          <div class="plate-row">
+            <input id="plateInput" type="text" inputmode="text" autocomplete="off" maxlength="10" placeholder="例如 ABC-1234" required>
+            <input id="labelInput" type="text" maxlength="12" placeholder="暱稱（選填，如：白牌）">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">車種</span>
+          <div class="pills" data-group="type">
+            <button type="button" class="chip" aria-pressed="true" data-value="M">機車（白牌 / 紅黃牌）</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="C">汽車</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">查詢範圍<span class="opt">六都速度最快</span></span>
+          <div class="pills" data-group="scope">
+            <button type="button" class="chip" aria-pressed="true" data-value="six">六都</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="all">全台 21 縣市</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="city">指定縣市</button>
+          </div>
+        </div>
+
+        <div class="field hidden" id="cityField">
+          <label class="label" for="citySelect">選擇縣市</label>
+          <select id="citySelect">
+            <option value="臺北市">臺北市</option>
+            <option value="新北市">新北市</option>
+            <option value="桃園市">桃園市</option>
+            <option value="臺中市">臺中市</option>
+            <option value="臺南市">臺南市</option>
+            <option value="高雄市">高雄市</option>
+            <option value="基隆市">基隆市</option>
+            <option value="新竹市">新竹市</option>
+            <option value="新竹縣">新竹縣</option>
+            <option value="苗栗縣">苗栗縣</option>
+            <option value="彰化縣">彰化縣</option>
+            <option value="南投縣">南投縣</option>
+            <option value="雲林縣">雲林縣</option>
+            <option value="嘉義市">嘉義市</option>
+            <option value="嘉義縣">嘉義縣</option>
+            <option value="屏東縣">屏東縣</option>
+            <option value="宜蘭縣">宜蘭縣</option>
+            <option value="花蓮縣">花蓮縣</option>
+            <option value="臺東縣">臺東縣</option>
+            <option value="澎湖縣">澎湖縣</option>
+            <option value="金門縣">金門縣</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="check-row">
+            <input id="saveCheck" type="checkbox" checked>
+            <span>記住這組車牌（僅儲存在這台裝置的瀏覽器）</span>
+          </label>
+        </div>
+
+        <button id="queryBtn" type="submit" class="submit-btn">立即查詢</button>
+        <p id="errMsg" class="err" role="alert"></p>
+        <p class="privacy">車牌不會寫入摩托幫資料庫或傳送給其他用戶；請僅查詢本人或經同意之車牌。</p>
+      </form>
+    </section>
+
+    <section id="resultCard" class="card hidden" aria-live="polite"></section>
+
+    <div class="footer-links">
+      <a class="btn-ghost" href="../">回摩托幫首頁</a>
+      <a class="btn-ghost" href="../report/">停車資訊回報</a>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = 'https://motorbang-parking-fee.mathew0504.workers.dev'
+    const STORAGE_KEY = 'mb_parkingfee_plates_v1'
+    const MAX_SAVED = 8
+
+    const state = {
+      type: 'M',
+      scope: 'six',
+    }
+
+    const plateInput = document.querySelector('#plateInput')
+    const labelInput = document.querySelector('#labelInput')
+    const cityField = document.querySelector('#cityField')
+    const citySelect = document.querySelector('#citySelect')
+    const saveCheck = document.querySelector('#saveCheck')
+    const queryBtn = document.querySelector('#queryBtn')
+    const errMsg = document.querySelector('#errMsg')
+    const resultCard = document.querySelector('#resultCard')
+    const savedWrap = document.querySelector('#savedWrap')
+    const savedList = document.querySelector('#savedList')
+    const feeForm = document.querySelector('#feeForm')
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+    }
+
+    function normalizePlate(raw) {
+      const s = String(raw || '').toUpperCase().replace(/\s+/g, '')
+      if (!/^[A-Z0-9]{2,4}-?[A-Z0-9]{2,4}$/.test(s)) return null
+      return s
+    }
+
+    function loadSaved() {
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+        return Array.isArray(list) ? list : []
+      } catch {
+        return []
+      }
+    }
+
+    function writeSaved(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_SAVED)))
+      } catch {}
+    }
+
+    function savePlate(plate, label, type) {
+      const list = loadSaved().filter(item => !(item.plate === plate && item.type === type))
+      list.unshift({ plate, label: String(label || '').trim().slice(0, 12), type })
+      writeSaved(list)
+      renderSaved()
+    }
+
+    function removePlate(plate, type) {
+      const list = loadSaved().filter(item => !(item.plate === plate && item.type === type))
+      writeSaved(list)
+      renderSaved()
+    }
+
+    function setGroup(groupName, value) {
+      state[groupName] = value
+      document.querySelectorAll(`[data-group="${groupName}"] .chip`).forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.value === value ? 'true' : 'false')
+      })
+      if (groupName === 'scope') {
+        cityField.classList.toggle('hidden', value !== 'city')
+      }
+    }
+
+    document.querySelectorAll('[data-group]').forEach(group => {
+      const name = group.dataset.group
+      group.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setGroup(name, btn.dataset.value)
+          errMsg.textContent = ''
+        })
+      })
+    })
+
+    function renderSaved() {
+      const list = loadSaved()
+      if (!list.length) {
+        savedWrap.classList.add('hidden')
+        savedList.innerHTML = ''
+        return
+      }
+      savedWrap.classList.remove('hidden')
+      savedList.innerHTML = list.map((item, idx) => {
+        const typeLabel = item.type === 'C' ? '汽車' : '機車'
+        const namePart = item.label ? `${escapeHtml(item.label)} · ` : ''
+        return `
+          <span class="saved-chip">
+            <button type="button" class="saved-go" data-idx="${idx}">${namePart}${escapeHtml(item.plate)} (${typeLabel})</button>
+            <button type="button" class="saved-del" data-del="${idx}" aria-label="移除 ${escapeHtml(item.plate)}">×</button>
+          </span>
+        `
+      }).join('')
+
+      savedList.querySelectorAll('.saved-go').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = loadSaved()[Number(btn.dataset.idx)]
+          if (!item) return
+          plateInput.value = item.plate
+          labelInput.value = item.label || ''
+          setGroup('type', item.type === 'C' ? 'C' : 'M')
+          runQuery()
+        })
+      })
+
+      savedList.querySelectorAll('.saved-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = loadSaved()[Number(btn.dataset.del)]
+          if (!item) return
+          removePlate(item.plate, item.type)
+        })
+      })
+    }
+
+    function renderResult(data) {
+      const vehicleLabel = data.carType === 'C' ? '汽車' : '機車'
+      const unpaid = Array.isArray(data.unpaid) ? data.unpaid : []
+      const failed = Array.isArray(data.failed) ? data.failed : []
+      const results = Array.isArray(data.results) ? data.results : []
+
+      let html = ''
+      if (unpaid.length) {
+        html += `
+          <div class="result-banner banner-due">
+            <h2>查到 ${Number(data.totalCount)} 筆待繳，合計 $${Number(data.totalAmount)}</h2>
+            <p>車牌：<strong>${escapeHtml(data.plate)}</strong>（${vehicleLabel}）｜已查詢 ${Number(data.checkedCount)} 個縣市</p>
+          </div>
+        `
+        for (const c of unpaid) {
+          const items = [...(c.reminders || []), ...(c.bills || [])]
+          html += `
+            <div class="city-card">
+              <div class="city-head">
+                <strong>${escapeHtml(c.city)}</strong>
+                <span class="city-sum">${Number(c.totalCount)} 筆／$${Number(c.totalAmount)}</span>
+              </div>
+              <ul class="bill-list">
+                ${items.map(it => {
+                  const meta = [
+                    it.parkingDate ? `停車 ${escapeHtml(it.parkingDate)}` : '',
+                    it.dueDate ? `期限 ${escapeHtml(it.dueDate)}` : '',
+                    it.billNo ? `單號 ${escapeHtml(it.billNo)}` : '',
+                  ].filter(Boolean).join('｜')
+                  return `
+                    <li>
+                      <span>${escapeHtml(it.kind || '停車單')}</span>
+                      <strong>$${Number(it.amount || 0)}</strong>
+                      ${meta ? `<span class="bill-meta">${meta}</span>` : ''}
+                    </li>
+                  `
+                }).join('')}
+              </ul>
+              <a class="btn-pay" href="${escapeHtml(c.payUrl)}" target="_blank" rel="noopener">前往 ${escapeHtml(c.city)} 官方繳費頁</a>
+            </div>
+          `
+        }
+      } else {
+        html += `
+          <div class="result-banner banner-ok">
+            <h2>目前沒有查到待繳路邊停車費</h2>
+            <p>車牌：<strong>${escapeHtml(data.plate)}</strong>（${vehicleLabel}）｜已查詢 ${Number(data.checkedCount)} 個縣市</p>
+          </div>
+        `
+      }
+
+      if (failed.length) {
+        html += `
+          <div class="result-banner banner-warn">
+            <h2>以下 ${failed.length} 縣市本次連線逾時或異常（不能視為無欠費）</h2>
+            <p>${failed.map(f => `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener">${escapeHtml(f.city)}</a>`).join('、')} — 建議點縣市名稱前往官方網站確認。</p>
+          </div>
+        `
+      }
+
+      html += `
+        <div class="tips">
+          <strong>繳費小提醒</strong>
+          <ul>
+            <li>可直接用 <strong>LINE Pay「生活繳費 → 路邊停車費」</strong>或上方各縣市官方繳費頁繳納。</li>
+            <li>剛在超商繳完費，部分縣市可能尚未完成清帳，隔天再查會更準確。</li>
+            <li>不含連江縣（官方未提供統一查詢 API）。</li>
+          </ul>
+        </div>
+      `
+
+      if (results.length) {
+        html += `
+          <details class="all-cities" ${results.length <= 6 ? 'open' : ''}>
+            <summary>檢視本次各縣市查詢狀態（${results.length}）</summary>
+            <div class="status-grid">
+              ${results.map(r => {
+                let tag = '<span class="tag-ok">無待繳</span>'
+                if (r.status !== 'OK') tag = '<span class="tag-err">連線異常</span>'
+                else if (r.totalCount > 0) tag = `<span class="tag-due">${Number(r.totalCount)} 筆</span>`
+                return `<div class="status-pill"><a href="${escapeHtml(r.payUrl)}" target="_blank" rel="noopener">${escapeHtml(r.city)}</a>${tag}</div>`
+              }).join('')}
+            </div>
+          </details>
+        `
+      }
+
+      resultCard.innerHTML = html
+      resultCard.classList.remove('hidden')
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+
+    async function runQuery() {
+      errMsg.textContent = ''
+      const plate = normalizePlate(plateInput.value)
+      if (!plate) {
+        errMsg.textContent = '車牌格式看起來不太對，請輸入像 ABC-1234 或 123-ABC。'
+        plateInput.focus()
+        return
+      }
+      plateInput.value = plate
+
+      const scope = state.scope === 'city' ? citySelect.value : state.scope
+      const scopeText = state.scope === 'all' ? '全台 21 縣市' : (state.scope === 'city' ? citySelect.value : '六都')
+
+      if (saveCheck.checked) {
+        savePlate(plate, labelInput.value, state.type)
+      }
+
+      queryBtn.disabled = true
+      queryBtn.textContent = `查詢中（${scopeText}）...`
+
+      try {
+        const url = `${API_BASE}/fee?plate=${encodeURIComponent(plate)}&type=${encodeURIComponent(state.type)}&scope=${encodeURIComponent(scope)}`
+        const res = await fetch(url)
+        const data = await res.json()
+        if (!res.ok) {
+          throw new Error(data?.error || `HTTP ${res.status}`)
+        }
+        renderResult(data)
+      } catch (err) {
+        errMsg.textContent = '查詢失敗，請稍後再試（可能遇到網路不穩或政府網站暫時維護）。'
+      } finally {
+        queryBtn.disabled = false
+        queryBtn.textContent = '立即查詢'
+      }
+    }
+
+    feeForm.addEventListener('submit', (e) => {
+      e.preventDefault()
+      runQuery()
+    })
+
+    // 若 URL 帶 ?plate=ABC-1234 直接帶入
+    const params = new URLSearchParams(location.search)
+    if (params.get('plate')) {
+      plateInput.value = params.get('plate')
+    }
+    renderSaved()
+  </script>
+</body>
+</html>
