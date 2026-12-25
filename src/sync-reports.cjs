@@ -12,10 +12,10 @@
  *   - 舊版 5 欄 Google 表單：從「現場說明」中的【實測標籤：...】或關鍵字自動解析標籤
  *   - 新版擴充欄位：額外讀取「辨識方式」「室內遮雨」「月租資訊」「斜停規定」「審核狀態」
  *
- * 安全設計：
- *   - 自動略過含「【系統驗收測試】」的測試列
- *   - 只有「審核狀態」明確標記為 已核准 / approved / pass 才寫入正式 entries
- *   - 未審核項目僅輸出統計，不會自動污染正式地圖
+ * 安全設計（免人工審核模式）：
+ *   - 自動略過含「【系統驗收測試】」的測試列與重複回報
+ *   - 預設自動收錄有效回報寫入 motorbang/field-tags.json（免填「審核狀態」欄）
+ *   - 若未來想下架某筆回報，只要在「審核狀態」填入 拒絕 / 隱藏 / reject / hide / spam 即可自動排除
  */
 
 const fs = require('node:fs')
@@ -158,14 +158,14 @@ function parseDate(raw) {
   return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`
 }
 
-function isApproved(raw) {
+function isRejected(raw) {
   const s = String(raw || '').trim().toLowerCase()
-  return ['已核准', '核准', '通過', '已通過', 'approved', 'approve', 'pass', 'yes', 'y'].includes(s)
+  return ['拒絕', '已拒絕', '駁回', '隱藏', '已隱藏', '下架', '刪除', 'reject', 'rejected', 'hide', 'hidden', 'spam', 'delete', 'no', 'n'].includes(s)
 }
 
 function parseReportsCsv(csvText) {
   const table = parseCsv(csvText)
-  if (table.length < 2) return { approved: [], pending: [], skipped: 0 }
+  if (table.length < 2) return { entries: [], rejected: 0, skipped: 0 }
 
   const headers = table[0]
   const cTime = findCol(headers, ['時間戳記', 'timestamp', 'date'])
@@ -179,8 +179,9 @@ function parseReportsCsv(csvText) {
   const cAngled = findCol(headers, ['斜停規定', '斜停', 'angled'])
   const cStatus = findCol(headers, ['審核狀態', '狀態', 'status'])
 
-  const approved = []
-  const pending = []
+  const entries = []
+  const seen = new Set()
+  let rejected = 0
   let skipped = 0
 
   for (let i = 1; i < table.length; i++) {
@@ -188,6 +189,12 @@ function parseReportsCsv(csvText) {
     const rawLine = r.join(' ')
     if (rawLine.includes(TEST_MARKER)) {
       skipped++
+      continue
+    }
+
+    const statusRaw = cStatus >= 0 ? r[cStatus] : ''
+    if (isRejected(statusRaw)) {
+      rejected++
       continue
     }
 
@@ -211,7 +218,14 @@ function parseReportsCsv(csvText) {
     const vehicleRaw = cVehicle >= 0 ? r[cVehicle] || '' : ''
     const vehicle = /白牌/.test(vehicleRaw) ? 'scooter' : /紅黃牌|重機/.test(vehicleRaw) ? 'motorcycle' : 'unknown'
 
-    const entry = {
+    const dedupeKey = `${vehicle}|${place.toLowerCase()}|${cleanNote.toLowerCase()}`
+    if (seen.has(dedupeKey)) {
+      skipped++
+      continue
+    }
+    seen.add(dedupeKey)
+
+    entries.push({
       place,
       vehicle,
       kind: cKind >= 0 ? r[cKind] || '' : '',
@@ -219,25 +233,19 @@ function parseReportsCsv(csvText) {
       note: cleanNote,
       reportedAt: (cTime >= 0 ? parseDate(r[cTime]) : null) || new Date().toISOString().slice(0, 10),
       source: 'community_report',
-    }
-
-    const statusRaw = cStatus >= 0 ? r[cStatus] : ''
-    if (isApproved(statusRaw)) {
-      approved.push(entry)
-    } else {
-      pending.push(entry)
-    }
+    })
   }
 
-  return { approved, pending, skipped }
+  return { entries, rejected, skipped }
 }
 
-function buildPayload(approved, updatedAt = new Date().toISOString().slice(0, 10)) {
+function buildPayload(entries, updatedAt = new Date().toISOString().slice(0, 10)) {
   return {
     schema: 1,
+    reviewMode: 'auto',
     updatedAt,
     tagGlossary: GLOSSARY,
-    entries: approved,
+    entries,
   }
 }
 
@@ -262,19 +270,17 @@ function main() {
     return
   }
 
-  const { approved, pending, skipped } = parseReportsCsv(csvText)
-  console.log(`回報解析完成：已核准 ${approved.length} 筆、待審核 ${pending.length} 筆、略過測試/空白 ${skipped} 筆`)
-  if (pending.length) {
-    for (const p of pending) {
-      const tagSummary = Object.values(p.tags).join(', ') || '無標籤'
-      console.log(`  [待審核] ${p.reportedAt} | ${p.vehicle} | ${p.place} | 標籤: ${tagSummary}`)
-    }
+  const { entries, rejected, skipped } = parseReportsCsv(csvText)
+  console.log(`回報解析完成（免審核自動收錄）：收錄 ${entries.length} 筆、手動下架/拒絕 ${rejected} 筆、略過測試/空白/重複 ${skipped} 筆`)
+  for (const e of entries) {
+    const tagSummary = Object.values(e.tags).join(', ') || '無標籤'
+    console.log(`  [自動收錄] ${e.reportedAt} | ${e.vehicle} | ${e.place} | 標籤: ${tagSummary}`)
   }
 
   if (!dryRun) {
-    const payload = buildPayload(approved)
+    const payload = buildPayload(entries)
     fs.writeFileSync(outPath, JSON.stringify(payload, null, 2) + '\n')
-    console.log(`已寫入 ${outPath}（${approved.length} 筆已核准）`)
+    console.log(`已寫入 ${outPath}（共 ${entries.length} 筆）`)
   }
 }
 

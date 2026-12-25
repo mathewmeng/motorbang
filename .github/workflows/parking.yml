@@ -50,7 +50,7 @@ jobs:
         run: |
           git restore -- scooter/taipei-heat-profile.json || true
           echo "::warning::Taipei heat profile refresh failed. Keeping previous snapshot."
-      - name: Sync approved community field tags
+      - name: Sync community field tags (auto)
         env:
           REPORT_SHEET_CSV_URL: ${{ secrets.REPORT_SHEET_CSV_URL }}
         if: inputs.taichung_only != true && env.REPORT_SHEET_CSV_URL != ''

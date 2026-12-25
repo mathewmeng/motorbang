@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "reviewMode": "auto",
   "updatedAt": "2026-12-25",
   "tagGlossary": {
     "plate_recognition": {
@@ -25,5 +26,29 @@
       "not_applicable": "不適用"
     }
   },
-  "entries": []
+  "entries": [
+    {
+      "place": "https://maps.app.goo.gl/2FZe3Sstra3K7Wbs9?g_st=ic",
+      "vehicle": "motorcycle",
+      "kind": "新增停車點",
+      "tags": {},
+      "note": "自由時報停車大樓",
+      "reportedAt": "2026-12-18",
+      "source": "community_report"
+    },
+    {
+      "place": "南港車站地下停車場",
+      "vehicle": "motorcycle",
+      "kind": "新增停車點",
+      "tags": {
+        "plate_recognition": "rear",
+        "covered": "indoor",
+        "monthly_rental": "available",
+        "angled_parking": "dedicated"
+      },
+      "note": "他們有後車牌辨識，大型重機格、月租也不貴合理",
+      "reportedAt": "2026-12-19",
+      "source": "community_report"
+    }
+  ]
 }
