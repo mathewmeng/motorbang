@@ -55,6 +55,13 @@ jobs:
           REPORT_SHEET_CSV_URL: ${{ secrets.REPORT_SHEET_CSV_URL }}
         if: inputs.taichung_only != true && env.REPORT_SHEET_CSV_URL != ''
         run: node src/sync-reports.cjs
+      - name: Sync TDX static parking lots (missing cities)
+        env:
+          TDX_CLIENT_ID: ${{ secrets.TDX_CLIENT_ID }}
+          TDX_CLIENT_SECRET: ${{ secrets.TDX_CLIENT_SECRET }}
+        if: inputs.taichung_only != true && env.TDX_CLIENT_ID != '' && env.TDX_CLIENT_SECRET != ''
+        continue-on-error: true
+        run: node src/tdx-sync.cjs
       - if: inputs.taichung_only != true
         run: node src/build.cjs
       - if: inputs.taichung_only == true

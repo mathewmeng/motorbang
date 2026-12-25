@@ -12,37 +12,56 @@
   <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ea096c21e082446a86738b4922bc11c0"}'></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; color: #392922; background: #fffaf0; font: 16px/1.6 system-ui, sans-serif; }
-    header { border-bottom: 1px solid #e8d9c6; }
-    nav, main { width: min(100% - 2rem, 46rem); margin-inline: auto; }
+    body { margin: 0; color: #392922; background: #fffaf0; font: 16px/1.6 system-ui, -apple-system, "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+    header { border-bottom: 1px solid #e8d9c6; background: #fffaf0; }
+    nav, main { width: min(100% - 2rem, 42rem); margin-inline: auto; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; padding: .75rem 0; }
     a { color: #922410; text-underline-offset: .2em; }
-    a:focus-visible { outline: 3px solid #922410; outline-offset: .2em; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #922410; outline-offset: .15em; }
     .brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; font-weight: 750; text-decoration: none; }
     .brand img { display: block; width: 2.5rem; height: 2.4rem; }
-    main { padding: 1.5rem 0 2rem; }
-    h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.65rem); line-height: 1.22; }
-    p { margin: .7rem 0 1rem; }
-    iframe { display: block; width: 100%; height: clamp(32rem, 74dvh, 58rem); border: 1px solid #e8d9c6; border-radius: 1rem; background: white; }
-    .tag-card { margin: 0 0 1.25rem; padding: 1rem 1.1rem; border: 1px solid #e8d9c6; border-radius: 1rem; background: #fffdf8; }
-    .tag-card h2 { margin: 0 0 .35rem; font-size: 1.05rem; color: #392922; }
-    .tag-card .hint { margin: 0 0 .85rem; font-size: .9rem; color: #70594d; }
-    .tag-group { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .65rem; }
-    .tag-group:last-of-type { margin-bottom: .8rem; }
-    .tag-label { width: 5.2rem; font-size: .88rem; font-weight: 700; color: #5c4338; flex: none; }
-    .chip { appearance: none; border: 1px solid #dccab5; background: white; color: #4b382f; padding: .34rem .72rem; border-radius: 999px; font: inherit; font-size: .86rem; cursor: pointer; transition: all .15s ease; }
+    main { padding: 1.5rem 0 2.5rem; }
+    h1 { margin: 0; font-size: clamp(1.75rem, 6vw, 2.45rem); line-height: 1.22; }
+    .lead { margin: .55rem 0 1.25rem; color: #6e584c; font-size: .96rem; }
+    .card { padding: 1.25rem 1.2rem; border: 1px solid #e8d9c6; border-radius: 1.1rem; background: #fffdf9; box-shadow: 0 10px 26px -20px rgba(57,41,34,.35); }
+    .field { margin-bottom: 1.15rem; }
+    .field:last-child { margin-bottom: 0; }
+    .label { display: block; font-size: .93rem; font-weight: 750; color: #392922; margin-bottom: .45rem; }
+    .req { color: #922410; margin-left: .2rem; }
+    .opt { font-size: .82rem; font-weight: 500; color: #8c7467; margin-left: .3rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .chip { appearance: none; border: 1px solid #dccab5; background: #fff; color: #4b382f; padding: .42rem .82rem; border-radius: 999px; font: inherit; font-size: .88rem; cursor: pointer; transition: all .15s ease; }
     .chip:hover { border-color: #922410; }
     .chip[aria-pressed="true"] { background: #922410; border-color: #922410; color: #fffaf0; font-weight: 650; }
-    .tag-output { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; padding: .6rem .75rem; border-radius: .75rem; background: #f8eee0; border: 1px dashed #d5bda2; }
-    .tag-output code { flex: 1 1 14rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84rem; color: #392922; word-break: break-all; }
-    .copy-btn { appearance: none; border: 0; border-radius: 999px; background: #392922; color: #fffaf0; padding: .4rem .88rem; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
-    .copy-btn:hover { background: #543d33; }
-    .copy-btn:disabled { opacity: .45; cursor: default; }
+    .tag-box { padding: .85rem .9rem; border-radius: .9rem; background: #f9f1e4; border: 1px solid #eadbc7; }
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .55rem; }
+    .tag-row:last-child { margin-bottom: 0; }
+    .tag-key { width: 4.9rem; flex: none; font-size: .85rem; font-weight: 700; color: #5c4338; }
+    .tag-row .chip { padding: .3rem .68rem; font-size: .84rem; }
+    input[type="text"], input[type="date"], textarea {
+      width: 100%; border: 1px solid #d9c6b0; border-radius: .75rem; background: #fff; color: #392922;
+      padding: .65rem .8rem; font: inherit; font-size: .95rem;
+    }
+    textarea { min-height: 6.2rem; resize: vertical; }
+    .submit-btn {
+      width: 100%; appearance: none; border: 0; border-radius: 999px; background: #922410; color: #fffaf0;
+      padding: .85rem 1.2rem; font: inherit; font-size: 1rem; font-weight: 750; cursor: pointer;
+      transition: transform .12s ease, background .15s ease;
+    }
+    .submit-btn:hover { background: #7b1d0c; }
+    .submit-btn:disabled { opacity: .6; cursor: wait; }
+    .err { margin: .55rem 0 0; font-size: .88rem; color: #b42318; font-weight: 600; min-height: 1.2em; }
+    .fallback { margin-top: 1rem; font-size: .84rem; color: #7e675b; text-align: center; }
+    .done { display: none; text-align: center; padding: 2rem 1.2rem; }
+    .done h2 { margin: 0 0 .5rem; color: #392922; }
+    .done p { margin: 0 0 1.2rem; color: #6e584c; }
+    .done .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+    .btn-ghost { display: inline-flex; align-items: center; justify-content: center; padding: .6rem 1.1rem; border-radius: 999px; border: 1px solid #dccab5; background: #fff; color: #392922; text-decoration: none; font-weight: 650; font-size: .92rem; cursor: pointer; }
+    .btn-line { display: inline-flex; align-items: center; justify-content: center; padding: .6rem 1.1rem; border-radius: 999px; background: #06c755; color: #fff; text-decoration: none; font-weight: 700; font-size: .92rem; }
     @media (max-width: 520px) {
-      main { width: 100%; }
-      h1, p, .tag-card { margin-inline: 1rem; }
-      iframe { border-inline: 0; border-radius: 0; }
-      .tag-label { width: 100%; }
+      main { width: calc(100% - 1.25rem); }
+      .card { padding: 1.05rem .95rem; }
+      .tag-key { width: 100%; }
     }
   </style>
 </head>
@@ -56,122 +75,227 @@
   </header>
   <main>
     <h1>停車資訊回報</h1>
-    <p>新增停車點，或回報入口、收費與停車規則異動。表單若未顯示，請<a id="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/viewform">直接開啟 Google 表單</a>。</p>
-    <section class="tag-card" aria-label="實測標籤快速產生器">
-      <h2>實測標籤（選填，自動整理實測情報）</h2>
-      <p class="hint">點選現場實測條件後，複製下方標籤貼在表單「現場說明」最前面；未來 Google 表單新增對應欄位後也支援自動帶入。</p>
-      <div class="tag-group" data-group="plate">
-        <span class="tag-label">辨識方式</span>
-        <button type="button" class="chip" aria-pressed="false" data-value="後車牌辨識">後車牌辨識</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="前車牌辨識">前車牌辨識</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="磁扣 / 票卡">磁扣 / 票卡</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="人工管理">人工管理</button>
+    <p class="lead">填完一次直接送出，系統會自動寫入資料庫並在每週一更新（免複製貼上）。</p>
+
+    <form id="reportForm" class="card" novalidate>
+      <div class="field">
+        <span class="label">車種<span class="req">*</span></span>
+        <div class="pills" data-single="vehicle">
+          <button type="button" class="chip" aria-pressed="false" data-value="白牌一般機車">白牌一般機車</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="紅黃牌大型重機">紅黃牌大型重機</button>
+        </div>
       </div>
-      <div class="tag-group" data-group="covered">
-        <span class="tag-label">室內遮雨</span>
-        <button type="button" class="chip" aria-pressed="false" data-value="室內 / 有遮雨">室內 / 有遮雨</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="露天">露天</button>
+
+      <div class="field">
+        <label class="label" for="place">停車位置（縣市、場名、地址或地圖連結）<span class="req">*</span></label>
+        <input id="place" type="text" maxlength="450" placeholder="例如：臺北市南港車站地下停車場 或 Google 地圖連結" required>
       </div>
-      <div class="tag-group" data-group="monthly">
-        <span class="tag-label">月租資訊</span>
-        <button type="button" class="chip" aria-pressed="false" data-value="有月租">有月租</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="需排隊">需排隊</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="僅臨停">僅臨停</button>
+
+      <div class="field">
+        <span class="label">回報類型<span class="req">*</span></span>
+        <div class="pills" data-single="kind">
+          <button type="button" class="chip" aria-pressed="true" data-value="新增停車點">新增停車點</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="更正位置或入口">更正位置或入口</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="更正格種、收費或規則">更正格種、收費或規則</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="停車點已取消或暫停">停車點已取消或暫停</button>
+          <button type="button" class="chip" aria-pressed="false" data-value="其他">其他</button>
+        </div>
       </div>
-      <div class="tag-group" data-group="angled">
-        <span class="tag-label">斜停規定</span>
-        <button type="button" class="chip" aria-pressed="false" data-value="可斜停兩格">可斜停兩格</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="限一車一格">限一車一格</button>
-        <button type="button" class="chip" aria-pressed="false" data-value="有專屬重機格">有專屬重機格</button>
+
+      <div class="field">
+        <span class="label">現場實測標籤<span class="opt">選填，點選即可自動附在回報內</span></span>
+        <div class="tag-box">
+          <div class="tag-row" data-tag="plate">
+            <span class="tag-key">辨識方式</span>
+            <button type="button" class="chip" aria-pressed="false" data-value="後車牌辨識">後車牌辨識</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="前車牌辨識">前車牌辨識</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="磁扣 / 票卡">磁扣 / 票卡</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="人工管理">人工管理</button>
+          </div>
+          <div class="tag-row" data-tag="covered">
+            <span class="tag-key">室內遮雨</span>
+            <button type="button" class="chip" aria-pressed="false" data-value="室內 / 有遮雨">室內 / 有遮雨</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="露天">露天</button>
+          </div>
+          <div class="tag-row" data-tag="monthly">
+            <span class="tag-key">月租資訊</span>
+            <button type="button" class="chip" aria-pressed="false" data-value="有月租">有月租</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="需排隊">需排隊</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="僅臨停">僅臨停</button>
+          </div>
+          <div class="tag-row" data-tag="angled">
+            <span class="tag-key">斜停規定</span>
+            <button type="button" class="chip" aria-pressed="false" data-value="可斜停兩格">可斜停兩格</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="限一車一格">限一車一格</button>
+            <button type="button" class="chip" aria-pressed="false" data-value="有專屬重機格">有專屬重機格</button>
+          </div>
+        </div>
       </div>
-      <div class="tag-output">
-        <code id="tag-preview">尚未選擇標籤（可複選各項目）</code>
-        <button type="button" class="copy-btn" id="copy-tags" disabled>複製標籤</button>
+
+      <div class="field">
+        <label class="label" for="note">現場說明（收費、入口、月租價格、坡道等）<span class="opt">選填</span></label>
+        <textarea id="note" placeholder="例如：從市民大道入口下 B2，平日一小時 20 元、月租價格合理。"></textarea>
+      </div>
+
+      <div class="field">
+        <label class="label" for="obsDate">觀察日期<span class="opt">預設今天</span></label>
+        <input id="obsDate" type="date">
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">送出回報</button>
+      <p class="err" id="errMsg" role="alert"></p>
+      <p class="fallback">送出異常？也可以<a id="fallbackLink" href="https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/viewform" target="_blank" rel="noopener">改開原始 Google 表單</a>。</p>
+    </form>
+
+    <section id="doneCard" class="card done" aria-live="polite">
+      <h2>收到你的回報了！</h2>
+      <p>感謝幫下一位車友少繞一圈。資料已送入資料庫，將於每週一自動整理更新。</p>
+      <div class="actions">
+        <button type="button" class="btn-ghost" id="againBtn">再回報一筆</button>
+        <a class="btn-line" href="../line/">加入官方 LINE</a>
+        <a class="btn-ghost" href="../">回首頁</a>
       </div>
     </section>
-    <iframe id="report-form" title="摩托幫停車資訊回報表單" referrerpolicy="no-referrer"></iframe>
+
     <script>
-      // 未來若在 Google 表單新增對應欄位，填入 entry.XXXXXXXX 即可自動預填。
-      const TAG_ENTRY_IDS = {
-        plate: '',
-        covered: '',
-        monthly: '',
-        angled: '',
-      }
-      const link = document.querySelector('#form-link')
-      const baseHref = link.href
-      const details = new URLSearchParams(location.search)
-      const vehicle = details.get('vehicle')
-      const place = details.get('place')?.trim()
-      const selected = { plate: '', covered: '', monthly: '', angled: '' }
-
-      function updateFormUrl() {
-        const form = new URL(baseHref)
-        if (vehicle === 'scooter' || vehicle === 'motorcycle') {
-          form.searchParams.set('entry.647498854', vehicle === 'scooter' ? '白牌一般機車' : '紅黃牌大型重機')
-        }
-        if (place) form.searchParams.set('entry.1445585139', place.slice(0, 450))
-        if (details.get('kind') === 'new') form.searchParams.set('entry.1421207602', '新增停車點')
-        for (const [k, id] of Object.entries(TAG_ENTRY_IDS)) {
-          if (id && selected[k]) form.searchParams.set(id, selected[k])
-        }
-        if (form.search) form.searchParams.set('usp', 'pp_url')
-        link.href = form.href
-        const embedded = new URL(form.href)
-        embedded.searchParams.set('embedded', 'true')
-        document.querySelector('#report-form').src = embedded.href
+      const FORM_RESPONSE_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/formResponse'
+      const FORM_VIEW_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/viewform'
+      const ENTRY = {
+        vehicle: 'entry.647498854',
+        place: 'entry.1445585139',
+        kind: 'entry.1421207602',
+        note: 'entry.2104152416',
       }
 
-      const preview = document.querySelector('#tag-preview')
-      const copyBtn = document.querySelector('#copy-tags')
-      let currentText = ''
-
-      function renderTags() {
-        const values = Object.values(selected).filter(Boolean)
-        if (values.length) {
-          currentText = '【實測標籤：' + values.join('｜') + '】'
-          preview.textContent = currentText
-          copyBtn.disabled = false
-        } else {
-          currentText = ''
-          preview.textContent = '尚未選擇標籤（可複選各項目）'
-          copyBtn.disabled = true
-        }
+      const state = {
+        vehicle: '',
+        kind: '新增停車點',
+        tags: { plate: '', covered: '', monthly: '', angled: '' },
       }
 
-      document.querySelectorAll('.tag-group').forEach(group => {
-        const key = group.dataset.group
-        group.querySelectorAll('.chip').forEach(chip => {
-          chip.addEventListener('click', () => {
-            const active = chip.getAttribute('aria-pressed') === 'true'
-            group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'))
-            if (!active) {
-              chip.setAttribute('aria-pressed', 'true')
-              selected[key] = chip.dataset.value
-            } else {
-              selected[key] = ''
-            }
-            renderTags()
-            if (TAG_ENTRY_IDS[key]) updateFormUrl()
+      const placeEl = document.querySelector('#place')
+      const noteEl = document.querySelector('#note')
+      const dateEl = document.querySelector('#obsDate')
+      const errEl = document.querySelector('#errMsg')
+      const formEl = document.querySelector('#reportForm')
+      const doneEl = document.querySelector('#doneCard')
+      const submitBtn = document.querySelector('#submitBtn')
+      const fallbackLink = document.querySelector('#fallbackLink')
+
+      // 預設今天（臺灣時區）
+      dateEl.value = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+
+      function setSingle(groupName, value) {
+        state[groupName] = value
+        document.querySelectorAll(`[data-single="${groupName}"] .chip`).forEach(btn => {
+          btn.setAttribute('aria-pressed', btn.dataset.value === value ? 'true' : 'false')
+        })
+      }
+
+      document.querySelectorAll('[data-single]').forEach(group => {
+        const name = group.dataset.single
+        group.querySelectorAll('.chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            setSingle(name, btn.dataset.value)
+            errEl.textContent = ''
           })
         })
       })
 
-      copyBtn.addEventListener('click', async () => {
-        if (!currentText) return
+      document.querySelectorAll('[data-tag]').forEach(group => {
+        const key = group.dataset.tag
+        group.querySelectorAll('.chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const active = btn.getAttribute('aria-pressed') === 'true'
+            group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'))
+            if (active) {
+              state.tags[key] = ''
+            } else {
+              btn.setAttribute('aria-pressed', 'true')
+              state.tags[key] = btn.dataset.value
+            }
+          })
+        })
+      })
+
+      // URL 預填相容既有地圖連結
+      const params = new URLSearchParams(location.search)
+      const qVehicle = params.get('vehicle')
+      if (qVehicle === 'scooter') setSingle('vehicle', '白牌一般機車')
+      if (qVehicle === 'motorcycle') setSingle('vehicle', '紅黃牌大型重機')
+      const qPlace = params.get('place')?.trim()
+      if (qPlace) placeEl.value = qPlace.slice(0, 450)
+      if (params.get('kind') === 'new') setSingle('kind', '新增停車點')
+
+      function updateFallback() {
+        const u = new URL(FORM_VIEW_URL)
+        if (state.vehicle) u.searchParams.set(ENTRY.vehicle, state.vehicle)
+        if (placeEl.value.trim()) u.searchParams.set(ENTRY.place, placeEl.value.trim())
+        if (state.kind) u.searchParams.set(ENTRY.kind, state.kind)
+        fallbackLink.href = u.href
+      }
+      updateFallback()
+      placeEl.addEventListener('input', updateFallback)
+
+      function composeNote() {
+        const parts = []
+        const picked = Object.values(state.tags).filter(Boolean)
+        if (picked.length) parts.push('【實測標籤：' + picked.join('｜') + '】')
+        const userNote = noteEl.value.trim()
+        if (userNote) parts.push(userNote)
+        const d = dateEl.value
+        if (d) parts.push('（觀察日期：' + d + '）')
+        return parts.join(' ').trim()
+      }
+
+      formEl.addEventListener('submit', async (ev) => {
+        ev.preventDefault()
+        errEl.textContent = ''
+        const place = placeEl.value.trim()
+        if (!state.vehicle) {
+          errEl.textContent = '請先選擇車種（白牌或紅黃牌）。'
+          return
+        }
+        if (!place) {
+          errEl.textContent = '請填寫停車位置或貼上 Google 地圖連結。'
+          placeEl.focus()
+          return
+        }
+        const finalNote = composeNote()
+        const body = new URLSearchParams()
+        body.set(ENTRY.vehicle, state.vehicle)
+        body.set(ENTRY.place, place)
+        body.set(ENTRY.kind, state.kind || '其他')
+        body.set(ENTRY.note, finalNote)
+
+        submitBtn.disabled = true
+        submitBtn.textContent = '送出中…'
         try {
-          await navigator.clipboard.writeText(currentText)
-          const old = copyBtn.textContent
-          copyBtn.textContent = '已複製！請貼到現場說明'
-          setTimeout(() => { copyBtn.textContent = old }, 2200)
+          await fetch(FORM_RESPONSE_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+            body: body.toString(),
+          })
+          formEl.style.display = 'none'
+          doneEl.style.display = 'block'
         } catch {
-          copyBtn.textContent = '請手動長按上方文字複製'
+          errEl.textContent = '送出失敗，請檢查網路或點下方連結改用 Google 表單。'
+        } finally {
+          submitBtn.disabled = false
+          submitBtn.textContent = '送出回報'
         }
       })
 
-      updateFormUrl()
+      document.querySelector('#againBtn').addEventListener('click', () => {
+        placeEl.value = ''
+        noteEl.value = ''
+        Object.keys(state.tags).forEach(k => { state.tags[k] = '' })
+        document.querySelectorAll('[data-tag] .chip').forEach(c => c.setAttribute('aria-pressed', 'false'))
+        doneEl.style.display = 'none'
+        formEl.style.display = 'block'
+      })
     </script>
-    <noscript><style>iframe { display: none; }</style></noscript>
   </main>
 </body>
 </html>

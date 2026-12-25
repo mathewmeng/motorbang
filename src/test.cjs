@@ -61,3 +61,4 @@ for(const p of tpe)for(const g of p.gates)assert(Math.hypot((g.lat-p.lat)*111320
 require('./test-scooter.cjs')
 require('./test-search.cjs')
 require('./test-field-tags.cjs')
+require('./test-tdx.cjs')
