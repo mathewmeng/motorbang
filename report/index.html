@@ -24,10 +24,25 @@
     h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.65rem); line-height: 1.22; }
     p { margin: .7rem 0 1rem; }
     iframe { display: block; width: 100%; height: clamp(32rem, 74dvh, 58rem); border: 1px solid #e8d9c6; border-radius: 1rem; background: white; }
+    .tag-card { margin: 0 0 1.25rem; padding: 1rem 1.1rem; border: 1px solid #e8d9c6; border-radius: 1rem; background: #fffdf8; }
+    .tag-card h2 { margin: 0 0 .35rem; font-size: 1.05rem; color: #392922; }
+    .tag-card .hint { margin: 0 0 .85rem; font-size: .9rem; color: #70594d; }
+    .tag-group { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .65rem; }
+    .tag-group:last-of-type { margin-bottom: .8rem; }
+    .tag-label { width: 5.2rem; font-size: .88rem; font-weight: 700; color: #5c4338; flex: none; }
+    .chip { appearance: none; border: 1px solid #dccab5; background: white; color: #4b382f; padding: .34rem .72rem; border-radius: 999px; font: inherit; font-size: .86rem; cursor: pointer; transition: all .15s ease; }
+    .chip:hover { border-color: #922410; }
+    .chip[aria-pressed="true"] { background: #922410; border-color: #922410; color: #fffaf0; font-weight: 650; }
+    .tag-output { display: flex; flex-wrap: wrap; gap: .55rem; align-items: center; padding: .6rem .75rem; border-radius: .75rem; background: #f8eee0; border: 1px dashed #d5bda2; }
+    .tag-output code { flex: 1 1 14rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .84rem; color: #392922; word-break: break-all; }
+    .copy-btn { appearance: none; border: 0; border-radius: 999px; background: #392922; color: #fffaf0; padding: .4rem .88rem; font: inherit; font-size: .84rem; font-weight: 650; cursor: pointer; }
+    .copy-btn:hover { background: #543d33; }
+    .copy-btn:disabled { opacity: .45; cursor: default; }
     @media (max-width: 520px) {
       main { width: 100%; }
-      h1, p { margin-inline: 1rem; }
+      h1, p, .tag-card { margin-inline: 1rem; }
       iframe { border-inline: 0; border-radius: 0; }
+      .tag-label { width: 100%; }
     }
   </style>
 </head>
@@ -42,22 +57,119 @@
   <main>
     <h1>停車資訊回報</h1>
     <p>新增停車點，或回報入口、收費與停車規則異動。表單若未顯示，請<a id="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSegd66oyNom4U272jeQiy3R0iNZTPjytUdMET_WDX4l9JyUpg/viewform">直接開啟 Google 表單</a>。</p>
+    <section class="tag-card" aria-label="實測標籤快速產生器">
+      <h2>實測標籤（選填，加速審核上架）</h2>
+      <p class="hint">點選現場實測條件後，複製下方標籤貼在表單「現場說明」最前面；未來 Google 表單新增對應欄位後也支援自動帶入。</p>
+      <div class="tag-group" data-group="plate">
+        <span class="tag-label">辨識方式</span>
+        <button type="button" class="chip" aria-pressed="false" data-value="後車牌辨識">後車牌辨識</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="前車牌辨識">前車牌辨識</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="磁扣 / 票卡">磁扣 / 票卡</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="人工管理">人工管理</button>
+      </div>
+      <div class="tag-group" data-group="covered">
+        <span class="tag-label">室內遮雨</span>
+        <button type="button" class="chip" aria-pressed="false" data-value="室內 / 有遮雨">室內 / 有遮雨</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="露天">露天</button>
+      </div>
+      <div class="tag-group" data-group="monthly">
+        <span class="tag-label">月租資訊</span>
+        <button type="button" class="chip" aria-pressed="false" data-value="有月租">有月租</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="需排隊">需排隊</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="僅臨停">僅臨停</button>
+      </div>
+      <div class="tag-group" data-group="angled">
+        <span class="tag-label">斜停規定</span>
+        <button type="button" class="chip" aria-pressed="false" data-value="可斜停兩格">可斜停兩格</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="限一車一格">限一車一格</button>
+        <button type="button" class="chip" aria-pressed="false" data-value="有專屬重機格">有專屬重機格</button>
+      </div>
+      <div class="tag-output">
+        <code id="tag-preview">尚未選擇標籤（可複選各項目）</code>
+        <button type="button" class="copy-btn" id="copy-tags" disabled>複製標籤</button>
+      </div>
+    </section>
     <iframe id="report-form" title="摩托幫停車資訊回報表單" referrerpolicy="no-referrer"></iframe>
     <script>
+      // 未來若在 Google 表單新增對應欄位，填入 entry.XXXXXXXX 即可自動預填。
+      const TAG_ENTRY_IDS = {
+        plate: '',
+        covered: '',
+        monthly: '',
+        angled: '',
+      }
       const link = document.querySelector('#form-link')
-      const form = new URL(link.href)
+      const baseHref = link.href
       const details = new URLSearchParams(location.search)
       const vehicle = details.get('vehicle')
       const place = details.get('place')?.trim()
-      if (vehicle === 'scooter' || vehicle === 'motorcycle') {
-        form.searchParams.set('entry.647498854', vehicle === 'scooter' ? '白牌一般機車' : '紅黃牌大型重機')
+      const selected = { plate: '', covered: '', monthly: '', angled: '' }
+
+      function updateFormUrl() {
+        const form = new URL(baseHref)
+        if (vehicle === 'scooter' || vehicle === 'motorcycle') {
+          form.searchParams.set('entry.647498854', vehicle === 'scooter' ? '白牌一般機車' : '紅黃牌大型重機')
+        }
+        if (place) form.searchParams.set('entry.1445585139', place.slice(0, 450))
+        if (details.get('kind') === 'new') form.searchParams.set('entry.1421207602', '新增停車點')
+        for (const [k, id] of Object.entries(TAG_ENTRY_IDS)) {
+          if (id && selected[k]) form.searchParams.set(id, selected[k])
+        }
+        if (form.search) form.searchParams.set('usp', 'pp_url')
+        link.href = form.href
+        const embedded = new URL(form.href)
+        embedded.searchParams.set('embedded', 'true')
+        document.querySelector('#report-form').src = embedded.href
       }
-      if (place) form.searchParams.set('entry.1445585139', place.slice(0, 450))
-      if (details.get('kind') === 'new') form.searchParams.set('entry.1421207602', '新增停車點')
-      if (form.search) form.searchParams.set('usp', 'pp_url')
-      link.href = form.href
-      form.searchParams.set('embedded', 'true')
-      document.querySelector('#report-form').src = form.href
+
+      const preview = document.querySelector('#tag-preview')
+      const copyBtn = document.querySelector('#copy-tags')
+      let currentText = ''
+
+      function renderTags() {
+        const values = Object.values(selected).filter(Boolean)
+        if (values.length) {
+          currentText = '【實測標籤：' + values.join('｜') + '】'
+          preview.textContent = currentText
+          copyBtn.disabled = false
+        } else {
+          currentText = ''
+          preview.textContent = '尚未選擇標籤（可複選各項目）'
+          copyBtn.disabled = true
+        }
+      }
+
+      document.querySelectorAll('.tag-group').forEach(group => {
+        const key = group.dataset.group
+        group.querySelectorAll('.chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const active = chip.getAttribute('aria-pressed') === 'true'
+            group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', 'false'))
+            if (!active) {
+              chip.setAttribute('aria-pressed', 'true')
+              selected[key] = chip.dataset.value
+            } else {
+              selected[key] = ''
+            }
+            renderTags()
+            if (TAG_ENTRY_IDS[key]) updateFormUrl()
+          })
+        })
+      })
+
+      copyBtn.addEventListener('click', async () => {
+        if (!currentText) return
+        try {
+          await navigator.clipboard.writeText(currentText)
+          const old = copyBtn.textContent
+          copyBtn.textContent = '已複製！請貼到現場說明'
+          setTimeout(() => { copyBtn.textContent = old }, 2200)
+        } catch {
+          copyBtn.textContent = '請手動長按上方文字複製'
+        }
+      })
+
+      updateFormUrl()
     </script>
     <noscript><style>iframe { display: none; }</style></noscript>
   </main>

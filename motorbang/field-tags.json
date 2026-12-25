@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-25",
+  "tagGlossary": {
+    "plate_recognition": {
+      "rear": "後車牌辨識",
+      "front": "前車牌辨識",
+      "card": "磁扣 / 票卡",
+      "manual": "人工管理"
+    },
+    "covered": {
+      "indoor": "室內 / 有遮雨",
+      "outdoor": "露天"
+    },
+    "monthly_rental": {
+      "available": "有月租",
+      "waitlist": "需排隊",
+      "none": "僅臨停",
+      "info": "月租情報"
+    },
+    "angled_parking": {
+      "allowed": "可斜停兩格",
+      "single_only": "限一車一格",
+      "dedicated": "有專屬重機格",
+      "not_applicable": "不適用"
+    }
+  },
+  "entries": []
+}

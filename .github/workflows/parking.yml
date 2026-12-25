@@ -50,6 +50,11 @@ jobs:
         run: |
           git restore -- scooter/taipei-heat-profile.json || true
           echo "::warning::Taipei heat profile refresh failed. Keeping previous snapshot."
+      - name: Sync approved community field tags
+        env:
+          REPORT_SHEET_CSV_URL: ${{ secrets.REPORT_SHEET_CSV_URL }}
+        if: inputs.taichung_only != true && env.REPORT_SHEET_CSV_URL != ''
+        run: node src/sync-reports.cjs
       - if: inputs.taichung_only != true
         run: node src/build.cjs
       - if: inputs.taichung_only == true
@@ -57,7 +62,7 @@ jobs:
       - run: node src/test.cjs
       - id: save
         run: |
-          git add scooter index.html taipei/index.html new-taipei/index.html guide/index.html motorbang/parking.json motorbang/motorparkingv3.html
+          git add scooter index.html taipei/index.html new-taipei/index.html guide/index.html motorbang/parking.json motorbang/field-tags.json motorbang/motorparkingv3.html
           if ! git diff --cached --quiet; then
             git config user.name github-actions[bot]
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
