@@ -30,7 +30,7 @@ const CITY_APIS = [
   { name: '臺南市', alias: ['台南', '臺南', '台南市', '臺南市'], url: 'https://parkingbill.tainan.gov.tw/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://parkingbill.tainan.gov.tw/', six: true },
   { name: '高雄市', alias: ['高雄', '高雄市'], url: 'https://kpp.tbkc.gov.tw/parking/V1/parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://kpp.tbkc.gov.tw/', six: true },
   { name: '基隆市', alias: ['基隆', '基隆市'], url: 'https://park.klcg.gov.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://park.klcg.gov.tw/' },
-  { name: '新竹市', alias: ['新竹市'], url: 'https://histmp.hccg.gov.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://histmp.hccg.gov.tw/' },
+  { name: '新竹市', alias: ['新竹市'], url: 'https://histmp.hccg.gov.tw:5443/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://histmp.hccg.gov.tw:5443/' },
   { name: '新竹縣', alias: ['新竹縣'], url: 'https://hcpark.hchg.gov.tw/NationalParkingPayBillInquiry/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://hcpark.hchg.gov.tw/' },
   { name: '苗栗縣', alias: ['苗栗', '苗栗縣'], url: 'https://miaoliparking.jotangi.com.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://miaoliparking.jotangi.com.tw/' },
   { name: '彰化縣', alias: ['彰化', '彰化縣'], url: 'https://chpark.chcg.gov.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://chpark.chcg.gov.tw/' },
@@ -41,7 +41,7 @@ const CITY_APIS = [
   { name: '屏東縣', alias: ['屏東', '屏東縣'], url: 'https://8voc0wuf1g.execute-api.ap-southeast-1.amazonaws.com/default/pingtung/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://www.pthg.gov.tw/' },
   { name: '宜蘭縣', alias: ['宜蘭', '宜蘭縣'], url: 'https://billparking.e-land.gov.tw/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://billparking.e-land.gov.tw/' },
   { name: '花蓮縣', alias: ['花蓮', '花蓮縣'], url: 'https://hl.parchere.com.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://hl.parchere.com.tw/' },
-  { name: '臺東縣', alias: ['台東', '臺東', '台東縣', '臺東縣'], url: 'https://tt.guoyun.com.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://tt.guoyun.com.tw/' },
+  { name: '臺東縣', alias: ['台東', '臺東', '台東縣', '臺東縣'], url: '', payUrl: 'https://taitung.hfpark.tw/Web/PublicService/ParkingFee' },
   { name: '澎湖縣', alias: ['澎湖', '澎湖縣'], url: 'https://parking.penghu.gov.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://parking.penghu.gov.tw/' },
   { name: '金門縣', alias: ['金門', '金門縣'], url: 'https://km.guoyun.com.tw/TrafficPayBill/Parking/PayBill/CarID/{CarID}/CarType/{CarType}', payUrl: 'https://km.guoyun.com.tw/' },
 ]
@@ -141,7 +141,10 @@ function parseCityApiResponse(city, payload, httpStatus = 200) {
   }
 }
 
-async function querySingleCity(city, plate, carType, timeoutMs = 4500) {
+async function querySingleCity(city, plate, carType, timeoutMs = 7000) {
+  if (!city.url) {
+    return { city: city.name, payUrl: city.payUrl, status: 'ERROR', error: 'API_MOVED', bills: [], reminders: [], totalAmount: 0 }
+  }
   const url = city.url
     .replace('{CarID}', encodeURIComponent(plate))
     .replace('{CarType}', encodeURIComponent(carType))
