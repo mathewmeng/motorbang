@@ -77,6 +77,15 @@ h1{font-size:clamp(32px,5.6vw,48px);font-weight:850;line-height:1.15;letter-spac
 .card-scooter:hover .go-ico{background:var(--brand);color:white;transform:translate(2px,-2px)}
 .card-heavy .go-ico{background:rgba(255,184,78,.18);color:#ffd58f}
 .card-heavy:hover .go-ico{background:var(--amber);color:#2b1a12;transform:translate(2px,-2px)}
+.fee-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;margin:0 0 14px;border-radius:20px;background:linear-gradient(95deg,#fff4eb 0%,#fffdf9 55%,#ffffff 100%);border:1.5px solid #ecc6ad;text-decoration:none;color:var(--ink);box-shadow:0 10px 24px -18px rgba(146,36,16,.38);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.fee-bar:hover{transform:translateY(-2px);border-color:var(--brand);box-shadow:0 14px 28px -16px rgba(146,36,16,.44)}
+.fee-main{display:flex;align-items:center;gap:13px;min-width:0}
+.fee-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#c9341a,#922410);color:#fffaf0;box-shadow:0 6px 14px -6px rgba(146,36,16,.65)}
+.fee-text strong{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;font-weight:800;line-height:1.3}
+.fee-pill{padding:2px 8px;border-radius:999px;background:var(--blush);color:var(--brick);font-size:11.5px;font-weight:750}
+.fee-text span{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.fee-cta{flex:none;display:inline-flex;align-items:center;gap:4px;padding:8px 16px;border-radius:999px;background:var(--brick);color:#fffaf0;font-size:13.5px;font-weight:750;white-space:nowrap;transition:filter .15s ease,transform .15s ease}
+.fee-bar:hover .fee-cta{filter:brightness(1.06);transform:translateX(1px)}
 .line-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 18px;border-radius:20px;background:linear-gradient(95deg,rgba(6,199,85,.08) 0%,rgba(255,255,255,.92) 42%,rgba(255,255,255,.96) 100%);border:1px solid rgba(6,199,85,.24);text-decoration:none;color:var(--ink);box-shadow:0 8px 22px -16px rgba(6,199,85,.4);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .line-bar:hover{transform:translateY(-2px);border-color:#06c755;box-shadow:0 12px 26px -14px rgba(6,199,85,.45)}
 .line-main{display:flex;align-items:center;gap:13px;min-width:0}
@@ -97,8 +106,8 @@ footer{margin-top:26px;padding-top:18px;border-top:1px solid rgba(232,217,198,.8
  main{justify-content:flex-start;padding-block:12px 26px}
  .choice{grid-template-columns:1fr;gap:14px}
  .card{padding:22px 20px 18px;gap:16px;border-radius:22px}
- .line-bar{padding:13px 14px;gap:10px;border-radius:18px}
- .line-cta{padding:7px 13px;font-size:13px}
+ .fee-bar,.line-bar{padding:13px 14px;gap:10px;border-radius:18px}
+ .fee-cta,.line-cta{padding:7px 13px;font-size:13px}
  footer{align-items:flex-start;text-align:left}
  .links{justify-content:flex-start}
 }
@@ -110,7 +119,7 @@ footer{margin-top:26px;padding-top:18px;border-top:1px solid rgba(232,217,198,.8
 <a class="card card-scooter" href="scooter/">
 <svg class="card-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="22" stroke="currentColor" stroke-width="8"/><path d="M44 84V36h20c11 0 18 6.5 18 16s-7 16-18 16H44" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div class="card-top"><span class="plate plate-white">白牌機車</span><span class="cc">SCOOTER</span></div>
-  <div class="card-body"><strong>一般機車地圖</strong><p>查路邊一般機車格、停車彎與六縣市路外停車場。</p><div class="tags"><span>臺北路邊格</span><span>臺中八區路邊格</span><span>新北停車彎</span><span>六縣市路外場</span></div></div>
+  <div class="card-body"><strong>一般機車地圖</strong><p>查路邊一般機車格、停車彎與全台 18 縣市路外停車場。</p><div class="tags"><span>臺北路邊格</span><span>臺中八區路邊格</span><span>新北停車彎</span><span>18 縣市路外場</span></div></div>
 <div class="card-foot"><span>開啟白牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
 </a>
 <a class="card card-heavy" href="motorbang/motorparkingv3.html">
@@ -120,9 +129,10 @@ footer{margin-top:26px;padding-top:18px;border-top:1px solid rgba(232,217,198,.8
 <div class="card-foot"><span>開啟紅黃牌地圖</span><span class="go-ico" aria-hidden="true">↗</span></div>
 </a>
 </div>
+<a class="fee-bar" href="parkingfee/"><span class="fee-main"><span class="fee-ico" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a1 1 0 0 1 1 1v17l-2.5-1.8L15 21l-3-1.8L9 21l-2.5-1.8L4 21V4a1 1 0 0 1 1-1z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="fee-text"><strong>查路邊停車費<em class="fee-pill" style="font-style:normal">NEW</em></strong><span>支援全台多數縣市，常用車牌存在手機瀏覽器、免登入免金流</span></span></span><span class="fee-cta">立即查詢 ↗</span></a>
 <a class="line-bar" href="line/" target="_blank" rel="noopener noreferrer"><span class="line-main"><span class="line-ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.55 1.5 4.82 3.84 6.29-.14.52-.9 3.35-.93 3.57 0 0-.02.17.09.24.11.07.24.02.24.02.32-.04 3.71-2.43 4.3-2.85.79.11 1.61.18 2.46.18 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg></span><span class="line-text"><strong>加 LINE 釘選，找車位 1 秒開啟<em class="line-pill" style="font-style:normal">免下載 App</em></strong><span>免記網址，加入並釘選聊天室就能隨時快速取用停車地圖</span></span></span><span class="line-cta">免費加入 ↗</span></a>
 <footer>
-<div class="links"><a href="taipei/">台北重機清單</a><a href="new-taipei/">新北重機清單</a><a href="guide/">各縣市規則與試辦場</a><a href="report/">回報停車資訊</a></div>
+<div class="links"><a href="parkingfee/">查路邊停車費</a><a href="taipei/">台北重機清單</a><a href="new-taipei/">新北重機清單</a><a href="guide/">各縣市規則與試辦場</a><a href="report/">回報停車資訊</a></div>
 <p class="note">格數為場內設置量，並非即時空位；出發前請核對現場停車限制。</p>
 </footer>
 </main></body></html>
