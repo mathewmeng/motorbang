@@ -89,16 +89,29 @@ function normalizeCarParks(payload) {
   return out
 }
 
-async function fetchCity(token, cityCode) {
-  const select = 'CarParkID,CarParkName,Address,CarParkPosition,Description,FareDescription,ParkingSpaces'
-  const url = `${API_BASE}/${encodeURIComponent(cityCode)}?$select=${encodeURIComponent(select)}&$format=JSON`
+const REQUEST_INTERVAL_MS = 13000 // TDX 免費基礎會員限流約 5 次/分
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms))
+}
+
+async function fetchCity(token, cityCode, attempt = 1) {
+  const url = `${API_BASE}/${encodeURIComponent(cityCode)}?$format=JSON`
   const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${token}`,
       'Accept-Encoding': 'gzip, deflate, br',
     },
   })
-  if (!res.ok) throw new Error(`TDX ${cityCode} HTTP ${res.status}`)
+  if (res.status === 429 && attempt === 1) {
+    console.warn(`[TDX 限流] ${cityCode} 收到 HTTP 429，等待 60 秒後重試...`)
+    await sleep(60000)
+    return fetchCity(token, cityCode, 2)
+  }
+  if (!res.ok) {
+    const errText = (await res.text().catch(() => '')).slice(0, 180)
+    throw new Error(`TDX ${cityCode} HTTP ${res.status}${errText ? ` (${errText})` : ''}`)
+  }
   return res.json()
 }
 
@@ -123,7 +136,9 @@ async function main() {
   const token = await getAccessToken(clientId, clientSecret)
   const cities = {}
   let total = 0
-  for (const [code, zhName] of targets) {
+  for (let i = 0; i < targets.length; i++) {
+    const [code, zhName] = targets[i]
+    if (i > 0) await sleep(REQUEST_INTERVAL_MS)
     try {
       const payload = await fetchCity(token, code)
       const lots = normalizeCarParks(payload)
