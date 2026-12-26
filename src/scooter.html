@@ -19,7 +19,7 @@
 </style></head><body>
 <header><a href="../" aria-label="摩托幫首頁"><img src="../motorbang/mb.svg?v=cat1" alt=""></a><div><small>摩托幫 MOTOR BANG</small><h1>白牌機車停車地圖</h1></div><a href="../motorbang/motorparkingv3.html">大型重機 ↗</a></header>
 <form><input type="search" aria-label="搜尋路名、區域或停車場" placeholder="路名、行政區或停車場"><button>搜尋</button><button type="button" id="gps">◎ 定位</button></form>
-<div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>基隆市</option><option>臺中市</option><option>臺南市</option><option>高雄市</option><option>宜蘭縣</option></select>
+<div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>臺中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>臺南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>臺東縣</option></select>
 <select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option value="路邊路段">收費路段（臺南）</option><option>路外場</option><option>停車彎</option><option value="騎樓">騎樓（基隆）</option></select><button id="heatToggle" type="button" class="on" aria-pressed="true">熱區</button><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
 <p id="gpsNote" role="status" hidden></p>
 <main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"><div id="heatBar" role="region" aria-label="時段推估熱區">
@@ -34,6 +34,7 @@
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>
 <p>臺南磚紅虛線標出可能有機車格的收費路段，非即時空位。範圍依市府公告與 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap（ODbL）</a> 路線估繪，請依現場標線及費率公告。無法核對範圍的路段可從清單查詢。</p>
 <p>臺南部分路外停車場顯示市府回傳的一般機車空位與更新時間。資料超過 10 分鐘或暫時無法取得時，顯示登記格數。</p>
+<p>桃園、新竹縣市、苗栗、彰化、南投、雲林、嘉義縣市、屏東、花蓮與臺東等 12 縣市路外場來自交通部 TDX 靜態公開資料（每週自動同步），部分場站未註明格數或機車停放資格，出發前請依現場標示與收費公告為準。</p>
 <button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><!--LINKS--></dialog>
 <script>/*LIB*/
 </script><script>/*APP*/</script></body></html>
