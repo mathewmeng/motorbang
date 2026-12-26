@@ -368,21 +368,37 @@
       }
 
       if (failed.length) {
-        html += `
-          <div class="result-banner banner-warn">
-            <h2>以下 ${failed.length} 縣市本次連線逾時或異常（不能視為無欠費）</h2>
-            <p>${failed.map(f => `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener">${escapeHtml(f.city)}</a>`).join('、')} — 建議點縣市名稱前往官方網站確認。</p>
-          </div>
-        `
+        const officialIssues = failed.filter(f => f.city === '新竹市' || f.city === '臺東縣')
+        const tempIssues = failed.filter(f => f.city !== '新竹市' && f.city !== '臺東縣')
+        if (officialIssues.length) {
+          html += `
+            <div class="result-banner banner-warn">
+              <h2>以下 ${officialIssues.length} 縣市因官方端點限制暫不支援自動查詢（非本站異常）</h2>
+              <p>${officialIssues.map(f => {
+                if (f.city === '新竹市') return `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener"><strong>新竹市</strong></a>（官方 API 僅開放非標準埠 :5443，雲端環境無法代查）`
+                if (f.city === '臺東縣') return `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener"><strong>臺東縣</strong></a>（官方更換營運商，舊 API 已停用、新系統暫無公開 API）`
+                return `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener">${escapeHtml(f.city)}</a>`
+              }).join('；')} — 請點縣市名稱前往官方頁面確認，不能視為無欠費。</p>
+            </div>
+          `
+        }
+        if (tempIssues.length) {
+          html += `
+            <div class="result-banner banner-warn">
+              <h2>以下 ${tempIssues.length} 縣市本次連線逾時或暫時異常（不能視為無欠費）</h2>
+              <p>${tempIssues.map(f => `<a href="${escapeHtml(f.payUrl)}" target="_blank" rel="noopener">${escapeHtml(f.city)}</a>`).join('、')} — 建議稍後重試或點縣市名稱前往官方網站確認。</p>
+            </div>
+          `
+        }
       }
 
       html += `
         <div class="tips">
-          <strong>繳費小提醒</strong>
+          <strong>繳費與官方資料小提醒</strong>
           <ul>
             <li>可直接用 <strong>LINE Pay「生活繳費 → 路邊停車費」</strong>或上方各縣市官方繳費頁繳納。</li>
             <li>剛在超商繳完費，部分縣市可能尚未完成清帳，隔天再查會更準確。</li>
-            <li>不含連江縣（官方未提供統一查詢 API）。</li>
+            <li><strong>非本站故障之縣市說明：</strong><a href="https://histmp.hccg.gov.tw:5443/" target="_blank" rel="noopener">新竹市</a>（官方 API 僅開 :5443 埠，雲端環境無法代查）、<a href="https://taitung.hfpark.tw/Web/PublicService/ParkingFee" target="_blank" rel="noopener">臺東縣</a>（更換營運商後新系統暫無公開 API）、連江縣（官方未提供統一查詢 API），請直接前往各官方網站查詢。</li>
           </ul>
         </div>
       `
@@ -394,8 +410,12 @@
             <div class="status-grid">
               ${results.map(r => {
                 let tag = '<span class="tag-ok">無待繳</span>'
-                if (r.status !== 'OK') tag = '<span class="tag-err">連線異常</span>'
-                else if (r.totalCount > 0) tag = `<span class="tag-due">${Number(r.totalCount)} 筆</span>`
+                if (r.status !== 'OK') {
+                  if (r.city === '新竹市' || r.city === '臺東縣') tag = '<span class="tag-err">需開官網</span>'
+                  else tag = '<span class="tag-err">連線異常</span>'
+                } else if (r.totalCount > 0) {
+                  tag = `<span class="tag-due">${Number(r.totalCount)} 筆</span>`
+                }
                 return `<div class="status-pill"><a href="${escapeHtml(r.payUrl)}" target="_blank" rel="noopener">${escapeHtml(r.city)}</a>${tag}</div>`
               }).join('')}
             </div>
