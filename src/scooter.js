@@ -91,6 +91,10 @@ const detail=p=>{
  ].filter(Boolean).join(' · ')
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
  if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
+ if(p.source==='tdx'){
+  const tag=p.heavyHint?'含重機／機車資訊':p.motoHint?'含機車資訊':'TDX 路外場'
+  return [p.city,tag,p.num?p.num+' 格':'',p.fare||'',p.addr].filter(Boolean).join(' · ')
+ }
  const liveText=p.liveStatus?p.liveStatus.label+'（總 '+(p.liveTotal??p.num)+' 格）':p.num+' 格'
  if(p.tainanTime)return p.city+' · '+liveText+' · 市府更新 '+p.tainanTime+' · '+p.addr
  return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
@@ -114,6 +118,10 @@ function openPoint(p,clickedPos){
  if(p.city==='臺北市'&&p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
  const fc=p.city==='臺北市'&&p.id?live.getForecast(p.id):null
  if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
+ if(p.source==='tdx'){
+  if(p.fare)extra.push(document.createElement('br'),'費率：'+p.fare)
+  extra.push(document.createElement('br'),p.motoHint?'來源：TDX 靜態資料（含機車資訊，請以現場標示為準）':'來源：TDX 靜態資料（請現場確認是否開放機車停放）')
+ }
  if(p.type===tainanRoadType){
   if(p.motorFee&&p.fee!==p.motorFee)extra.push(document.createElement('br'),'官方路段費率原文 '+p.fee)
   extra.push(document.createElement('br'),p.lineBounds?'虛線是可能有格位的路段，請以現場標線為準。':'此路段可依公告地址查找，地圖沒有可核對的範圍。')
@@ -422,6 +430,15 @@ async function init(){
    }
   }
  }catch{warning+='場站載入失敗，請重整。'}
+ try{
+  const tdx=await load('tdx-lots.json')
+  for(const [city,rows] of Object.entries(tdx?.cities||{})){
+   for(const p of rows){
+    if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||!p.name)continue
+    lots.push({city,name:p.name,addr:p.addr||'',num:Number(p.spaces)||0,id:p.id||'',fare:p.fare||'',motoHint:!!p.motoHint,heavyHint:!!p.heavyHint,source:'tdx',pos:[p.lat,p.lng],type:'路外場',key:norm(city+p.name+(p.addr||'')+(p.fare||''))})
+   }
+  }
+ }catch{}
  syncLiveLots()
  ready=true
  if(location.hash==='#keelung')showKeelung()
