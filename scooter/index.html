@@ -754,7 +754,7 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 </style></head><body>
 <header><a href="../" aria-label="摩托幫首頁"><img src="../motorbang/mb.svg?v=cat1" alt=""></a><div><small>摩托幫 MOTOR BANG</small><h1>白牌機車停車地圖</h1></div><a href="../motorbang/motorparkingv3.html">大型重機 ↗</a></header>
 <form><input type="search" aria-label="搜尋路名、區域或停車場" placeholder="路名、行政區或停車場"><button>搜尋</button><button type="button" id="gps">◎ 定位</button></form>
-<div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>基隆市</option><option>臺中市</option><option>臺南市</option><option>高雄市</option><option>宜蘭縣</option></select>
+<div class="tools"><button id="returnMap" hidden>← 回到地圖</button><select id="city" aria-label="縣市"><option value="">全部縣市</option><option>臺北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>臺中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>臺南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>臺東縣</option></select>
 <select id="kind" aria-label="類別"><option value="">所有類別</option><option>路邊格</option><option value="路邊路段">收費路段（臺南）</option><option>路外場</option><option>停車彎</option><option value="騎樓">騎樓（基隆）</option></select><button id="heatToggle" type="button" class="on" aria-pressed="true">熱區</button><button id="toggle" aria-controls="results">看清單</button><span id="status" role="status">正在讀取圖資…</span></div>
 <p id="gpsNote" role="status" hidden></p>
 <main><aside id="results" aria-label="查詢結果"></aside><div id="map" aria-label="機車停車位置"><div id="heatBar" role="region" aria-label="時段推估熱區">
@@ -765,11 +765,12 @@ footer b.lot:before{content:'P';color:white;background:#006960;font:bold 12px/16
 <dialog><button style="float:right" id="close">關閉</button><h2>一般機車怎麼找車位？</h2>
 <p>磚紅短線標示圖資收錄的路段，點按可放大看單格。放大到街道尺度會顯示朱紅色停車帶。菱形表示僅有中心點。綠色 P 是路外場。圖形與現場可能有差異。新北市停車彎只有地址，請從清單查找。路外場列出官方登記機車格數，部分可能限月租。宜蘭採 2023 年路徑的縣府資料，出發前請確認現況。費率、時段、入口與使用資格請依現場標示。</p>
 <p><strong>時段推估熱區圖：</strong>綠（易有位）→ 黃（普通）→ 紅（易滿），放大至街道層級後自動淡出以免遮擋格位。臺北市優先使用官方路外場即時空位率與每小時累積的歷史實測（達 3 筆樣本後切換「歷史實測」）；累積期間或其他時段則依平日／假日與尖離峰曲線推估，並結合臺北捷運分時人潮與路外場歷史資料校正，僅供繞路參考，路邊格目前無感測器即時資料。</p>
-<p>臺北路邊格圖檔日期 20261218。臺中路邊格涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
+<p>臺北路邊格圖檔日期 20261218。臺中路邊格涵蓋中、東、西、南、北、西屯、南屯及北屯八區的一般機車格。基隆公告騎樓 87 處（2026-08-25）。臺北市路外場369 筆、新北市路外場359 筆、臺中市路外場225 筆、臺南市路外場100 筆、高雄市路外場89 筆、宜蘭縣路外場46 筆、新北停車彎2139 筆、TDX 12 縣市路外場754 筆（2026-12-26）。</p><p>政府資料開放授權條款第 1 版。每週檢查，來源無法更新時保留前次快照。開啟地圖時會嘗試定位，按「定位」可更新位置並放大。定位僅用於當次地圖，不儲存座標。距離為直線距離。</p>
 <p>基隆騎樓依市府公告收錄，請從清單核對門牌和單雙號側。停放時依現場標示，綠腳ㄚ區域為禁停區域。</p>
 <p>臺南磚紅虛線標出可能有機車格的收費路段，非即時空位。範圍依市府公告與 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap（ODbL）</a> 路線估繪，請依現場標線及費率公告。無法核對範圍的路段可從清單查詢。</p>
 <p>臺南部分路外停車場顯示市府回傳的一般機車空位與更新時間。資料超過 10 分鐘或暫時無法取得時，顯示登記格數。</p>
-<button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=5a911ea5-1694-4301-808e-e1780d971611">臺北路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c">臺北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68">新北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/125781">新北停車彎 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-316447.html">基隆騎樓完整路段 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-321390.html">基隆騎樓增補與更正 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/84296">臺中路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/83931">臺中路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102770">臺南收費路段 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102773">臺南路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102772">臺南路外即時 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/46944">高雄 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/85833">宜蘭 ↗</a></dialog>
+<p>桃園、新竹縣市、苗栗、彰化、南投、雲林、嘉義縣市、屏東、花蓮與臺東等 12 縣市路外場來自交通部 TDX 靜態公開資料（每週自動同步），部分場站未註明格數或機車停放資格，出發前請依現場標示與收費公告為準。</p>
+<button id="baseChoice">切換底圖</button><p>可依序切換奶油街道、國土彩色及灰階。若裝置無法載入向量圖，會改用國土彩色底圖。</p><a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=5a911ea5-1694-4301-808e-e1780d971611">臺北路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.taipei/dataset/detail?id=d5c0656b-5250-4179-a491-c94daa56ef2c">臺北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.ntpc.gov.tw/datasets/b1464ef0-9c7c-4a6f-abf7-6bdf32847e68">新北路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/125781">新北停車彎 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-316447.html">基隆騎樓完整路段 ↗</a> <a target="_blank" rel="noopener" href="https://www.klcg.gov.tw/tw/tourism/2624-321390.html">基隆騎樓增補與更正 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/84296">臺中路邊格 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/83931">臺中路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102770">臺南收費路段 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102773">臺南路外 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/102772">臺南路外即時 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/46944">高雄 ↗</a> <a target="_blank" rel="noopener" href="https://data.gov.tw/dataset/85833">宜蘭 ↗</a> <a target="_blank" rel="noopener" href="https://tdx.transportdata.tw/">TDX 12 縣市路外場 ↗</a></dialog>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -1866,6 +1867,10 @@ const detail=p=>{
  ].filter(Boolean).join(' · ')
  if(p.type==='停車彎')return '新北市 · '+p.num+' 格 · 僅地址'
  if(p.type==='騎樓')return p.district+' · '+p.addr+' · 查附近地址'
+ if(p.source==='tdx'){
+  const tag=p.heavyHint?'含重機／機車資訊':p.motoHint?'含機車資訊':'TDX 路外場'
+  return [p.city,tag,p.num?p.num+' 格':'',p.fare||'',p.addr].filter(Boolean).join(' · ')
+ }
  const liveText=p.liveStatus?p.liveStatus.label+'（總 '+(p.liveTotal??p.num)+' 格）':p.num+' 格'
  if(p.tainanTime)return p.city+' · '+liveText+' · 市府更新 '+p.tainanTime+' · '+p.addr
  return p.city+(p.city==='宜蘭縣'?'（舊資料待確認）':'')+' · '+liveText+' '+p.addr
@@ -1889,6 +1894,10 @@ function openPoint(p,clickedPos){
  if(p.city==='臺北市'&&p.liveStatus&&live.updatedLabel())extra.push(document.createElement('br'),'臺北市停管處'+live.updatedLabel())
  const fc=p.city==='臺北市'&&p.id?live.getForecast(p.id):null
  if(fc&&fc.type==='lot')extra.push(document.createElement('br'),'此時段歷史平均約 '+fc.avgAvail+' 格')
+ if(p.source==='tdx'){
+  if(p.fare)extra.push(document.createElement('br'),'費率：'+p.fare)
+  extra.push(document.createElement('br'),p.motoHint?'來源：TDX 靜態資料（含機車資訊，請以現場標示為準）':'來源：TDX 靜態資料（請現場確認是否開放機車停放）')
+ }
  if(p.type===tainanRoadType){
   if(p.motorFee&&p.fee!==p.motorFee)extra.push(document.createElement('br'),'官方路段費率原文 '+p.fee)
   extra.push(document.createElement('br'),p.lineBounds?'虛線是可能有格位的路段，請以現場標線為準。':'此路段可依公告地址查找，地圖沒有可核對的範圍。')
@@ -2197,6 +2206,15 @@ async function init(){
    }
   }
  }catch{warning+='場站載入失敗，請重整。'}
+ try{
+  const tdx=await load('tdx-lots.json')
+  for(const [city,rows] of Object.entries(tdx?.cities||{})){
+   for(const p of rows){
+    if(!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||!p.name)continue
+    lots.push({city,name:p.name,addr:p.addr||'',num:Number(p.spaces)||0,id:p.id||'',fare:p.fare||'',motoHint:!!p.motoHint,heavyHint:!!p.heavyHint,source:'tdx',pos:[p.lat,p.lng],type:'路外場',key:norm(city+p.name+(p.addr||'')+(p.fare||''))})
+   }
+  }
+ }catch{}
  syncLiveLots()
  ready=true
  if(location.hash==='#keelung')showKeelung()
