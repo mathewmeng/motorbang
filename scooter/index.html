@@ -1423,15 +1423,15 @@ function scooterHeatmap(map, live, getLots){
   const liveScored = []
   let countKV = 0, countLive = 0, countProfile = 0
 
-  // Lighter, softer colors when zoomed out so overlapping halos never look heavy or muddy
-  const zoomFade = z <= 12 ? 0.34 : z === 13 ? 0.40 : z === 14 ? 0.48 : z === 15 ? 0.60 : z === 16 ? 0.85 : z === 17 ? 0.85 : 0.45
+  // Lighter when zoomed out so overlapping halos never look muddy; richer when zoomed in for readability
+  const zoomFade = z <= 12 ? 0.38 : z === 13 ? 0.46 : z === 14 ? 0.60 : z === 15 ? 0.78 : z === 16 ? 1.05 : z === 17 ? 1.15 : 0.72
   const baseRadius = z <= 12 ? 28 : z === 13 ? 36 : z === 14 ? 44 : z === 15 ? 54 : z === 16 ? 66 : z === 17 ? 82 : 70
 
   function paintBlob(pos, score, r, alpha){
    const pt = map.latLngToContainerPoint(pos)
    const grad = ctx.createRadialGradient(pt.x, pt.y, r * 0.08, pt.x, pt.y, r)
    grad.addColorStop(0, colorRGBA(score, alpha))
-   grad.addColorStop(0.55, colorRGBA(score, alpha * 0.45))
+   grad.addColorStop(0.55, colorRGBA(score, alpha * 0.56))
    grad.addColorStop(1, colorRGBA(score, 0))
    ctx.fillStyle = grad
    ctx.beginPath()
@@ -1448,7 +1448,7 @@ function scooterHeatmap(map, live, getLots){
    else if(kind === 'live') countLive++
    else if(kind === 'profile') countProfile++
    const capScale = Math.max(0.75, Math.min(1.28, Math.sqrt((p.num || 40) / 120)))
-   paintBlob(p.pos, score, baseRadius * capScale, (kind === 'est' ? 0.20 : 0.28) * zoomFade)
+   paintBlob(p.pos, score, baseRadius * capScale, (kind === 'est' ? 0.28 : 0.38) * zoomFade)
   }
 
   if(Array.isArray(streetPointsList) && streetPointsList.length){
@@ -1472,7 +1472,7 @@ function scooterHeatmap(map, live, getLots){
     const score = hasReal ? (sSum / wSum) * 0.65 + baseScore * 0.35 : baseScore
     if(hasReal && countLive === 0) countLive = 1
     const r = Math.min(baseRadius * 0.85, baseRadius * (0.55 + Math.min(0.28, Math.log10((sp.count || 10) + 1) * 0.12)))
-    paintBlob(sp.pos, score, r, (hasReal ? 0.16 : 0.14) * zoomFade)
+    paintBlob(sp.pos, score, r, (hasReal ? 0.24 : 0.20) * zoomFade)
    }
   }
 
